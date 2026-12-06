@@ -18,8 +18,7 @@ for role in ('explorer', 'worker', 'reviewer'):
     assert agent['description'] and agent['developer_instructions']
     assert agent['model'] == config['model']
     assert agent['model_reasoning_effort'] == 'low'
-for name in ('AGENTS.md', 'docs/handoff.md', 'docs/workflow.md'):
+for name in ('AGENTS.md', 'docs/handoff.md', 'docs/workflow.md', 'README.md'):
     assert (root / name).is_file(), name
-assert not any(path.name.lower() == 'readme.md' for path in root.iterdir())
-print('PASS: project config, three role definitions, handoff and README deferral')
+print('PASS: project config, three role definitions, handoff and owner-requested README')
 print('Scope: structural validation only; no routing/enforcement or live model checks')

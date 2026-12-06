@@ -3,7 +3,8 @@
 The repository is public (owner change, confirmed 2026-12-07 JST). `www` contains
 a short Czech information/download page, matching OPULE's existing white/indigo
 palette, system typography and owner-supplied devil artwork. It has no framework,
-JavaScript, tracking, external fonts or runtime dependencies. README stays deferred.
+JavaScript, tracking, external fonts or runtime dependencies. The owner subsequently
+requested README.md, which links to this site and its installation instructions.
 
 ## Publish
 

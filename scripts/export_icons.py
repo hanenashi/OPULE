@@ -5,7 +5,7 @@ from PIL import Image
 root = Path(__file__).resolve().parents[1]
 destination = root / "assets" / "icons" / "exported"
 destination.mkdir(parents=True, exist_ok=True)
-for name, sizes in (("extension", (16, 32, 48, 128)), ("favicon", (16, 32, 48))):
+for name, sizes in (("extension", (16, 32, 48, 128, 320)), ("favicon", (16, 32, 48))):
     with Image.open(root / "assets" / "icons" / f"{name}.png") as source:
         image = source.convert("RGBA")
         for size in sizes:

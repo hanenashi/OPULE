@@ -307,3 +307,17 @@ README stay deferred. Do not automatically begin another feature.
 - Dispatched verification run 47710182515 after pushing: deployment succeeded,
   check annotations empty. Live HTTPS page/download checked; ZIP is 60,491 bytes
   with manifest version 0.1.3. No Node warning remains in the new run.
+
+## Public README, 2026-12-07 JST
+
+- Owner explicitly requested README.md, superseding the earlier deferral, then
+  requested a centered square hero banner. Added a short Czech README with the
+  live website link first, supplied devil artwork centered beneath it, summary,
+  current 0.1.3 download/install links and basic build commands.
+- Added a 320px PNG export (131,569 bytes) for the banner, generated from the
+  supplied detailed artwork with the existing export script. It is source/docs
+  only; the extension build still packages the same seven small icons.
+- Updated current instructions and structural checker to allow/require the
+  owner-requested README. Historical deferral records remain historical.
+- Structural workflow check and whitespace check passed; banner visually reviewed.
+  No application/runtime changes or Pages deployment needed. Pixel test pending.
