@@ -27,7 +27,7 @@ const server = http.createServer(async (request, response) => {
     if (target.pathname.startsWith('/p/fixtures/')) {
       const name = target.pathname.split('/').pop(); const index = items.findIndex(item => name.startsWith(item.name + '.'));
       if (index < 0) return send(404, 'text/plain', 'Missing fixture');
-      if (name.endsWith('.svg')) return send(200, 'image/svg+xml', thumbnail(index));
+      if (name.endsWith('.svg')) return send(200, 'image/svg+xml', thumbnail(items[index].fixtureIndex));
       if (name.endsWith('.mp4')) {
         try { return send(200, 'video/mp4', await readFile(join(root, '.local/staged-opuguts-fixtures/video.mp4'))); }
         catch { return send(404, 'text/plain', 'Optional synthetic video fixture not generated'); }
@@ -44,9 +44,13 @@ const server = http.createServer(async (request, response) => {
       if (!selected.length || selected.some(item => !item)) return send(400, 'text/plain', 'Invalid fixture IDs');
       if (fields.has('tl_download')) {
         actions.push({ type: 'download', ids: selected.map(item => item.id) });
-        return send(200, 'application/zip', zip(selected.map(item => ({ name: item.name + '.svg', bytes: thumbnail(items.indexOf(item)) }))), { 'Content-Disposition': 'attachment; filename="opule-fixtures.zip"' });
+        return send(200, 'application/zip', zip(selected.map(item => ({ name: item.name + '.svg', bytes: thumbnail(item.fixtureIndex) }))), { 'Content-Disposition': 'attachment; filename="opule-fixtures.zip"' });
       }
-      if (fields.has('tl_presun')) {
+      if (fields.has('tl_smazat')) {
+        if (process.env.OPULE_FIXTURE_DELETE_MODE === 'reject') return send(503, 'text/plain', 'Synthetic deletion rejection');
+        actions.push({ type: 'delete', ids: selected.map(item => item.id) });
+        for (const item of selected) items.splice(items.indexOf(item), 1);
+      } else if (fields.has('tl_presun')) {
         const category = fields.get('presun_kategorie_top');
         if (!['0', '1', '2'].includes(category)) return send(400, 'text/plain', 'Invalid fixture category');
         for (const item of selected) item.category = category;

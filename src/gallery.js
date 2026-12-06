@@ -46,8 +46,10 @@
         catch (error) { this.message(error.message, true); }
         finally { download.disabled = false; }
       });
+      this.deleteButton = button('Smazat', 'danger', 'delete');
+      this.deleteButton.addEventListener('click', () => this.deleteSelected());
       const clear = button('Zrušit výběr', 'clear'); clear.addEventListener('click', () => this.clear());
-      actionButtons.append(this.viewButton, this.copyButton, this.moveButton, download, clear); this.bar.append(this.count, actionButtons);
+      actionButtons.append(this.viewButton, this.copyButton, this.moveButton, download, this.deleteButton, clear); this.bar.append(this.count, actionButtons);
       this.panel = el('section', 'action-panel'); this.panel.hidden = true;
       this.app.append(header, toolbar, this.grid, this.status, moreRow, this.bar, this.panel);
       root.append(style, this.app); this.viewer = new O.Viewer(root);
@@ -124,6 +126,26 @@
       if (!this.selection.size) this.closePanel();
     }
     clear() { this.selection.clear(); this.renderSelection(); }
+    async deleteSelected() {
+      if (this.actionBusy || this.loading || !this.selection.size) return;
+      const items = this.selection.values(), hidden = this.hidden.map(field => [...field]);
+      const hiddenCount = this.selection.hiddenCount(this.items);
+      this.actionBusy = true; this.deleteButton.disabled = true;
+      let deleted = false;
+      try {
+        if (!await O.confirmDelete(this.root, items, hiddenCount)) return;
+        this.closePanel(); this.message(`Mažu ${items.length} vybraných souborů…`, false, true);
+        await O.native.remove(items, hidden); deleted = true;
+        for (const item of items) { this.selection.set(item, false); this.byId.delete(item.id); }
+        this.items = Array.from(this.byId.values()); this.renderItems();
+        await this.load(false);
+        if (!this.status.classList.contains('error')) this.message(`OPU potvrdilo mazání ${items.length} souborů.`, false, true);
+      } catch (error) { this.message(error.message, true); }
+      finally {
+        this.actionBusy = false; this.deleteButton.disabled = false;
+        (deleted || !this.selection.size ? this.selectAll : this.deleteButton).focus();
+      }
+    }
     select(item, event) {
       if (this.loading) return;
       if (event.shiftKey) this.selection.range(this.items, item.id, !event.altKey);
@@ -166,7 +188,7 @@
         if (event.detail === 0 || this.pointerType === 'touch' || this.pointerType === 'pen') this.select(this.byId.get(target.dataset.select), event);
       });
       this.root.addEventListener('keydown', event => {
-        if (this.viewer.dialog.open || /^(INPUT|SELECT|TEXTAREA)$/.test(event.target.tagName)) return;
+        if (this.root.querySelector('dialog[open]') || /^(INPUT|SELECT|TEXTAREA)$/.test(event.target.tagName)) return;
         if ((event.ctrlKey || event.metaKey) && event.key.toLowerCase() === 'a') {
           event.preventDefault(); this.selection.all(this.items); this.renderSelection();
         } else if (event.key === 'Escape') { if (!this.panel.hidden) this.closePanel(); else this.clear(); }

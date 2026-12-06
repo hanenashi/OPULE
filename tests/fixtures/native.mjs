@@ -1,6 +1,6 @@
 export const escape = value => String(value).replaceAll('&', '&amp;').replaceAll('"', '&quot;').replaceAll('<', '&lt;').replaceAll('>', '&gt;');
 export const items = Array.from({ length: 35 }, (_, index) => ({
-  id: String(1000 + index), name: `synthetic-${String(index + 1).padStart(2, '0')}`,
+  id: String(1000 + index), fixtureIndex: index, name: `synthetic-${String(index + 1).padStart(2, '0')}`,
   category: index % 3 === 0 ? '0' : index % 2 === 0 ? '1' : '2',
   kind: index === 26 ? 'video' : index === 27 ? 'file' : 'image'
 }));

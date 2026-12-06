@@ -174,9 +174,10 @@ portable synthetic fixtures without network access; generation was run successfu
 
 ## Next authorized step
 
-Review the first gallery prototype with the owner; the final pointer check passed.
+Owner reported the installed first gallery works great and requested delete.
+Version 0.1.1 is ready for owner testing; reload the unpacked extension and OPU tab.
 See docs/development.md for commands, prototype behavior, verification evidence
-and explicit limitations. Tags/upload redesign, deletion, iOS, publishing and
+and explicit limitations. Tags/upload redesign, iOS, publishing and
 README stay deferred. Do not automatically begin another feature.
 
 ## First gallery implementation, 2026-12-07 JST
@@ -212,3 +213,29 @@ README stay deferred. Do not automatically begin another feature.
   .local/qa/opule-desktop.jpg and opule-mobile.jpg on Windows.
 - The localhost fictional prototype is left open for review; temporary viewport
   override reset. No Browser/OS installation changes were made.
+
+## Confirmed deletion, 2026-12-07 JST
+
+- Owner installed the first prototype and reported it works great, then explicitly
+  requested delete. Implemented version 0.1.1, staying solo under Tokebako.
+- Smazat in the selection bar opens a separate permanent-deletion confirmation
+  with exact count, hidden count and previews. Cancel is focused by default;
+  Cancel/Escape keep the selection without any POST. The confirmed selection is
+  snapshotted and duplicate submissions are guarded.
+- Native adapter posts explicit numeric item[] IDs and empty tl_smazat, retaining
+  other hidden fields while excluding competing action fields. Response errors,
+  login, malformed pages, remaining selected IDs and timeout are rejected. No
+  automatic retry. Accepted responses clear only the submitted IDs and refresh.
+- Added confirm-delete.js, delete styling/icon and six adapter tests; updated
+  fixture server to model deletion in memory and optionally reject it with 503.
+  Fixture thumbnails retain their stable content after deletion.
+- 20 Node checks and build passed. Chrome fixture checks verified Cancel/Escape
+  sent nothing, two hidden items were deleted by exact IDs, unrelated files
+  remained, and 503 preserved selection. Desktop/mobile dialog fits; 44px mobile
+  buttons. See docs/development.md for evidence and console caveat.
+- No live permanent deletion performed. Native dictionary deleteTested stays
+  false. Success/partial-delete semantics remain a live verification gap; do not
+  infer full server success solely from absence on the first returned page.
+- Next: owner reloads the existing unpacked extension at chrome://extensions,
+  refreshes OPU and tests deletion of their deliberately chosen files. Beechan
+  can rebuild 0.1.1 from Git. Tags/pre-upload/README remain deferred.

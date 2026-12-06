@@ -1,4 +1,4 @@
-# OPULE 0.1.0 development and verification
+# OPULE development and verification
 
 The first implementation is a small Chromium Manifest V3 extension using bundled
 plain JavaScript and isolated Shadow DOM styles. It requests no API permissions,
@@ -23,7 +23,7 @@ synthetic local data only. It is not connected to the owner's OPU account.
 Build outputs (ignored by Git):
 
 - `artifacts/extension/`: unpacked extension containing manifest.json/content.js.
-- `artifacts/opule-0.1.0.zip`: those same two files, with no credentials or fixtures.
+- `artifacts/opule-0.1.1.zip`: those same two files, with no credentials or fixtures.
 
 To try the actual extension in desktop Chromium, open its Extensions page, enable
 Developer mode, choose Load unpacked and select `artifacts/extension`. Reload a
@@ -35,7 +35,7 @@ Android installation and real touch behavior still require device testing.
 Upload currently opens native OPU with `?opule=upload`; a back link returns to the
 gallery. Původní OPU switches the original retained page back on without deleting
 its nodes/forms. `?opule=off` bypasses OPULE for a page. Settings, login and upload
-result routes retain native rendering. No delete action is included.
+result routes retain native rendering. Version 0.1.1 adds confirmed selection deletion.
 
 ## Source boundaries
 
@@ -135,6 +135,42 @@ Implementation and verification stayed with one primary; no subagents or paid
 model-routing probes. Existing Luna/low defaults and disabled delegation were
 preserved. The running chat's model was not changed by project files.
 
-Review the first gallery with the owner. Tags, pre-upload redesign, deletion, iOS, publishing and
+Review the gallery and confirmed deletion with the owner. Tags, pre-upload redesign, iOS, publishing and
 README remain deferred. Beechan can rebuild from Git and use the same fictional
 harness; private Windows .local artifacts and credentials do not travel through Git.
+
+## 0.1.1 confirmed deletion verification, 2026-12-07 JST
+
+Owner reported that the installed 0.1.0 gallery works great, then authorized delete.
+Use the existing unpacked artifacts/extension folder: reload OPULE in
+chrome://extensions and refresh the OPU page. Reinstalling is unnecessary.
+
+- `npm test`: 20 checks passed, including six new delete adapter tests. They
+  cover exact ordered IDs, hidden-field action isolation, invalid/empty input,
+  login redirects, failed HTTP, foreign/malformed/alert responses, remaining
+  selected IDs and network failure without retry.
+- `npm run build`: produced 0.1.1 unpacked files and ZIP.
+- Chrome through the documented browser controller, local fictional galleries
+  on ports 4174 and 4175: selected synthetic-01 and synthetic-02, filtered them
+  out, and verified the modal reported two selected and two hidden. Cancel and
+  Escape each kept the selection; /__state still reported no actions.
+- Confirming those two fictional files sent exactly IDs 1000 and 1001, removed
+  their tiles after refresh, cleared their selection and left synthetic-03.
+  Success feedback appeared. The fixture action ledger recorded one delete.
+- A separate fixture with OPULE_FIXTURE_DELETE_MODE=reject returned HTTP 503.
+  The error warning appeared, the selected tile and selection remained, and no
+  successful mutation was recorded. No automatic retry was observed.
+- Desktop 1200x900 and phone 390x844 screenshots were visually reviewed: modal
+  fits both; mobile action buttons measure 44px high in two rows of three.
+  Phone modal measured 359x316px within its viewport. Temporary override reset.
+- Identity/title, meaningful content and absence of framework overlays passed.
+  Rejection tab had no console warnings/errors. Success tab recorded one browser
+  extension messaging error (asynchronous listener/channel closed), whose source
+  was not identified; the flow completed and no OPULE stack trace was reported.
+
+These are synthetic browser and adapter checks, not proof of live OPU deletion.
+No live uploads were deleted. The backend success/partial-delete response shape
+remains unverified. An accepted gallery response with no selected IDs visible is
+the current confirmation heuristic; an ambiguous outcome must be inspected on
+native OPU before any manual retry. A 30-second timeout stops waiting but cannot
+undo a request already processed by the server. No deleted-file recovery is offered.

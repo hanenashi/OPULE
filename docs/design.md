@@ -20,7 +20,8 @@ reviewable first prototype, not a final product architecture.
 - Ordered selection survives loading more and category changes; selected items
   outside the visible set remain explicitly counted. Clear affects all selected.
 - Compact action bar: View, Copy (native URL/IMG/Markdown/anchor outputs), Move
-  (native category choices), Download, Clear. No delete action in this slice.
+  (native category choices), Download, Delete, Clear. Delete was authorized after
+  the owner installed and tested the first prototype.
 - Upload leads to the existing uploader. Original OPU is reachable immediately;
   original nodes/forms are preserved. No settings change or POST on mounting,
   selecting, filtering or viewing. Move/download require an explicit user action.
@@ -67,4 +68,16 @@ live extension installation or real-device touch behavior. Do not inject code
 into the user's live browser through unsupported evaluation/CDP paths.
 
 Tags, search, custom collections, upload editing, background indexing/sync,
-deletion, iOS and publishing are outside this slice. No README until requested.
+iOS and publishing are outside this slice. No README until requested.
+
+## Confirmed deletion, 0.1.1
+
+The selection bar adds Smazat. A separate modal shows the exact selection count,
+hidden-selection count and up to six previews, with a permanent-deletion warning.
+Zrušit receives initial focus; Cancel and Escape preserve the selection and send
+no request. Smazat nevratně explicitly submits the captured IDs through the native
+gallery POST. Duplicate delete submissions are blocked while one is pending.
+Only an accepted response removes the submitted IDs from local selection and
+refreshes the gallery. Errors preserve the selection, warn about uncertain outcome
+and never automatically retry. Red styling distinguishes the delete controls.
+The six mobile actions occupy two rows of three, with 44px minimum targets.

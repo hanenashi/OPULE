@@ -114,5 +114,31 @@
     if (signature[0] !== 0x50 || signature[1] !== 0x4b) throw new Error('OPU nevrátilo platný ZIP.');
     return { url: URL.createObjectURL(blob), filename: 'OPU-vyber.zip' };
   }
-  O.native = Object.freeze({ AuthError, fileURL, galleryURL, parse, read, move, download });
+  async function remove(items, hidden = []) {
+    if (!Array.isArray(items) || !items.length) throw new Error('Vyberte soubory ke smazání.');
+    const ids = items.map(item => item.id);
+    if (ids.some(id => !/^\d+$/.test(id))) throw new Error('Neplatný soubor.');
+    const data = new FormData();
+    const actionFields = new Set(['item[]', 'tl_smazat', 'tl_presun', 'tl_download', 'presun_kategorie_top', 'presun_kategorie_bottom']);
+    for (const [name, value] of hidden) if (!actionFields.has(name)) data.append(name, value);
+    for (const id of ids) data.append('item[]', id);
+    data.set('tl_smazat', '');
+    const controller = new AbortController();
+    const timer = setTimeout(() => controller.abort(), 30000);
+    try {
+      const response = await fetch(galleryURL(location.href), {
+        method: 'POST', credentials: 'same-origin', body: data, signal: controller.signal
+      });
+      if (!response.ok) throw new Error(`OPU vrátilo chybu ${response.status}.`);
+      if (new URL(response.url).origin !== location.origin) throw new Error('OPU vrátilo neočekávanou adresu.');
+      const result = parse(new DOMParser().parseFromString(await response.text(), 'text/html'), response.url);
+      if (result.alert) throw new Error(result.alert);
+      if (result.items.some(item => ids.includes(item.id))) throw new Error('OPU stále zobrazuje některé vybrané soubory.');
+      return result;
+    } catch (error) {
+      if (error instanceof AuthError) throw error;
+      throw new Error(`Výsledek mazání nelze potvrdit. ${error.name === 'AbortError' ? 'Požadavek trval příliš dlouho.' : error.message} Před opakováním zkontrolujte původní OPU.`);
+    } finally { clearTimeout(timer); }
+  }
+  O.native = Object.freeze({ AuthError, fileURL, galleryURL, parse, read, move, download, remove });
 })();

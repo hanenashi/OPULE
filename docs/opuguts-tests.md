@@ -2,7 +2,7 @@
 
 Executed/staged 2026-12-07 JST. This is native-site investigation, not OPULE
 implementation. See [the dictionary](opuguts.md) for selectors and boundaries.
-Only synthetic content is uploaded. No deletion tests or account-setting changes.
+Only synthetic content is uploaded. No live deletion tests or account-setting changes.
 
 Statuses below distinguish real browser actions, native HTTP form submissions,
 controlled transport simulation and checks prepared but not executed. Tests do

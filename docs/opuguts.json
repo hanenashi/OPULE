@@ -100,6 +100,7 @@
       "downloadSubmit": "tl_download",
       "deleteSubmit": "tl_smazat",
       "deleteTested": false,
+      "deleteProtocolEvidence": "native gallery form: POST selected item[] IDs and empty tl_smazat; irreversible warning observed in source; live success/partial-delete response unverified",
       "downloadTested": true,
       "downloadEvidence": "native HTTP ZIP and Chrome download, two own test files, matching bytes"
     }

@@ -6,7 +6,7 @@ import { execFileSync } from 'node:child_process';
 const root = fileURLToPath(new URL('../', import.meta.url));
 const destination = resolve(root, 'artifacts/extension');
 await mkdir(destination, { recursive: true });
-const names = ['native.js', 'selection.js', 'ui.js', 'viewer.js', 'gallery.js', 'main.js'];
+const names = ['native.js', 'selection.js', 'ui.js', 'viewer.js', 'confirm-delete.js', 'gallery.js', 'main.js'];
 const files = await Promise.all(names.map(name => readFile(join(root, 'src', name), 'utf8')));
 const css = await readFile(join(root, 'src/styles.css'), 'utf8');
 files.splice(1, 0, `globalThis.Opule.css = ${JSON.stringify(css)};`);

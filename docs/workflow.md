@@ -79,5 +79,6 @@ checks; return to the economical default after resolving it.
 > revision, worktrees and edits. Continue from the recorded authorized next step;
 > preserve edits and merge compatible local settings. Use the solo Luna/low preset
 > until runtime enforcement is verified. Coding is authorized for the bounded
-> gallery slice in docs/design.md; tags/upload redesign and README.md stay deferred. Update
+> gallery slice and owner-requested confirmed deletion in docs/design.md;
+> tags/upload redesign and README.md stay deferred. Update
 > the handoff with accepted decisions and actual verification evidence.
