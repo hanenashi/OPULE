@@ -5,7 +5,8 @@
 Read `docs/handoff.md` and `docs/workflow.md` before work. Read `docs/opuguts.md`
 before investigating or changing OPU selectors, forms, authentication or behavior.
 Maintain its dated evidence and `docs/opuguts.json` as native facts change. Keep
-site knowledge separate from proposed OPULE behavior. Inspect the repository,
+the concrete procedures/results in `docs/opuguts-tests.md` current. Keep site
+knowledge separate from proposed OPULE behavior. Inspect the repository,
 branch, revision, worktrees and working tree. Preserve all owner and collaborator
 edits. Fetch and fast-forward only when safe; never reset, force-push or stash
 someone else's work. Coordinate one active writer per overlapping scope.

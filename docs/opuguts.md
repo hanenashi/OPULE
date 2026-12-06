@@ -4,10 +4,15 @@ Baseline inspected **2026-12-07 JST** at <https://opu.peklo.biz/>. This describe
 the native site, before any OPULE UI. It is a living, dated inventory, not an
 official API contract. No OPULE application architecture is selected here.
 
-The owner authorized authenticated inspection and real test uploads. Six small,
-clearly synthetic uploads were created. No pre-existing items, preferences,
-credentials or persistent-login sessions were modified. A star was toggled on a
-new test item and restored; another test item was moved to uncategorized.
+The owner authorized authenticated inspection and real test uploads. The baseline
+created six synthetic uploads; the deeper pass brought the receipt-backed total
+to 18, plus one truncated request without a receipt or observed new gallery item.
+No pre-existing items, preferences or credentials were modified. A star was toggled
+on a new test item and restored; another was moved to uncategorized. Persistent
+login was tested in isolated HTTP sessions; see the test matrix for the one test
+session record left after an initial harness error.
+
+Deeper evidence and prepared follow-ups: [opuguts-tests.md](opuguts-tests.md).
 
 ## Evidence and maintenance
 
@@ -40,11 +45,11 @@ an executable adapter. A future shared read-only helper, analogous to Kiwoun's
 | Login | `/?page=prihlaseni` | Native form POST to the current URL. |
 | Gallery | `/?page=userpanel` | Browser verified authenticated list. |
 | Page cursor | `&recordStart=2` | Browser verified second page; this is a page number, not a row offset. |
-| Type filters | `&typ=1`, `&typ=2`, `&typ=3` | 1 inspected with MP4 cards; 2 inspected with ZIP cards; 3 observed as a link but not opened, meaning unverified. |
+| Type filters | `&typ=1`, `&typ=2`, `&typ=3` | 1 inspected with MP4; 2 with ZIP. Deeper HTTP inspection of 3 returned GIF/WebP/AVIF including our static WebP; do not equate it with actual animation. |
 | Category filters | `&kategorie=0..7` | 0 is uncategorized; 1 verified with a new test upload. Other IDs observed. |
 | Settings | `/?page=settings` | Structure inspected; no settings submitted. |
 | Persistent sessions | `/?page=relace` | Structure inspected; session revocation controls not activated. |
-| Logout | `/?page=odhlaseni` | Link observed only; do not follow as a read-only probe. |
+| Logout | `/?page=odhlaseni` | Isolated HTTP session logged out and old cookies rejected; not a read-only probe. User's Chrome session was not logged out. |
 | FAQ | `/?page=faq` | Public information page inspected. |
 | Registration | `/?page=registrace` | Login-page link observed only; form/creation unverified. |
 | Upload processor | `/opupload.php` | Native file/URL forms POST here; successful browser response finishes at `/?page=done`. |
@@ -61,7 +66,8 @@ and messages; do not automatically resubmit, redirect or refresh a POST response
 Login is by **email**, although our local credential key is `OPU_USERNAME`.
 The login form contains `email`, password field `heslo`, hidden
 `permanentlogin=0`, optional `input#permlog[name="permanentlogin"]`, and submit
-`tl_prihlasit`. The checkbox is labelled "Přihlásit trvale?". It was left unchecked.
+`tl_prihlasit`. The checkbox is labelled "Přihlásit trvale?". Baseline browser
+login left it unchecked; the deeper pass tested it in isolated HTTP clients.
 
 Browser login succeeded and a newly opened tab retained authentication. A separate
 native-form HTTP login confirmed this cookie metadata, with **no values recorded**:
@@ -82,8 +88,18 @@ HttpOnly cookies belong to the browser/session transport; a page script should
 not need to read or export their values. Reusing an authenticated page is separate
 from reproducing a fresh login in a different HTTP client or on Beechan.
 
-Persistent-login token names, expiry/rotation, browser restart behavior, logout
-invalidation and expired-session responses remain unverified. `/?page=relace`
+Persistent login additionally issued `opu_permanent`: Secure, HttpOnly, same
+domain/path, approximately 30-day expiry and an explicit SameSite attribute
+(value not recorded). Dropping only session cookies restored authenticated gallery
+access through the persistent cookie. This is HTTP cookie-survival simulation,
+not an actual Chrome restart. Logout rejected subsequent reuse of the pre-logout
+cookie jar. No cookie values were saved or exported from Chrome.
+
+Without cookies, userpanel/settings/relace all redirected to the login page and
+finished with HTTP 200 and `input[name="heslo"]`. Check final route/structure as
+well as status. Natural expiry, rotation and actual browser-restart behavior
+remain unverified. Persistent-session test side effects are recorded in
+[the matrix](opuguts-tests.md#sessions). `/?page=relace`
 is headed "Přehled všech relací trvalého přihlášení" and
 contains POST controls `tl_destroy_all` and `tl_destroy`. They can revoke sessions;
 do not activate them while gathering structure.
@@ -118,15 +134,19 @@ The URL form has its own size radios and no output-format selector.
 
 The current file input advertises `.jpg,.jpeg,.gif,.png,.webp,.svg,.avif,.zip,.mp4`.
 An `accept` attribute is not proof that every advertised format/variant works.
-PNG ingestion, JPEG output, SVG, ZIP and MP4 were tested in this audit; other
-formats, corrupt input, limits and large batches remain unverified.
+PNG ingestion, JPEG output, SVG, ZIP and MP4 were baseline tested. The deeper pass
+also tested static WebP/AVIF, animated GIF/WebP, transparency and corrupt input.
+Limits, large batches and other encoder/format combinations remain unverified.
 
 The native site already implements clipboard handling, image previews and ZIP/MP4
 placeholders. Authenticated inline functions include `prejmenujZeSchranky`,
 `souboryZeSchranky`, `formatFileSize`, `createCarouselItem`, `updateFileInput`, and
 `handleNewFiles`. These are source/DOM observations, not stable integration APIs.
-Clipboard bitmap renaming, paste/drag behavior and filename deduplication were
-not exercised. Native preview order differed from chooser order in the mixed
+Browser bitmap paste produced a `clipboard.png` preview and successful receipt;
+other clipboard-source names were not tested. Repeated chooser use appended files,
+including duplicates. Two different files called `same.png` were retained; removing
+one left and submitted the correct other file. OS drag/drop remains staged, not
+verified. Native preview order differed from chooser order in the mixed
 batch (ZIP/MP4 placeholders appeared before SVG decode); result order remained
 SVG, ZIP, MP4. Do not infer submission order from preview DOM order.
 
@@ -159,6 +179,14 @@ The message indicated a disallowed file type. The native script wires
 after another 500 ms. Capture errors promptly. Do not treat a completed request
 or expected URL alone as upload success, and do not retry ambiguous uploads.
 
+Deeper tests also found a mixed valid/corrupt batch can finish at `/?page=done`
+with **both a success receipt and `.custom-alert`**. A local proxy deliberately
+dropped a completed response: client saw disconnection while the saved item was
+confirmed in gallery. A separate half-body socket close produced no new gallery
+link in samples at about 2 and 7 seconds. These are controlled cases, not a promise
+that an arbitrary interrupted upload cannot commit. Never collapse partial or
+uncertain outcomes into a single success/failure flag.
+
 Observed test file paths followed `/p/26/12/06/<generated>.<ext>`, with image thumbs
 under the same directory's `thumbs/`. OPU's server date differed from the audit's
 JST date; consume returned URLs, never synthesize paths from local time.
@@ -182,7 +210,7 @@ JST date; consume returned URLs, never synthesize paths from local time.
 | `[name^="collect_link_checked"]` | Copy selected anchors. |
 | `button[name="tl_presun"]` | POST selected items into a category. |
 | `presun_kategorie_top`, `presun_kategorie_bottom` | Move destination selects; values 1..7 and 0 uncategorized. |
-| `button[name="tl_download"]` | Native batch download; control inspected, not activated. |
+| `button[name="tl_download"]` | Native batch ZIP download; HTTP and actual Chrome download verified for two own test files, bytes matched. |
 | `button[name="tl_smazat"]` | Native delete; source warns irreversible, not activated. |
 
 The gallery's single POST form surrounds native item controls. Top/bottom action
@@ -194,8 +222,13 @@ the current native script is `<br><br>\r\n`. Delimiters are template-specific.
 
 Settings expose 10/20/50 items via `pocet_prispevku` values 0/1/2. Page 2 was
 verified with 50 unique item IDs and a next-page link. No arbitrary 100+ page-size
-server support is established. Do not retain OPUx's historical page-11 ceiling
-as an upstream limit.
+server support is established. A native last-page link returned a nonempty tail;
+one page beyond returned HTTP 404 and no item cards. Page numbers depend on account
+contents. Do not retain OPUx's historical page-11 ceiling as an upstream limit.
+
+Sampled `typ=2&kategorie=0` and `typ=1&kategorie=0` returned ZIP and MP4 cards.
+Exhaustive filter combinations and selection continuity across navigation are
+not established by those samples.
 
 ## Settings and account surfaces
 
@@ -230,7 +263,13 @@ template and category-setting submissions remain untested.
 | Mixed batch | SVG, ZIP and MP4 accepted together, three receipts. Returned files were byte-identical to local fixtures and served as image/svg+xml, application/zip, video/mp4. |
 | Rejected URL | FAQ HTML rejected with custom alert, uploader restored, zero receipts. |
 
-Six test uploads remain. Their synthetic source files and receipts, including
+The baseline six and subsequent deeper samples total 18 receipt-backed uploads.
+See the matrix for individual deeper cases, including animation/conversion
+limitations: native 640 resizing flattened the GIF, left the animated WebP at
+800x600, and transparent PNG-to-JPEG retained hidden red RGB rather than filling
+white. Auto/keep returned the five PNG/WebP/AVIF/GIF/animated-WebP sources unchanged.
+
+Synthetic source files and receipts, including
 deletion capabilities, are in ignored `.local/` on Windows, not Git. No cleanup
 was attempted. Beechan must not assume those local artifacts exist after cloning.
 
@@ -250,8 +289,9 @@ Older OPU scripts remain clues, not today's contract: account for native staging
 batch file names, categories, existing output templates, native ordered selection,
 non-image cards and server-generated result URLs before reusing them.
 
-Remaining gaps: persistent login/expiry, restart/logout invalidation, other image
-formats and AVIF/GIF behavior, max sizes and large batches, clipboard/drop ingress,
-download responses, cancellation/timeouts, partial-success batches, category/type
-filter combinations, mobile browser behavior, and deletion lifecycle. Authenticated
-inspection on desktop Chrome is not an installed mobile-extension test.
+Remaining gaps: natural expiry, token rotation and actual browser restart;
+OS drag/drop and other clipboard sources; additional encoder/conversion cases,
+max sizes and large batches; processing timeouts/natural network failures;
+exhaustive filter combinations and cross-page selection; mobile behavior and
+deletion lifecycle. All deeper cases and pending procedures are tracked in the
+test matrix. Desktop Chrome and HTTP checks are not installed-mobile-extension tests.

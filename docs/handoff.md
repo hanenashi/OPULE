@@ -18,8 +18,9 @@ Updated: 2026-12-07 JST. Phase: native OPU audit and owner-led brainstorming.
   through the owner's SSH connection; no credential transfer has been performed.
 - The owner resumed and authorized the native-site audit: get OPU's current guts
   straight before building OPULE. Earlier extensions may predate upstream updates.
-- Explicitly document cookie-backed authentication. Normal login and session
-  retention were tested; persistent login was not enabled or tested.
+- Explicitly document cookie-backed authentication. Normal browser login and
+  isolated HTTP persistent-login/logout checks are now verified; actual browser
+  restart, natural expiry and token rotation remain pending.
 - `docs/opuguts.md` and `docs/opuguts.json` now hold the dated native dictionary.
   No OPULE application code or README has been created.
 
@@ -109,10 +110,48 @@ GitHub credentials; Beechan connectivity has not been tested from Windows.
 - Validation limits and untested areas are listed in docs/opuguts.md. Desktop
   Chrome checks are not mobile/installed-extension validation.
 
+## Deeper checks, 2026-12-07 JST
+
+Owner authorized independently staging the proposed session, reliability, staging,
+media and gallery/download checks. See `docs/opuguts-tests.md` for per-case steps,
+actual evidence and pending cases. `scripts/make_opu_audit_fixtures.py` prepares
+portable synthetic fixtures without network access; generation was run successfully.
+
+- Browser verified chooser accumulation (duplicates allowed), local removal,
+  actual bitmap paste and upload, distinct same-basename removal/submission,
+  and a native Chrome ZIP download whose two members matched selected test bytes.
+- Isolated HTTP persistent login issued `opu_permanent` for about 30 days.
+  Keeping it without session cookies restored auth; logout made replay fail.
+  Protected pages without cookies finish at login with HTTP 200. No Chrome
+  cookies were exported or invalidated. An initial CookieJar-cloning harness
+  failure left one persistent test-session row (token never saved); the corrected
+  run logged its own session out. Broad native revocation controls were not used
+  because they would affect unrelated sessions. The orphan test row can expire.
+- HTTP-verified auto/keep returned PNG, static WebP, AVIF, animated GIF and
+  animated WebP byte-identically. Native 640 resizing flattened the test GIF to
+  one frame but left animated WebP at 800x600/two frames. PNG transparency to
+  JPEG retained hidden red RGB, with no white-fill guarantee.
+- A valid+corrupt batch returned one receipt and an error alert together.
+  A one-request localhost proxy dropped a completed response: client disconnected,
+  but the upload was saved and found in gallery. No retry occurred.
+- A separate actual HTTPS request was closed after half its declared body;
+  no response/retry and no new gallery link at about 2/7-second samples. This does
+  not prove all interrupted uploads fail safely; processing timeouts remain open.
+- Native download verified over HTTP and Chrome. Sampled type+category filters
+  worked; typ=3 included a known static WebP. Last page had items; next page was
+  HTTP 404. That expected status initially stopped the harness; completed uploads
+  were not rerun, only remaining boundary/lost-response cases resumed.
+- Total now **18 receipt-backed synthetic uploads**, including the original six,
+  plus one interrupted attempt with no receipt or observed new item. No test
+  uploads deleted. All receipts, downloaded ZIP, raw HTTP summaries and one-off
+  live harnesses remain in ignored Windows `.local/`, not Git.
+- Physical OS drag/drop, mobile behavior, real browser restart, natural expiry,
+  extra encoders/limits, processing timeouts and exhaustive filter/selection
+  combinations are explicitly staged or left as gaps, not claimed as passed.
+
 ## Next authorized step
 
-Use the native dictionary as the current baseline; check its explicit gaps when
-planning further inspection. Listen to the owner's simple ideas and clarify them,
-recording accepted decisions separately from alternatives. Do not start OPULE
-implementation or write README.md yet. Beechan should read docs/opuguts.md as well
-as the entry documents in docs/workflow.md and continue from this boundary.
+Discuss owner ideas against the updated native facts. Product architecture,
+implementation and README remain deferred. Beechan should read the dictionary,
+test matrix and entry documents, preserve the evidence distinctions and consult
+the explicit gaps before further inspection.

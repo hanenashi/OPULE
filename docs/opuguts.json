@@ -25,7 +25,7 @@
     "httpOnly": true,
     "session": true,
     "sameSiteExplicitAttributeObserved": false,
-    "persistentLoginTested": false
+    "persistentLoginTested": true
   },
   "selectors": {
     "fileForm": "form#xpc",
@@ -54,7 +54,12 @@
     "login": {
       "method": "POST",
       "action": "current URL",
-      "fields": ["email", "heslo", "permanentlogin", "tl_prihlasit"],
+      "fields": [
+        "email",
+        "heslo",
+        "permanentlogin",
+        "tl_prihlasit"
+      ],
       "defaultPermanentLogin": "0",
       "credentialIdentifier": "email"
     },
@@ -65,29 +70,57 @@
       "anonymousFileField": "obrazek[0]",
       "authenticatedFileField": "obrazek[]",
       "authenticatedMultiple": true,
-      "otherFields": ["sizep", "outputf", "kategorie", "tl_odeslat"]
+      "otherFields": [
+        "sizep",
+        "outputf",
+        "kategorie",
+        "tl_odeslat"
+      ]
     },
     "urlUpload": {
       "method": "POST",
       "action": "/opupload.php",
       "enctype": "application/x-www-form-urlencoded",
-      "fields": ["url", "sizep", "kategorie", "tl_odeslat_hatetepe"]
+      "fields": [
+        "url",
+        "sizep",
+        "kategorie",
+        "tl_odeslat_hatetepe"
+      ]
     },
     "gallery": {
       "method": "POST",
       "action": "current URL including filters",
       "selectionField": "item[]",
       "moveSubmit": "tl_presun",
-      "moveDestinationFields": ["presun_kategorie_top", "presun_kategorie_bottom"],
+      "moveDestinationFields": [
+        "presun_kategorie_top",
+        "presun_kategorie_bottom"
+      ],
       "downloadSubmit": "tl_download",
       "deleteSubmit": "tl_smazat",
       "deleteTested": false,
-      "downloadTested": false
+      "downloadTested": true,
+      "downloadEvidence": "native HTTP ZIP and Chrome download, two own test files, matching bytes"
     }
   },
-  "resizeChoiceWidths": {"0": null, "1": 480, "2": 640, "3": 960, "4": 1200},
-  "fileOutputChoices": ["auto", "png", "jpeg"],
-  "pageSizeChoiceCounts": {"0": 10, "1": 20, "2": 50},
+  "resizeChoiceWidths": {
+    "0": null,
+    "1": 480,
+    "2": 640,
+    "3": 960,
+    "4": 1200
+  },
+  "fileOutputChoices": [
+    "auto",
+    "png",
+    "jpeg"
+  ],
+  "pageSizeChoiceCounts": {
+    "0": 10,
+    "1": 20,
+    "2": 50
+  },
   "resultFieldPrefixes": {
     "embedMarkup": "htmlcode_",
     "markdown": "mrd_",
@@ -101,11 +134,58 @@
     "/?page=delete&delete=<token>"
   ],
   "remainingGaps": [
-    "persistent login, expiry and invalidation",
-    "clipboard/drop ingestion and filename handling",
-    "other advertised formats and size limits",
-    "partial failures, cancellation and timeouts",
-    "native downloads and deletion lifecycle",
-    "mobile behavior"
-  ]
+    "natural expiry, rotation and actual browser restart",
+    "OS file drag/drop and additional clipboard sources",
+    "additional encoder/conversion cases, size limits and large batches",
+    "processing timeouts and naturally occurring network failures",
+    "exhaustive filter combinations and cross-page selection",
+    "mobile behavior and deletion lifecycle"
+  ],
+  "persistentCookie": {
+    "name": "opu_permanent",
+    "domain": ".opu.peklo.biz",
+    "path": "/",
+    "secure": true,
+    "httpOnly": true,
+    "observedLifetimeDays": 30,
+    "sameSiteAttributePresent": true,
+    "sameSiteValueRecorded": false,
+    "evidence": "isolated native HTTP form login",
+    "cookieOnlySessionRestorationVerified": true,
+    "logoutReplayRejected": true,
+    "actualBrowserRestartTested": false,
+    "naturalExpiryTested": false
+  },
+  "observedBehaviors": {
+    "anonymousProtectedPageResult": {
+      "finalRoute": "/?page=prihlaseni",
+      "status": 200,
+      "loginPasswordFieldPresent": true
+    },
+    "nativeChooserAppendsDuplicates": true,
+    "sameBasenameFilesRemainDistinctAfterRemoval": true,
+    "clipboardPNGUploadVerified": true,
+    "partialSuccessMayContainReceiptsAndAlert": true,
+    "lostResponseMayFollowSavedUpload": true,
+    "truncatedRequestObservation": "one half-body request; no new gallery links at about 2 and 7 seconds; not a universal guarantee",
+    "beyondLastPageStatus": 404,
+    "resizedAnimatedGIF": {
+      "requestedWidth": 640,
+      "actualSize": [
+        640,
+        480
+      ],
+      "frames": 1
+    },
+    "resizedAnimatedWebP": {
+      "requestedWidth": 640,
+      "actualSize": [
+        800,
+        600
+      ],
+      "frames": 2
+    },
+    "transparentPNGToJPEG": "tested hidden red RGB became red; no white-fill guarantee"
+  },
+  "verificationMatrix": "opuguts-tests.md"
 }
