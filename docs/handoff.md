@@ -1,6 +1,6 @@
 # OPULE handoff
 
-Updated: 2026-12-07 JST. Phase: repository setup and owner-led brainstorming.
+Updated: 2026-12-07 JST. Phase: native OPU audit and owner-led brainstorming.
 
 ## Owner decisions
 
@@ -16,9 +16,12 @@ Updated: 2026-12-07 JST. Phase: repository setup and owner-led brainstorming.
   uploads. Root `.env` holds OPU_USERNAME and OPU_PASSWORD, filled locally by the
   owner. Keep values out of logs, reports and Git. Beechan may retrieve it later
   through the owner's SSH connection; no credential transfer has been performed.
-- The owner raised a living dictionary of OPU internals, analogous to Bokoun and
-  Kiwoun. Reference inspection began, but the owner explicitly paused opuguts work
-  to supply more ideas. No dictionary files or application code have been created.
+- The owner resumed and authorized the native-site audit: get OPU's current guts
+  straight before building OPULE. Earlier extensions may predate upstream updates.
+- Explicitly document cookie-backed authentication. Normal login and session
+  retention were tested; persistent login was not enabled or tested.
+- `docs/opuguts.md` and `docs/opuguts.json` now hold the dated native dictionary.
+  No OPULE application code or README has been created.
 
 ## Reference map
 
@@ -33,9 +36,9 @@ Updated: 2026-12-07 JST. Phase: repository setup and owner-led brainstorming.
 - https://github.com/hanenashi/tokebako/blob/main/knowhow.md — workflow source.
 
 Source review covered project READMEs, OPUh's userscript entry, OPUx userpanel/utils,
-OPUc API/gallery modules and OPUg build/core/OPU/Firebase modules. Public OPU landing
-page was read. Authenticated OPU pages, uploads, account changes and browser behavior
-were not tested. Existing repo descriptions are not proof of current live behavior.
+OPUc API/gallery modules and OPUg build/core/OPU/Firebase modules. Subsequent live
+OPU checks are recorded below and in docs/opuguts.md. Existing repo descriptions
+are not proof of current live behavior.
 
 ## Assistant proposals, not accepted scope
 
@@ -71,15 +74,45 @@ implementation slice has been chosen by the owner.
 - Role TOML structure was checked, but actual role discovery/startup, model
   requests, V1 selection, cap/depth enforcement, slot reuse, Astra solo execution
   and live provider availability remain unverified. Remain solo.
-- No paid model validation, authenticated browser checks or OPU writes performed.
+- No paid model validation performed. See the subsequent authenticated OPU audit
+  below for browser checks and authorized test uploads.
 
 GitHub remote: `https://github.com/hanenashi/OPULE` (private). The setup commit is
 the initial repository handoff. Beechan can clone it using its own authorized
 GitHub credentials; Beechan connectivity has not been tested from Windows.
 
+## Live OPU audit, 2026-12-07 JST
+
+- Browser login succeeded with root .env; a fresh tab retained the session.
+  Separate in-memory native-form HTTP login confirmed cookie `opu261206`, domain
+  `.opu.peklo.biz`, path `/`, Secure and HttpOnly, no expiry. No cookie values saved.
+- Inspected uploader, login, gallery/pagination, type filters, settings, persistent
+  session-management structure and FAQ. No settings/session-revocation controls used.
+- Uploaded six synthetic samples: two PNG-to-JPEG batch results, one JPEG URL
+  reupload, and a mixed SVG/ZIP/MP4 batch. Decoded real image dimensions verified
+  640/480 resizing without upscaling the small input. Mixed output bytes matched
+  local fixtures. The native page displayed receipts for all successful uploads.
+- Tested batch Markdown copying, ordered selected-URL copying, own-item star and
+  restoration, category upload and own-item move to uncategorized. Prior clipboard
+  restored, selections cleared, no pre-existing uploads or settings modified.
+- Negative URL test: FAQ HTML rejected, custom alert shown, uploader restored and
+  no result receipts. No automatic retries or deletions performed.
+- Important compatibility facts: anonymous file field `obrazek[0]`, authenticated
+  batch field `obrazek[]`; ZIP/MP4 gallery links lack `.swipebox`; videos use video
+  elements. Categories, starred `.boxtop` items, output templates and ordered copy
+  are native features. Result preview order need not equal submission order.
+- Raw test receipts (including deletion capabilities), synthetic fixtures and a
+  one-off HTTP audit helper remain in ignored Windows `.local/` only. Six uploads
+  remain for follow-up; they have not been deleted. Beechan will not get those
+  artifacts through Git. Credentials may be retrieved separately through SSH as
+  authorized. Do not copy raw private gallery HTML or cookie values into Git.
+- Validation limits and untested areas are listed in docs/opuguts.md. Desktop
+  Chrome checks are not mobile/installed-extension validation.
+
 ## Next authorized step
 
-Listen to the owner's first simple ideas and clarify them. Record only accepted
-decisions, keeping alternatives separate. Do not start coding, expand the scope
-autonomously, resume opuguts work or write README.md. Beechan should follow the entry prompt in
-docs/workflow.md and continue from this same boundary.
+Use the native dictionary as the current baseline; check its explicit gaps when
+planning further inspection. Listen to the owner's simple ideas and clarify them,
+recording accepted decisions separately from alternatives. Do not start OPULE
+implementation or write README.md yet. Beechan should read docs/opuguts.md as well
+as the entry documents in docs/workflow.md and continue from this boundary.

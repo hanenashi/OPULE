@@ -2,7 +2,10 @@
 
 ## Start here
 
-Read `docs/handoff.md` and `docs/workflow.md` before work. Inspect the repository,
+Read `docs/handoff.md` and `docs/workflow.md` before work. Read `docs/opuguts.md`
+before investigating or changing OPU selectors, forms, authentication or behavior.
+Maintain its dated evidence and `docs/opuguts.json` as native facts change. Keep
+site knowledge separate from proposed OPULE behavior. Inspect the repository,
 branch, revision, worktrees and working tree. Preserve all owner and collaborator
 edits. Fetch and fast-forward only when safe; never reset, force-push or stash
 someone else's work. Coordinate one active writer per overlapping scope.
@@ -10,7 +13,8 @@ someone else's work. Coordinate one active writer per overlapping scope.
 ## Current authorization
 
 The owner is developing the idea progressively: simple first, then broaden it.
-The present task is repository/workflow preparation and brainstorming only.
+The present task includes native OPU investigation and its living dictionary,
+alongside repository/workflow preparation and brainstorming.
 Do not implement the product, choose its final architecture, install application
 dependencies or create README.md until the owner asks. Assistant suggestions are
 proposals, not accepted requirements. Record owner decisions separately from them.

@@ -7,6 +7,7 @@ source revision `c7f289fda6804ddcdc743f48f70ba8c34a5d65a1` (file blob SHA), revi
 ## Everyday cycle
 
 1. Read AGENTS.md and docs/handoff.md; inspect Git state before changing anything.
+   Read docs/opuguts.md for OPU site work; maintain dated native evidence there.
 2. Owner explains ideas. Clarify and record accepted decisions, starting simple.
 3. Implement only an authorized slice with concrete acceptance criteria.
 4. Work directly by default; delegate only independently useful work after runtime
@@ -74,7 +75,7 @@ checks; return to the economical default after resolving it.
 
 ## Beechan entry prompt
 
-> Read AGENTS.md, docs/handoff.md and docs/workflow.md. Inspect the current branch,
+> Read AGENTS.md, docs/handoff.md, docs/workflow.md and docs/opuguts.md. Inspect the current branch,
 > revision, worktrees and edits. Continue from the recorded authorized next step;
 > preserve edits and merge compatible local settings. Use the solo Luna/low preset
 > until runtime enforcement is verified. Do not implement the product or create

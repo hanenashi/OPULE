@@ -1,0 +1,111 @@
+{
+  "schemaVersion": 1,
+  "observedOn": "2026-12-07",
+  "auditTimezone": "Asia/Tokyo",
+  "origin": "https://opu.peklo.biz",
+  "purpose": "Dated native-site reference data; not an official API or executable adapter",
+  "notes": "See opuguts.md for evidence, mutation boundaries and unverified behavior",
+  "routes": {
+    "upload": "/",
+    "login": "/?page=prihlaseni",
+    "gallery": "/?page=userpanel",
+    "settings": "/?page=settings",
+    "persistentSessions": "/?page=relace",
+    "faq": "/?page=faq",
+    "uploadProcessor": "/opupload.php",
+    "uploadResult": "/?page=done"
+  },
+  "observedCookie": {
+    "evidence": "separate native-form HTTP login; browser session retention also verified",
+    "name": "opu261206",
+    "nameIsStableContract": false,
+    "domain": ".opu.peklo.biz",
+    "path": "/",
+    "secure": true,
+    "httpOnly": true,
+    "session": true,
+    "sameSiteExplicitAttributeObserved": false,
+    "persistentLoginTested": false
+  },
+  "selectors": {
+    "fileForm": "form#xpc",
+    "fileInput": "#obrazek",
+    "fileSubmit": "#tl_odeslat",
+    "urlForm": "form#xhttp",
+    "urlInput": "#url",
+    "urlSubmit": "#tl_odeslat_hatetepe",
+    "carousel": "#carousel-container",
+    "stagedItem": ".carousel-item-wrapper",
+    "removeStagedItem": ".carousel-delete-btn",
+    "categoryToolbar": "nav[aria-label='Kategorie uploadu']",
+    "categoryChoice": ".js-kategorie-upload[data-kategorie]",
+    "gallery": ".box-wrap",
+    "galleryItems": ".box, .boxtop",
+    "fileLink": "a.inbox-wrap",
+    "imageViewerLink": "a.inbox-wrap.swipebox",
+    "thumbnail": "img.inbox",
+    "selection": "input[name='item[]']",
+    "selectionOrder": ".overlay",
+    "star": ".js-star[name='star[]']",
+    "singleCopy": ".copy-btn[data-target]",
+    "alert": ".custom-alert"
+  },
+  "forms": {
+    "login": {
+      "method": "POST",
+      "action": "current URL",
+      "fields": ["email", "heslo", "permanentlogin", "tl_prihlasit"],
+      "defaultPermanentLogin": "0",
+      "credentialIdentifier": "email"
+    },
+    "fileUpload": {
+      "method": "POST",
+      "action": "/opupload.php",
+      "enctype": "multipart/form-data",
+      "anonymousFileField": "obrazek[0]",
+      "authenticatedFileField": "obrazek[]",
+      "authenticatedMultiple": true,
+      "otherFields": ["sizep", "outputf", "kategorie", "tl_odeslat"]
+    },
+    "urlUpload": {
+      "method": "POST",
+      "action": "/opupload.php",
+      "enctype": "application/x-www-form-urlencoded",
+      "fields": ["url", "sizep", "kategorie", "tl_odeslat_hatetepe"]
+    },
+    "gallery": {
+      "method": "POST",
+      "action": "current URL including filters",
+      "selectionField": "item[]",
+      "moveSubmit": "tl_presun",
+      "moveDestinationFields": ["presun_kategorie_top", "presun_kategorie_bottom"],
+      "downloadSubmit": "tl_download",
+      "deleteSubmit": "tl_smazat",
+      "deleteTested": false,
+      "downloadTested": false
+    }
+  },
+  "resizeChoiceWidths": {"0": null, "1": 480, "2": 640, "3": 960, "4": 1200},
+  "fileOutputChoices": ["auto", "png", "jpeg"],
+  "pageSizeChoiceCounts": {"0": 10, "1": 20, "2": 50},
+  "resultFieldPrefixes": {
+    "embedMarkup": "htmlcode_",
+    "markdown": "mrd_",
+    "directUrl": "html_",
+    "anchorMarkup": "link_",
+    "deletionCapability": "delete_"
+  },
+  "unsafeToCrawl": [
+    "/job.php?star_value=<state>&star_id=<id>",
+    "/?page=odhlaseni",
+    "/?page=delete&delete=<token>"
+  ],
+  "remainingGaps": [
+    "persistent login, expiry and invalidation",
+    "clipboard/drop ingestion and filename handling",
+    "other advertised formats and size limits",
+    "partial failures, cancellation and timeouts",
+    "native downloads and deletion lifecycle",
+    "mobile behavior"
+  ]
+}
