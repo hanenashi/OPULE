@@ -24,7 +24,7 @@ const server = http.createServer(async (request, response) => {
   try {
     if (target.pathname === '/__state') return send(200, 'application/json', JSON.stringify({ actions }));
     if (target.pathname === '/content.js') return send(200, 'text/javascript; charset=utf-8', await readFile(join(root, 'artifacts/extension/content.js')));
-    if (['/icons/favicon.png', '/icons/extension.png'].includes(target.pathname)) {
+    if (/^\/icons\/(favicon-(16|32|48)|extension-(16|32|48|128))\.png$/.test(target.pathname)) {
       return send(200, 'image/png', await readFile(join(root, 'artifacts/extension', target.pathname.slice(1))));
     }
     if (target.pathname.startsWith('/p/fixtures/')) {

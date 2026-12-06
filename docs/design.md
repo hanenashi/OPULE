@@ -53,7 +53,8 @@ strokes. Wordmark is text. No generated production image assets are necessary:
 all gallery images belong to the user and come from native OPU results.
 Owner subsequently supplied two devil PNGs for branding (0.1.2): the simpler
 design is the gallery tab favicon; the detailed gold-bordered design represents
-the extension. Artwork is preserved unchanged; browser UI scales the originals.
+the extension. Source artwork is preserved unchanged. After the owner's sizing
+review, 0.1.3 ships small PNG exports: favicon 16/32/48, extension 16/32/48/128.
 
 ## Implementation boundaries
 

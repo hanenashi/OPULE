@@ -1,4 +1,4 @@
-import { readFile, writeFile, mkdir, copyFile } from 'node:fs/promises';
+import { readFile, writeFile, mkdir, copyFile, unlink } from 'node:fs/promises';
 import { fileURLToPath } from 'node:url';
 import { resolve, join } from 'node:path';
 import { execFileSync } from 'node:child_process';
@@ -14,10 +14,16 @@ await writeFile(join(destination, 'content.js'), files.join('\n\n'));
 await copyFile(join(root, 'manifest.json'), join(destination, 'manifest.json'));
 const manifest = JSON.parse(await readFile(join(root, 'manifest.json'), 'utf8'));
 await mkdir(join(destination, 'icons'), { recursive: true });
+const icons = ['extension-16.png', 'extension-32.png', 'extension-48.png', 'extension-128.png', 'favicon-16.png', 'favicon-32.png', 'favicon-48.png'];
+for (const name of icons) {
+  await copyFile(join(root, 'assets/icons/exported', name), join(destination, 'icons', name));
+}
+// Remove just the two obsolete full-size build copies from an earlier build.
 for (const name of ['extension.png', 'favicon.png']) {
-  await copyFile(join(root, 'assets/icons', name), join(destination, 'icons', name));
+  try { await unlink(join(destination, 'icons', name)); }
+  catch (error) { if (error.code !== 'ENOENT') throw error; }
 }
 const zip = resolve(root, `artifacts/opule-${manifest.version}.zip`);
 execFileSync(process.platform === 'win32' ? 'python' : 'python3', ['-c',
-  'import sys,zipfile,pathlib; root=pathlib.Path(sys.argv[1]); z=zipfile.ZipFile(sys.argv[2],"w",zipfile.ZIP_DEFLATED); [z.write(root/n,n) for n in ("manifest.json","content.js","icons/extension.png","icons/favicon.png")]; z.close()', destination, zip]);
+  'import sys,zipfile,pathlib; root=pathlib.Path(sys.argv[1]); z=zipfile.ZipFile(sys.argv[2],"w",zipfile.ZIP_DEFLATED); [z.write(root/n,n) for n in sys.argv[3:]]; z.close()', destination, zip, 'manifest.json', 'content.js', ...icons.map(name => `icons/${name}`)]);
 console.log(`Built ${destination}\nPackaged ${zip}`);

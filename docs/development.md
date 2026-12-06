@@ -23,8 +23,8 @@ synthetic local data only. It is not connected to the owner's OPU account.
 Build outputs (ignored by Git):
 
 - `artifacts/extension/`: unpacked extension containing manifest.json/content.js
-  and icons/extension.png plus icons/favicon.png.
-- `artifacts/opule-0.1.2.zip`: manifest, bundled content script and two icon PNGs,
+  and seven size-specific PNGs under icons/.
+- `artifacts/opule-0.1.3.zip`: manifest, bundled content script and seven icon PNGs,
   with no credentials or fixtures.
 
 To try the actual extension in desktop Chromium, open its Extensions page, enable
@@ -211,3 +211,26 @@ Manifest integration follows Chrome's [icon declaration](https://developer.chrom
 and [web-accessible resource](https://developer.chrome.com/docs/extensions/reference/manifest/web-accessible-resources)
 documentation. Source artwork is intentionally retained at full size for future
 optional size-specific exports.
+
+## 0.1.3 resized icon exports, 2026-12-07 JST
+
+Owner requested proper small exports after reviewing the oversized 0.1.2 assets.
+Original 1254px images remain unchanged at assets/icons/{extension,favicon}.png
+for future work, and are no longer copied into the unpacked extension or ZIP.
+Committed exports under assets/icons/exported provide extension sizes 16/32/48/128
+and favicon sizes 16/32/48. Manifest entries point to matching physical sizes;
+favicon links declare their sizes so the browser can choose. Native restoration
+behavior remains the same. Only the three favicon PNGs are exposed to OPU.
+
+Regenerate with `python scripts/export_icons.py` (Pillow required for regeneration
+only). This performs a deterministic Lanczos downsample, preserving alpha without
+redrawing the artwork. Normal builds use the committed exports and still need
+only Node and Python's standard library. Build removes the two obsolete full-size
+copies from older unpacked builds; it never touches the source originals.
+
+Verification: 20 Node checks and build passed; all seven PNG dimensions match their
+names, every manifest icon/resource is present in the ZIP, and the ZIP allowlist
+excludes originals/credentials/fixtures. The 128px extension and 48px favicon were
+visually inspected. Icon bytes total 46,467; ZIP decreased from 3,447,401 to 60,491
+bytes; unpacked build totals 92,363 bytes. No new browser/device test for this
+asset-size update. Reload OPULE and refresh OPU; Pixel testing remains pending.

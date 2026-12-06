@@ -261,3 +261,18 @@ README stay deferred. Do not automatically begin another feature.
 - Existing unpacked folder is rebuilt as 0.1.2; reload the extension and OPU.
   Pixel test remains pending. No live data mutations for this change. Beechan
   can reproduce the build from the committed assets without Windows temp files.
+
+## Sized icons, 2026-12-07 JST
+
+- Owner requested resizing the supplied artwork. Version 0.1.3 replaces the
+  full-size packaged PNGs with extension 16/32/48/128 and favicon 16/32/48 exports.
+  Original artwork stays unchanged in assets/icons, outside distributed builds.
+- scripts/export_icons.py regenerates committed exports with Pillow/Lanczos.
+  Pillow is needed only when regenerating; normal builds copy committed exports.
+  Manifest, three favicon links, resource allowlist and fixture routes updated.
+  Build also removes the two obsolete original-sized unpacked copies.
+- 20 Node checks/build passed; ZIP entries and all seven PNG dimensions verified.
+  128px extension/48px favicon visually reviewed. Icons total 46,467 bytes; ZIP
+  shrank from 3,447,401 to 60,491 bytes (unpacked: 92,363 bytes).
+- No new browser/device test or live data mutations. Reload the existing unpacked
+  extension and refresh OPU. Owner's Pixel test remains pending.
