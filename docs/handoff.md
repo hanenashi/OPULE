@@ -12,6 +12,13 @@ Updated: 2026-12-07 JST. Phase: repository setup and owner-led brainstorming.
   the repository state left by Windows Codex desktop.
 - Owner will explain ideas progressively: simple first, then broaden the scope.
 - Defer README.md until the desired outcome is understood. No application work yet.
+- Live OPU browser testing is authorized as needed, including login and real test
+  uploads. Root `.env` holds OPU_USERNAME and OPU_PASSWORD, filled locally by the
+  owner. Keep values out of logs, reports and Git. Beechan may retrieve it later
+  through the owner's SSH connection; no credential transfer has been performed.
+- The owner raised a living dictionary of OPU internals, analogous to Bokoun and
+  Kiwoun. Reference inspection began, but the owner explicitly paused opuguts work
+  to supply more ideas. No dictionary files or application code have been created.
 
 ## Reference map
 
@@ -74,5 +81,5 @@ GitHub credentials; Beechan connectivity has not been tested from Windows.
 
 Listen to the owner's first simple ideas and clarify them. Record only accepted
 decisions, keeping alternatives separate. Do not start coding, expand the scope
-autonomously or write README.md. Beechan should follow the entry prompt in
+autonomously, resume opuguts work or write README.md. Beechan should follow the entry prompt in
 docs/workflow.md and continue from this same boundary.

@@ -40,10 +40,14 @@ website, without an official OPU API; Kiwoun is the owner's analogy. Detailed
 features, packaging, storage and design are undecided. Existing OPU projects are
 references, not automatically approved dependencies or code to merge wholesale.
 
-Do not upload, delete images, modify account state, send posts/messages or deploy
-without authorization for the concrete operation. Keep cookies, credentials,
-browser profiles, private gallery HTML and user-local trust out of Git. Use
-sanitized fixtures for future parser/browser checks.
+The owner authorized live OPU browser testing as needed, including login and real
+test uploads (2026-12-07). Credentials live in ignored root `.env` as OPU_USERNAME
+and OPU_PASSWORD; never print their values or include them in reports. Beechan may
+retrieve this file later through SSH using the owner's authorized connection;
+credentials must stay outside Git. Preserve pre-existing user images and data.
+Unrelated posts/messages, deployment and destructive account changes still need
+authorization. Keep cookies, browser profiles, private gallery HTML and user-local
+trust out of Git. Use sanitized fixtures for future parser/browser checks.
 
 ## Continuity with Beechan
 
