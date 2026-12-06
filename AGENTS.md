@@ -25,6 +25,9 @@ The owner also supplied and authorized two devil images for branding: simpler
 artwork for the tab favicon, detailed artwork for the extension icon (0.1.2).
 The owner requested proper size exports in 0.1.3; keep originals as source only
 and package the small committed PNGs under assets/icons/exported.
+The owner made the repo public and requested a short GitHub Pages front page in
+www with current download/install instructions. See docs/website.md; the manual
+Pages workflow is prepared, but deployment has not been run.
 See docs/design.md. Tags and pre-upload redesign remain later discussion; do not
 expand into them automatically. README.md remains deferred. Record owner decisions
 separately from assistant proposals and implementation choices.

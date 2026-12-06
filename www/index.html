@@ -1,0 +1,44 @@
+<!doctype html>
+<html lang="cs">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="description" content="OPULE: jednodušší galerie a hromadná správa souborů na OPU. Stažení rozšíření a návod k instalaci.">
+  <meta name="color-scheme" content="light">
+  <title>OPULE — galerie pro OPU</title>
+  <link rel="icon" type="image/png" sizes="32x32" href="assets/favicon-32.png">
+  <link rel="stylesheet" href="style.css">
+</head>
+<body>
+  <header>
+    <a class="brand" href="./" aria-label="OPULE — úvod"><img src="assets/extension-128.png" width="48" height="48" alt="">OPULE</a>
+    <nav aria-label="Odkazy"><a href="https://opu.peklo.biz/">OPU</a><a href="https://github.com/hanenashi/OPULE">GitHub</a></nav>
+  </header>
+  <main>
+    <section class="intro" aria-labelledby="title">
+      <h1 id="title">Jednodušší galerie pro OPU.</h1>
+      <p class="lead">Rozšíření prohlížeče pro pohodlnější výběr a hromadnou správu souborů na <a href="https://opu.peklo.biz/">opu.peklo.biz</a>.</p>
+      <a class="download" href="downloads/opule-0.1.3.zip" download>Stáhnout OPULE <span data-version>0.1.3</span> · ZIP</a>
+      <p class="caption">Ruční instalace do Chrome nebo Edge na počítači.</p>
+    </section>
+    <section aria-labelledby="why">
+      <h2 id="why">Proč a jak</h2>
+      <p>Místo zaškrtávání jednotlivých políček vybíráte přímo náhledy: kliknutím, tažením myši nebo rozsahem přes Shift. Vybrané soubory můžete zobrazit, zkopírovat jejich odkazy, přesunout do kategorie, stáhnout jako ZIP nebo s potvrzením smazat.</p>
+      <p>OPULE upravuje galerii ve vašem prohlížeči a používá běžné stránky OPU i vaše stávající přihlášení. Nahrávání zůstává původní. Tlačítkem <strong>Původní OPU</strong> se kdykoli vrátíte k původnímu rozhraní.</p>
+    </section>
+    <section id="instalace" aria-labelledby="install">
+      <h2 id="install">Instalace</h2>
+      <ol>
+        <li>Stáhněte ZIP a rozbalte jej do složky, kterou pak ponecháte na místě.</li>
+        <li>V Chrome otevřete <code>chrome://extensions</code>, v Edge <code>edge://extensions</code>.</li>
+        <li>Zapněte <strong>Režim pro vývojáře</strong>.</li>
+        <li>Zvolte <strong>Načíst rozbalené</strong> a vyberte rozbalenou složku se souborem <code>manifest.json</code>.</li>
+        <li>Otevřete <a href="https://opu.peklo.biz/">OPU</a>, přihlaste se a obnovte stránku.</li>
+      </ol>
+      <p class="note"><strong>Aktualizace:</strong> rozbalte novou verzi do stejné složky, v seznamu rozšíření klikněte na znovunačtení OPULE a obnovte OPU.</p>
+      <p class="caption">Desktopová verze je odzkoušená majitelem projektu. Testování na Androidu / Pixelu zatím čeká; Safari zatím není podporované. Pro první zkoušku vypněte ostatní rozšíření nebo userscripty upravující OPU.</p>
+    </section>
+  </main>
+  <footer><span>OPULE <span data-version>0.1.3</span></span><a href="https://github.com/hanenashi/OPULE/issues">Chyby a nápady</a></footer>
+</body>
+</html>

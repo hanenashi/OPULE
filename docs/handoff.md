@@ -276,3 +276,19 @@ README stay deferred. Do not automatically begin another feature.
   shrank from 3,447,401 to 60,491 bytes (unpacked: 92,363 bytes).
 - No new browser/device test or live data mutations. Reload the existing unpacked
   extension and refresh OPU. Owner's Pixel test remains pending.
+
+## Public download page, 2026-12-07 JST
+
+- Owner made the repository public (confirmed through GitHub) and requested a
+  short www front page for GitHub Pages: why/how, download and install steps.
+- Added a static Czech page matching the existing design system, small supplied
+  icons and a versioned 0.1.3 ZIP under www/downloads. README remains deferred.
+  No GitHub Release existed; the same-site ZIP gives a concrete working target.
+- `npm run build:www` rebuilds/copies the package and updates page version labels.
+  Added manual-only Pages workflow publishing only www; repository Pages setup
+  returned 404 and was not enabled/deployed. See docs/website.md to publish.
+- Build and 20 Node checks passed; all page paths and HTTP ZIP contents verified.
+  Chrome desktop/mobile rendering reviewed, no console errors, no phone overflow.
+  Browser download save was canceled; full HTTP bytes were verified separately.
+- Next: owner enables Pages source GitHub Actions and runs Publish OPULE website.
+  Physical Pixel test remains pending; tags/pre-upload/README stay deferred.

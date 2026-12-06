@@ -1,0 +1,56 @@
+# Public website
+
+The repository is public (owner change, confirmed 2026-12-07 JST). `www` contains
+a short Czech information/download page, matching OPULE's existing white/indigo
+palette, system typography and owner-supplied devil artwork. It has no framework,
+JavaScript, tracking, external fonts or runtime dependencies. README stays deferred.
+
+## Publish
+
+1. In repository Settings → Pages, choose **GitHub Actions** as the source.
+2. In Actions, select **Publish OPULE website** and run it on `main`.
+3. Check the deployment output for the published URL, expected to be
+   `https://hanenashi.github.io/OPULE/` unless a custom domain is configured later.
+
+The workflow `.github/workflows/pages.yml` is manual only. It uploads **only www**,
+not the checkout, documentation or local files. Pages was not configured when
+checked (API returned 404); no deployment has been started by the agent.
+The setup follows [GitHub's custom Pages workflow instructions](https://docs.github.com/en/pages/getting-started-with-github-pages/using-custom-workflows-with-github-pages).
+
+## Update the download
+
+Run `npm run build:www` after changing the extension version/source. It rebuilds
+the extension, copies the current ZIP into www/downloads, refreshes icon copies,
+and updates the version labels/download URL in index.html. Review and commit the
+changed website files, then rerun the manual Pages workflow. The current download
+is **0.1.3**, 60,491 bytes. No GitHub Release is required: the ZIP is served from
+the same site. Keep versioned download URLs stable for existing visitors.
+
+For local preview: `python -m http.server 4177 --bind 127.0.0.1 --directory www`.
+All local URLs are relative, so the /OPULE/ project subpath is supported.
+
+## Verification, 2026-12-07 JST
+
+- `npm run build:www` and all 20 existing Node checks passed.
+- HTTP download returned bytes identical to the built ZIP, with a valid 0.1.3
+  manifest and the nine expected package members. Every relative page asset/link
+  resolves to an existing file. The website has just six published files.
+- Chrome browser controller verified page identity/content, loaded logo, no
+  console warnings/errors or framework overlay, desktop and 390x844 layout.
+  Phone content did not overflow and the download target was over 48px high.
+  Browser download click was canceled by the browser/controller; final browser
+  file saving was not verified. Direct HTTP verified the complete download.
+- Existing gallery concept and desktop/mobile website screenshots were inspected
+  with view_image. This is a small information surface using the existing design
+  system, rather than a new image-generated design. Five comparison points:
+  white background, indigo CTA, system typography, compact corner treatment and
+  unclipped responsive spacing. The narrow text column, headings/numbered install
+  list and owner icon are intentional adaptations for the requested dry page.
+  No extra product claims, marketing sections or gallery preview were added.
+- Copy check: OPULE identity, brief purpose, current download, why/how, numbered
+  install steps, update steps and actual compatibility status are present.
+  No unresolved layout mismatch was found. Temporary screenshots stay outside Git
+  in Windows Temp; preview tab is kept open and viewport override was reset.
+
+Live Pages routing/download remains unverified until publication. Physical Pixel
+extension testing still belongs to the owner's planned later test.
