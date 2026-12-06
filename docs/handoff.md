@@ -174,7 +174,7 @@ portable synthetic fixtures without network access; generation was run successfu
 
 ## Next authorized step
 
-Finish the final pointer check, then review the first gallery with the owner.
+Review the first gallery prototype with the owner; the final pointer check passed.
 See docs/development.md for commands, prototype behavior, verification evidence
 and explicit limitations. Tags/upload redesign, deletion, iOS, publishing and
 README stay deferred. Do not automatically begin another feature.
@@ -198,8 +198,11 @@ README stay deferred. Do not automatically begin another feature.
 - Download validates response type/ZIP signature and offers a visible Save link.
   Final file saving remains unverified: Browser helper explicitly rejects Blob
   downloads, and earlier automatic save attempts could not produce receipts.
-- Native pointer control was interrupted; real mouse paint/capture/hit-testing is
-  the final remaining interaction retry. Model idempotence tests do not replace it.
+- Native pointer control was reconnected through the documented tab API. Real
+  paint drag selected three adjacent thumbnails; starting a drag on a selected
+  thumbnail removed that item and the next, preserving the untouched selection.
+  Native Ctrl+A selected 28 displayed items and Escape cleared them. This is actual
+  pointer capture/hit-testing evidence, separate from the Node model checks.
 - Not installed into the owner's real browser or a mobile device. Fixture POSTs
   affected only fictional localhost data; no additional live OPU mutations.
 - Build: npm test; npm run build. Outputs artifacts/extension and
@@ -207,3 +210,5 @@ README stay deferred. Do not automatically begin another feature.
   fictional native harness at http://127.0.0.1:4173/?page=userpanel.
 - Concept is committed under docs/design; latest screenshots remain ignored at
   .local/qa/opule-desktop.jpg and opule-mobile.jpg on Windows.
+- The localhost fictional prototype is left open for review; temporary viewport
+  override reset. No Browser/OS installation changes were made.

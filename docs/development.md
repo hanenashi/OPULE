@@ -81,6 +81,12 @@ browser or unsupported script injection was used. Verified:
 - Native Markdown copy includes the selected items in order; prior clipboard restored.
 - Explicit move emitted the expected item IDs and category; fixture response refreshed
   the gallery and removed only the moved selection.
+- Real native mouse drag at 1200x900 crossed thumbnails 1–3: all three selected.
+  A second drag starting on selected thumbnail 2 and crossing 3 removed those two,
+  leaving only thumbnail 1. This exercised actual pointer capture and shadow-root
+  hit-testing through the documented native tab pointer API, not injected events.
+- Native Ctrl+A selected all 28 displayed fixture items; Escape cleared them and
+  hid the selection bar.
 - Original OPU toggle/return and home -> native uploader -> gallery navigation.
 - Desktop 1200x900: seven columns; mobile-size 390x844: three columns and no horizontal
   overflow. All five mobile action buttons measured 44px high.
@@ -91,9 +97,9 @@ browser or unsupported script injection was used. Verified:
   attempts. OPULE has no extension messaging listener; no OPULE script exception was
   observed in the other exercised flows. Do not call the entire console clean.
 
-Desktop mouse paint-drag remains the final pointer check to retry after browser
-control was interrupted. Pure selection/paint idempotence is covered in Node,
-but that is not evidence of real pointer capture/hit-testing.
+The earlier native pointer interruption was resolved by reconnecting to the QA tab's
+documented native input surface. Add/remove paint and Ctrl+A/Escape passed. Browser
+viewport overrides were reset; the fictional prototype tab was retained for review.
 
 Not yet verified: installed extension on live OPU, physical touch/scroll, Android,
 Firefox/Safari, large files/archives and network races beyond the guarded code.
@@ -129,7 +135,6 @@ Implementation and verification stayed with one primary; no subagents or paid
 model-routing probes. Existing Luna/low defaults and disabled delegation were
 preserved. The running chat's model was not changed by project files.
 
-Finish the pointer check if the browser grants native input, then review the first
-gallery with the owner. Tags, pre-upload redesign, deletion, iOS, publishing and
+Review the first gallery with the owner. Tags, pre-upload redesign, deletion, iOS, publishing and
 README remain deferred. Beechan can rebuild from Git and use the same fictional
 harness; private Windows .local artifacts and credentials do not travel through Git.
