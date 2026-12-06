@@ -304,3 +304,6 @@ README stay deferred. Do not automatically begin another feature.
   explicitly true to retain www/.nojekyll. Only www is uploaded as before.
 - Manual trigger and existing permissions remain unchanged. No extension or
   website content changes; no extension test rerun needed for action versions.
+- Dispatched verification run 47710182515 after pushing: deployment succeeded,
+  check annotations empty. Live HTTPS page/download checked; ZIP is 60,491 bytes
+  with manifest version 0.1.3. No Node warning remains in the new run.

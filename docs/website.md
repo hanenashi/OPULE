@@ -58,3 +58,8 @@ deprecation warning. Updated configure-pages to v6, upload-pages-artifact to v5
 metadata. JavaScript actions now declare node24. Preserve .nojekyll through the
 new upload action's include-hidden-files input; upload scope stays strictly www.
 Physical Pixel extension testing still belongs to the owner's planned later test.
+
+Verification run [47710182515](https://github.com/hanenashi/OPULE/actions/runs/47710182515)
+succeeded with the updated actions; deployment check annotations were empty.
+The live home page and its 60,491-byte ZIP were fetched successfully over HTTPS;
+the ZIP contains the expected 0.1.3 manifest. No Node deprecation warning remained.
