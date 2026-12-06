@@ -51,6 +51,9 @@ error, empty, pagination and action-result strings extend this functional list.
 Magnifier, copy, arrow, download, close and file glyphs use consistent small SVG
 strokes. Wordmark is text. No generated production image assets are necessary:
 all gallery images belong to the user and come from native OPU results.
+Owner subsequently supplied two devil PNGs for branding (0.1.2): the simpler
+design is the gallery tab favicon; the detailed gold-bordered design represents
+the extension. Artwork is preserved unchanged; browser UI scales the originals.
 
 ## Implementation boundaries
 

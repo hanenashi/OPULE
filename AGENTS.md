@@ -21,6 +21,8 @@ After successfully installing the prototype, the owner authorized adding confirm
 batch deletion. Version 0.1.1 implements it; the owner reported live deletion
 working on desktop. Agent-observed live deletion and physical Pixel testing
 remain pending; the owner plans to test Pixel later.
+The owner also supplied and authorized two devil images for branding: simpler
+artwork for the tab favicon, detailed artwork for the extension icon (0.1.2).
 See docs/design.md. Tags and pre-upload redesign remain later discussion; do not
 expand into them automatically. README.md remains deferred. Record owner decisions
 separately from assistant proposals and implementation choices.

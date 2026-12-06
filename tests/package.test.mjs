@@ -9,6 +9,7 @@ test('extension is restricted to native OPU and requests no broad browser permis
   assert.deepEqual(manifest.content_scripts[0].matches, ['https://opu.peklo.biz/*']);
   assert.equal(manifest.permissions, undefined); assert.equal(manifest.host_permissions, undefined);
   assert.equal(manifest.background, undefined); assert.equal(manifest.externally_connectable, undefined);
+  assert.deepEqual(manifest.web_accessible_resources, [{ resources: ['icons/favicon.png'], matches: ['https://opu.peklo.biz/*'] }]);
 });
 test('all source modules parse without eval or remote runtime dependencies', () => {
   for (const name of readdirSync(new URL('../src/', import.meta.url)).filter(name => name.endsWith('.js'))) {

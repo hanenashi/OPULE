@@ -24,6 +24,9 @@ const server = http.createServer(async (request, response) => {
   try {
     if (target.pathname === '/__state') return send(200, 'application/json', JSON.stringify({ actions }));
     if (target.pathname === '/content.js') return send(200, 'text/javascript; charset=utf-8', await readFile(join(root, 'artifacts/extension/content.js')));
+    if (['/icons/favicon.png', '/icons/extension.png'].includes(target.pathname)) {
+      return send(200, 'image/png', await readFile(join(root, 'artifacts/extension', target.pathname.slice(1))));
+    }
     if (target.pathname.startsWith('/p/fixtures/')) {
       const name = target.pathname.split('/').pop(); const index = items.findIndex(item => name.startsWith(item.name + '.'));
       if (index < 0) return send(404, 'text/plain', 'Missing fixture');

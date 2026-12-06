@@ -23,12 +23,15 @@
   const back = document.createElement('button'); back.type = 'button'; back.textContent = 'Zpět do OPULE'; back.hidden = true;
   back.style.cssText = 'position:fixed;bottom:16px;right:16px;padding:12px 18px;background:#3226a9;color:white;border:0;border-radius:6px;z-index:2147483646;font:15px system-ui;cursor:pointer';
   document.body.append(back);
-  back.addEventListener('click', () => { back.hidden = true; document.body.classList.add('opule-active'); host.hidden = false; });
-  const nativeMode = () => { document.body.classList.remove('opule-active'); host.hidden = true; back.hidden = false; back.focus(); };
+  const favicon = O.createFavicon();
+  back.addEventListener('click', () => { back.hidden = true; document.body.classList.add('opule-active'); host.hidden = false; favicon.activate(); });
+  const nativeMode = () => { document.body.classList.remove('opule-active'); host.hidden = true; back.hidden = false; favicon.restore(); back.focus(); };
   try {
     new O.Gallery(root, initial, nativeMode);
     document.body.classList.add('opule-active');
+    favicon.activate();
   } catch {
+    favicon.restore();
     host.remove(); hide.remove(); back.remove(); // Native page stays usable if mounting fails.
   }
 })();

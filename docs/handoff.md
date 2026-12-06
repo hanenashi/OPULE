@@ -244,3 +244,20 @@ README stay deferred. Do not automatically begin another feature.
   touch behavior and deletion remain pending that feedback. No Pixel result or
   browser/version has been reported. Beechan can rebuild 0.1.1 from Git.
   Tags/pre-upload/README remain deferred; no new feature is authorized here.
+
+## Owner-supplied icons, 2026-12-07 JST
+
+- Owner supplied two devil images and requested the simpler one as favicon and
+  the detailed one as extension icon, with optional tweaks. Version 0.1.2 keeps
+  both originals unchanged in assets/icons; browser scaling handles UI sizes.
+- Manifest declares extension icons and OPU-only access to the favicon PNG.
+  Build copies both into artifacts/extension/icons and the ZIP. No new API
+  permissions or background process. Native favicon links are restored when
+  switching out of the enhanced gallery; native-only routes keep their branding.
+- 20 Node checks/build passed; package entries and byte-identical source images
+  verified. Local Chrome fixture loaded the favicon, gallery/native/return toggles
+  worked. The automation badge prevents a clean final tab-strip visual check;
+  installed extension icon appearance remains for owner review after reload.
+- Existing unpacked folder is rebuilt as 0.1.2; reload the extension and OPU.
+  Pixel test remains pending. No live data mutations for this change. Beechan
+  can reproduce the build from the committed assets without Windows temp files.

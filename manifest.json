@@ -1,7 +1,17 @@
 {
   "manifest_version": 3,
   "name": "OPULE",
-  "version": "0.1.1",
+  "version": "0.1.2",
+  "icons": {
+    "16": "icons/extension.png",
+    "32": "icons/extension.png",
+    "48": "icons/extension.png",
+    "128": "icons/extension.png"
+  },
+  "web_accessible_resources": [{
+    "resources": ["icons/favicon.png"],
+    "matches": ["https://opu.peklo.biz/*"]
+  }],
   "description": "Jednoduchá galerie a hromadná správa souborů na OPU.",
   "content_scripts": [{
     "matches": ["https://opu.peklo.biz/*"],

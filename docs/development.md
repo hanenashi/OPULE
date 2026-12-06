@@ -22,8 +22,10 @@ synthetic local data only. It is not connected to the owner's OPU account.
 
 Build outputs (ignored by Git):
 
-- `artifacts/extension/`: unpacked extension containing manifest.json/content.js.
-- `artifacts/opule-0.1.1.zip`: those same two files, with no credentials or fixtures.
+- `artifacts/extension/`: unpacked extension containing manifest.json/content.js
+  and icons/extension.png plus icons/favicon.png.
+- `artifacts/opule-0.1.2.zip`: manifest, bundled content script and two icon PNGs,
+  with no credentials or fixtures.
 
 To try the actual extension in desktop Chromium, open its Extensions page, enable
 Developer mode, choose Load unpacked and select `artifacts/extension`. Reload a
@@ -181,3 +183,31 @@ files/count and backend responses were not provided. Physical Pixel testing will
 be done by the owner later; Android installation, touch interaction and deletion
 on that device remain pending. Browser/version is not yet recorded. No code or
 build change was needed for this documentation update.
+
+## 0.1.2 owner-supplied branding, 2026-12-07 JST
+
+- assets/icons/extension.png is the detailed gold-bordered devil; favicon.png
+  is the simpler devil. Both supplied PNGs are preserved byte-for-byte, 1254px
+  square. Chrome scales them to UI size; no generated redraw or image editing.
+- Manifest icon entries use the detailed artwork. Only icons/favicon.png is
+  web-accessible, restricted to the OPU origin. No new API permissions/background.
+  The packaged ZIP now includes both icons; the content script stays small.
+- src/branding.js sets the simpler favicon after a successful gallery mount,
+  restores original icon links on Původní OPU, and reapplies on return. Upload,
+  login and other native-only routes retain native branding. This changes the
+  local browser tab, not the website's server configuration.
+- 20 existing Node checks passed, including the tightened resource-access check;
+  build passed. Package manifest/assets and original-image hashes were checked.
+- Local Chrome fixture at port 4176 rendered the gallery, toggled to native and
+  back, and loaded the bundled favicon PNG successfully at its natural size.
+  Browser automation adds its own favicon badge, so final tab-strip appearance
+  and the actual installed extension icon need owner review after reload.
+  One asynchronous extension listener/channel warning occurred, as in prior QA;
+  no OPULE stack trace or failed gallery interaction was observed.
+- Reload OPULE at chrome://extensions and refresh OPU to use 0.1.2. Pixel testing
+  remains pending. No upload/delete requests were made for this branding check.
+
+Manifest integration follows Chrome's [icon declaration](https://developer.chrome.com/docs/extensions/reference/manifest/icons)
+and [web-accessible resource](https://developer.chrome.com/docs/extensions/reference/manifest/web-accessible-resources)
+documentation. Source artwork is intentionally retained at full size for future
+optional size-specific exports.
