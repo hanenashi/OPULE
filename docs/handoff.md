@@ -33,6 +33,16 @@ Updated: 2026-12-07 JST. Phase: native OPU audit and owner-led brainstorming.
 - iPhone/iPad Safari was considered, then explicitly deferred: owner currently
   has no Mac/iPhone development/test access. Focus initial discussion on desktop
   and Android. Do not require Apple tooling or start Safari packaging now.
+- Gallery should be simplified around thumbnails, visually comparable to OPUc
+  Ultimate's compact gallery. This is a design reference, not approval to reuse
+  its implementation or preserve all existing OPU features.
+- Checkbox-led selection is a current pain to redesign. Owner wants mouse-drag
+  selection and modifier-based adding/removing/range selection considered, with
+  appropriate mobile interactions. Exact gesture/modifier mappings are undecided.
+- Reconsider how lightbox/viewing opens instead of preserving native behavior
+  automatically. Selected gallery items should lead to a simple set of actions.
+- Revisit pre-upload tools and consider a tag system. Tag semantics, persistence,
+  synchronization, storage and relationship to native categories remain open.
 
 ## Reference map
 
@@ -58,6 +68,10 @@ are not proof of current live behavior.
   and a compact Okoun interface.
 - Consider local metadata first and optional synchronization later.
 - Consider a gallery-first initial slice.
+
+New interaction proposals must remain distinct from requirements: click/tap to
+select, paint-style dragging, exact Shift/Alt mappings, explicit View action,
+selection retention and any tag/upload workflow have not yet been accepted.
 
 No framework, extension/userscript package, database, feature list or initial
 implementation slice has been chosen by the owner.
