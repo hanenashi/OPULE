@@ -23,6 +23,16 @@ Updated: 2026-12-07 JST. Phase: native OPU audit and owner-led brainstorming.
   restart, natural expiry and token rotation remain pending.
 - `docs/opuguts.md` and `docs/opuguts.json` now hold the dated native dictionary.
   No OPULE application code or README has been created.
+- Owner has moved into OPULE product brainstorming; further cookie-expiry,
+  browser-restart and other deferred native checks can wait.
+- First product focus: remake OPU's rigid structure into an easier, modern front
+  page. Simple multiselect and batch management address the biggest current pain.
+- Preferred delivery direction is a full browser extension, running in each
+  owner's own browser on desktop or mobile. Exact browser compatibility and
+  packaging are still to be specified, not a universal-browser guarantee.
+- iPhone/iPad Safari was considered, then explicitly deferred: owner currently
+  has no Mac/iPhone development/test access. Focus initial discussion on desktop
+  and Android. Do not require Apple tooling or start Safari packaging now.
 
 ## Reference map
 
@@ -151,7 +161,9 @@ portable synthetic fixtures without network access; generation was run successfu
 
 ## Next authorized step
 
-Discuss owner ideas against the updated native facts. Product architecture,
-implementation and README remain deferred. Beechan should read the dictionary,
+Brainstorm the modern front page, simple multiselect and batch management, starting
+with desktop/Android and deferring iOS. Distinguish owner requirements from
+assistant interaction/layout proposals. Product architecture, implementation and
+README remain deferred. Beechan should read the dictionary,
 test matrix and entry documents, preserve the evidence distinctions and consult
 the explicit gaps before further inspection.

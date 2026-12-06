@@ -41,8 +41,10 @@ controlled local harness can do it.
 ## Product context and boundaries
 
 OPULE is the working name for a comprehensive OPU experience over the existing
-website, without an official OPU API; Kiwoun is the owner's analogy. Detailed
-features, packaging, storage and design are undecided. Existing OPU projects are
+website, without an official OPU API; Kiwoun is the owner's analogy. The owner's
+initial focus is a modern front page with simple multiselect and batch management,
+preferably delivered as a browser extension for desktop/Android. iOS is deferred.
+Detailed features, final packaging, storage and design are undecided. Existing OPU projects are
 references, not automatically approved dependencies or code to merge wholesale.
 
 The owner authorized live OPU browser testing as needed, including login and real
