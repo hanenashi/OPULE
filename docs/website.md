@@ -13,8 +13,8 @@ JavaScript, tracking, external fonts or runtime dependencies. README stays defer
    `https://hanenashi.github.io/OPULE/` unless a custom domain is configured later.
 
 The workflow `.github/workflows/pages.yml` is manual only. It uploads **only www**,
-not the checkout, documentation or local files. Pages was not configured when
-checked (API returned 404); no deployment has been started by the agent.
+not the checkout, documentation or local files. The owner enabled Pages and
+successfully deployed it; the live URL is https://hanenashi.github.io/OPULE/.
 The setup follows [GitHub's custom Pages workflow instructions](https://docs.github.com/en/pages/getting-started-with-github-pages/using-custom-workflows-with-github-pages).
 
 ## Update the download
@@ -52,5 +52,9 @@ All local URLs are relative, so the /OPULE/ project subpath is supported.
   No unresolved layout mismatch was found. Temporary screenshots stay outside Git
   in Windows Temp; preview tab is kept open and viewport override was reset.
 
-Live Pages routing/download remains unverified until publication. Physical Pixel
-extension testing still belongs to the owner's planned later test.
+The owner then published successfully in run 47709995599, with a Node 20
+deprecation warning. Updated configure-pages to v6, upload-pages-artifact to v5
+(nested upload-artifact v7), and deploy-pages to v5 after checking upstream action
+metadata. JavaScript actions now declare node24. Preserve .nojekyll through the
+new upload action's include-hidden-files input; upload scope stays strictly www.
+Physical Pixel extension testing still belongs to the owner's planned later test.

@@ -292,3 +292,15 @@ README stay deferred. Do not automatically begin another feature.
   Browser download save was canceled; full HTTP bytes were verified separately.
 - Next: owner enables Pages source GitHub Actions and runs Publish OPULE website.
   Physical Pixel test remains pending; tags/pre-upload/README stay deferred.
+
+## Pages Node runtime update, 2026-12-07 JST
+
+- Owner enabled and deployed Pages successfully (run 47709995599). Site URL is
+  https://hanenashi.github.io/OPULE/. The successful run warned that older Pages
+  actions declared deprecated Node 20 and were forced onto Node 24.
+- Updated configure-pages v5 → v6, upload-pages-artifact v4 → v5 and deploy-pages
+  v4 → v5. Upstream metadata confirms node24 and nested upload-artifact v7.
+  New upload action defaults to excluding hidden files; include-hidden-files is
+  explicitly true to retain www/.nojekyll. Only www is uploaded as before.
+- Manual trigger and existing permissions remain unchanged. No extension or
+  website content changes; no extension test rerun needed for action versions.
