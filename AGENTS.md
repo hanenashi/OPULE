@@ -18,7 +18,9 @@ The owner authorized coding on 2026-12-07, following Tokebako. The first bounded
 slice is the thumbnail gallery extension: gesture selection, explicit viewing,
 compact copy/move/download actions, native escape and desktop/mobile layout.
 After successfully installing the prototype, the owner authorized adding confirmed
-batch deletion. Version 0.1.1 implements it; live permanent deletion is untested.
+batch deletion. Version 0.1.1 implements it; the owner reported live deletion
+working on desktop. Agent-observed live deletion and physical Pixel testing
+remain pending; the owner plans to test Pixel later.
 See docs/design.md. Tags and pre-upload redesign remain later discussion; do not
 expand into them automatically. README.md remains deferred. Record owner decisions
 separately from assistant proposals and implementation choices.

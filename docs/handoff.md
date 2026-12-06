@@ -175,7 +175,8 @@ portable synthetic fixtures without network access; generation was run successfu
 ## Next authorized step
 
 Owner reported the installed first gallery works great and requested delete.
-Version 0.1.1 is ready for owner testing; reload the unpacked extension and OPU tab.
+Owner subsequently reported 0.1.1 deletion works perfectly on desktop. Physical
+Pixel testing is planned by the owner for later; await that feedback.
 See docs/development.md for commands, prototype behavior, verification evidence
 and explicit limitations. Tags/upload redesign, iOS, publishing and
 README stay deferred. Do not automatically begin another feature.
@@ -233,9 +234,13 @@ README stay deferred. Do not automatically begin another feature.
   sent nothing, two hidden items were deleted by exact IDs, unrelated files
   remained, and 503 preserved selection. Desktop/mobile dialog fits; 44px mobile
   buttons. See docs/development.md for evidence and console caveat.
-- No live permanent deletion performed. Native dictionary deleteTested stays
+- No live permanent deletion performed by the agent. Native dictionary deleteTested stays
   false. Success/partial-delete semantics remain a live verification gap; do not
   infer full server success solely from absence on the first returned page.
-- Next: owner reloads the existing unpacked extension at chrome://extensions,
-  refreshes OPU and tests deletion of their deliberately chosen files. Beechan
-  can rebuild 0.1.1 from Git. Tags/pre-upload/README remain deferred.
+- Owner follow-up: "works perfect!" after the deletion update, confirming the
+  desktop live flow by owner report. Exact files/count and network responses were
+  not supplied; this does not verify partial failures or every deletion case.
+- Next: owner will test on Pixel later. Physical Android/browser installation,
+  touch behavior and deletion remain pending that feedback. No Pixel result or
+  browser/version has been reported. Beechan can rebuild 0.1.1 from Git.
+  Tags/pre-upload/README remain deferred; no new feature is authorized here.

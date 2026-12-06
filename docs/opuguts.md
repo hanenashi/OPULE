@@ -21,6 +21,8 @@ Deeper evidence and prepared follow-ups: [opuguts-tests.md](opuguts-tests.md).
   uploaded files. This is not browser-network tracing.
 - **Source inspected**: read current native JavaScript; behavior not necessarily
   exercised. Distinguish it from browser verification.
+- **Owner reported**: feedback from the owner's live testing, without agent
+  observation or request/response evidence. Preserve that distinction.
 - **Unverified**: inferred, advertised, historical or outside this audit.
 
 Read this file before changing site selectors or native behavior. Update it with
@@ -211,7 +213,7 @@ JST date; consume returned URLs, never synthesize paths from local time.
 | `button[name="tl_presun"]` | POST selected items into a category. |
 | `presun_kategorie_top`, `presun_kategorie_bottom` | Move destination selects; values 1..7 and 0 uncategorized. |
 | `button[name="tl_download"]` | Native batch ZIP download; HTTP and actual Chrome download verified for two own test files, bytes matched. |
-| `button[name="tl_smazat"]` | Native gallery delete, empty submit value plus selected `item[]` IDs; source warns irreversible. Live deletion not activated. |
+| `button[name="tl_smazat"]` | Native gallery delete, empty submit value plus selected `item[]` IDs; source warns irreversible. Owner reported OPULE 0.1.1 live deletion works on desktop (2026-12-07 JST). Agent live execution and partial-failure semantics remain unverified; Pixel testing pending. |
 
 The gallery's single POST form surrounds native item controls. Top/bottom action
 rows exist; copy names can be duplicated. Scope controls instead of assuming name

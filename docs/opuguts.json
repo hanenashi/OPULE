@@ -100,6 +100,14 @@
       "downloadSubmit": "tl_download",
       "deleteSubmit": "tl_smazat",
       "deleteTested": false,
+      "deleteTestedScope": "agent-observed live native deletion; owner-reported results recorded separately",
+      "deleteOwnerReport": {
+        "date": "2026-12-07",
+        "timezone": "Asia/Tokyo",
+        "version": "0.1.1",
+        "result": "Owner reported desktop live deletion works perfectly; exact files/count and responses not supplied",
+        "pixelTesting": "owner plans to test later; pending"
+      },
       "deleteProtocolEvidence": "native gallery form: POST selected item[] IDs and empty tl_smazat; irreversible warning observed in source; live success/partial-delete response unverified",
       "downloadTested": true,
       "downloadEvidence": "native HTTP ZIP and Chrome download, two own test files, matching bytes"

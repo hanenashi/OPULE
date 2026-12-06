@@ -2,7 +2,13 @@
 
 Executed/staged 2026-12-07 JST. This is native-site investigation, not OPULE
 implementation. See [the dictionary](opuguts.md) for selectors and boundaries.
-Only synthetic content is uploaded. No live deletion tests or account-setting changes.
+The agent uploaded only synthetic content and performed no live deletion tests or
+account-setting changes. Owner-reported follow-up is recorded separately below.
+
+Owner follow-up, 2026-12-07 JST: OPULE 0.1.1 desktop live deletion reported working
+perfectly. No exact selected files/count or response captures supplied; this is
+owner feedback, not an agent-observed native deletion test. Physical Pixel testing
+is planned by the owner for later and remains pending.
 
 Statuses below distinguish real browser actions, native HTTP form submissions,
 controlled transport simulation and checks prepared but not executed. Tests do

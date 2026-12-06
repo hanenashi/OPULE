@@ -168,9 +168,16 @@ chrome://extensions and refresh the OPU page. Reinstalling is unnecessary.
   extension messaging error (asynchronous listener/channel closed), whose source
   was not identified; the flow completed and no OPULE stack trace was reported.
 
-These are synthetic browser and adapter checks, not proof of live OPU deletion.
-No live uploads were deleted. The backend success/partial-delete response shape
+These agent checks used synthetic data; no live uploads were deleted by the agent.
+The backend success/partial-delete response shape
 remains unverified. An accepted gallery response with no selected IDs visible is
 the current confirmation heuristic; an ambiguous outcome must be inspected on
 native OPU before any manual retry. A 30-second timeout stops waiting but cannot
 undo a request already processed by the server. No deleted-file recovery is offered.
+
+Owner follow-up, 2026-12-07 JST: reported "works perfect!" after installing the
+delete update, confirming the desktop live flow by owner report. Exact selected
+files/count and backend responses were not provided. Physical Pixel testing will
+be done by the owner later; Android installation, touch interaction and deletion
+on that device remain pending. Browser/version is not yet recorded. No code or
+build change was needed for this documentation update.
