@@ -8,5 +8,5 @@ Edit only assigned files for an explicitly authorized task. Preserve concurrent
 and owner edits. Use sanitized fixtures and the smallest relevant checks. Report
 changes, actual results and unresolved concerns. Ask the primary before widening
 scope. Do not delegate, commit, push, publish or operate live accounts. Do not
-start product implementation or create README.md during the brainstorming phase.
+expand beyond the authorized gallery slice or create README.md without instruction.
 """

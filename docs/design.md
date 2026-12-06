@@ -1,0 +1,70 @@
+# First OPULE gallery slice
+
+Coding authorized by the owner on 2026-12-07. Work solo per Tokebako; delegation
+remains disabled/unverified. This records concrete implementation choices for a
+reviewable first prototype, not a final product architecture.
+
+## Scope and acceptance
+
+- Browser extension for the existing OPU origin. No backend, credentials, cookies
+  permission, remote code or user-content mirror. Initial Chromium package;
+  Android touch layout, actual mobile installation still requires device testing.
+- Signed-in home and native userpanel show a compact thumbnail gallery. Anonymous,
+  settings, authentication and upload-result pages retain native behavior.
+- Click/tap toggles selection. Mouse drag paints add/remove based on its first
+  item. Alt removes, Shift selects an anchored range, Shift+Alt removes a range.
+  Escape clears; Ctrl/Cmd+A selects displayed items only. Touch scrolling must
+  not select on pointerdown.
+- Explicit View control opens image/video/file detail; closing restores focus
+  and leaves selection intact. Keyboard navigation inside the viewer works.
+- Ordered selection survives loading more and category changes; selected items
+  outside the visible set remain explicitly counted. Clear affects all selected.
+- Compact action bar: View, Copy (native URL/IMG/Markdown/anchor outputs), Move
+  (native category choices), Download, Clear. No delete action in this slice.
+- Upload leads to the existing uploader. Original OPU is reachable immediately;
+  original nodes/forms are preserved. No settings change or POST on mounting,
+  selecting, filtering or viewing. Move/download require an explicit user action.
+- Native HTML is parsed into data. No arbitrary fetched HTML is mounted; all file
+  URLs/IDs/routes are validated. Session/login and network errors remain visible.
+- Mixed media includes plain inbox links for ZIP/MP4, not only swipebox images.
+
+## Visual inventory
+
+Reference: [gallery-concept.png](design/gallery-concept.png), built-in Image Gen.
+It shows desktop and mobile on one board. Its photographic thumbnails represent
+arbitrary user content, not assets to ship or a fixed layout dependency.
+
+True-white content, cool pale gray header/controls (#eef0f7), dark text (#15162c),
+indigo accent (#3226a9), subtle gray border (#d8dbe6). System sans: body/control
+14–16px, brand 28px/800 desktop and 24px mobile, section label 18px/650. No marketing
+copy, badges or sidebar. Header 72px desktop / 100px in two rows mobile.
+Desktop gutters 24px, mobile 12px.
+Gallery gap 8px, approximately seven columns at 1200px, three on phones; tiles
+square with 6px corners. Selection ring 3px indigo, small numeric order marker.
+Native content is cropped only in thumbs; viewer fits the complete image.
+
+Allowed primary copy: OPULE, Galerie, Původní OPU, Nahrát, Všechny soubory,
+Všechny kategorie, Vybrat zobrazené, Zobrazit, Kopírovat, Přesunout, Stáhnout,
+Zrušit výběr; dynamic counts and native category/file labels. Necessary loading,
+error, empty, pagination and action-result strings extend this functional list.
+Magnifier, copy, arrow, download, close and file glyphs use consistent small SVG
+strokes. Wordmark is text. No generated production image assets are necessary:
+all gallery images belong to the user and come from native OPU results.
+
+## Implementation boundaries
+
+Small dependency-free content-script modules and Shadow DOM keep native forms
+intact and isolate native CSS/events. This deliberately uses plain DOM instead
+of the frontend skill's React/Vite default: the integration is a small injected
+extension over an existing page, with no application-router/framework requirement.
+Node scripts assemble the ordered modules and package a ZIP. No install step or
+application dependencies are required.
+
+The source dictionary/parser, selection state, viewer, gallery UI and bootstrap
+are separate modules. Tests use sanitized native fixtures and Node state checks;
+Browser validation uses a localhost native-site harness. That does not establish
+live extension installation or real-device touch behavior. Do not inject code
+into the user's live browser through unsupported evaluation/CDP paths.
+
+Tags, search, custom collections, upload editing, background indexing/sync,
+deletion, iOS and publishing are outside this slice. No README until requested.

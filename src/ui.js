@@ -1,0 +1,31 @@
+(function () {
+  'use strict';
+  const O = globalThis.Opule;
+  function el(tag, className, text) {
+    const node = document.createElement(tag);
+    if (className) node.className = className;
+    if (text !== undefined) node.textContent = text;
+    return node;
+  }
+  const paths = {
+    view: '<circle cx="10.5" cy="10.5" r="6.5"/><path d="m16 16 5 5"/>',
+    copy: '<rect x="8" y="8" width="12" height="13" rx="2"/><path d="M15 8V3H3v12h5"/>',
+    move: '<path d="M3 12h18m-6-6 6 6-6 6"/>',
+    download: '<path d="M12 3v12m-5-5 5 5 5-5M4 17v4h16v-4"/>',
+    close: '<path d="m5 5 14 14M19 5 5 19"/>',
+    file: '<path d="M6 3h8l4 4v14H6zM14 3v5h4M9 12h6m-6 4h6"/>',
+    previous: '<path d="m15 5-7 7 7 7"/>', next: '<path d="m9 5 7 7-7 7"/>'
+  };
+  function icon(name) {
+    const holder = el('span', 'icon');
+    holder.innerHTML = `<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">${paths[name] || paths.file}</svg>`;
+    return holder;
+  }
+  function button(text, className = '', glyph) {
+    const node = el('button', className); node.type = 'button';
+    if (glyph) node.append(icon(glyph));
+    node.append(el('span', '', text)); return node;
+  }
+  function option(value, text) { const node = el('option', '', text); node.value = value; return node; }
+  O.ui = Object.freeze({ el, icon, button, option });
+})();

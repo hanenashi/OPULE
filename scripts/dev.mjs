@@ -1,0 +1,59 @@
+import http from 'node:http';
+import { readFile } from 'node:fs/promises';
+import { fileURLToPath } from 'node:url';
+import { join } from 'node:path';
+import { documentFor, items, url, thumbnail } from '../tests/fixtures/native.mjs';
+
+const root = fileURLToPath(new URL('../', import.meta.url)), port = Number(process.env.OPULE_DEV_PORT || 4173);
+const actions = [];
+const crc32 = bytes => { let c = 0xffffffff; for (const b of bytes) { c ^= b; for (let i = 0; i < 8; i++) c = (c >>> 1) ^ (c & 1 ? 0xedb88320 : 0); } return (c ^ 0xffffffff) >>> 0; };
+function zip(files) {
+  let offset = 0; const local = [], central = [];
+  for (const file of files) {
+    const name = Buffer.from(file.name), bytes = Buffer.from(file.bytes), crc = crc32(bytes);
+    const header = Buffer.alloc(30); header.writeUInt32LE(0x04034b50); header.writeUInt16LE(20, 4); header.writeUInt32LE(crc, 14); header.writeUInt32LE(bytes.length, 18); header.writeUInt32LE(bytes.length, 22); header.writeUInt16LE(name.length, 26);
+    const directory = Buffer.alloc(46); directory.writeUInt32LE(0x02014b50); directory.writeUInt16LE(20, 4); directory.writeUInt16LE(20, 6); directory.writeUInt32LE(crc, 16); directory.writeUInt32LE(bytes.length, 20); directory.writeUInt32LE(bytes.length, 24); directory.writeUInt16LE(name.length, 28); directory.writeUInt32LE(offset, 42);
+    local.push(header, name, bytes); central.push(directory, name); offset += header.length + name.length + bytes.length;
+  }
+  const directory = Buffer.concat(central), end = Buffer.alloc(22); end.writeUInt32LE(0x06054b50); end.writeUInt16LE(files.length, 8); end.writeUInt16LE(files.length, 10); end.writeUInt32LE(directory.length, 12); end.writeUInt32LE(offset, 16);
+  return Buffer.concat([...local, directory, end]);
+}
+const server = http.createServer(async (request, response) => {
+  const origin = `http://127.0.0.1:${port}`, target = new URL(request.url, origin);
+  const send = (status, type, body, headers = {}) => { response.writeHead(status, { 'Content-Type': type, 'Cache-Control': 'no-store', ...headers }); response.end(body); };
+  try {
+    if (target.pathname === '/__state') return send(200, 'application/json', JSON.stringify({ actions }));
+    if (target.pathname === '/content.js') return send(200, 'text/javascript; charset=utf-8', await readFile(join(root, 'artifacts/extension/content.js')));
+    if (target.pathname.startsWith('/p/fixtures/')) {
+      const name = target.pathname.split('/').pop(); const index = items.findIndex(item => name.startsWith(item.name + '.'));
+      if (index < 0) return send(404, 'text/plain', 'Missing fixture');
+      if (name.endsWith('.svg')) return send(200, 'image/svg+xml', thumbnail(index));
+      if (name.endsWith('.mp4')) {
+        try { return send(200, 'video/mp4', await readFile(join(root, '.local/staged-opuguts-fixtures/video.mp4'))); }
+        catch { return send(404, 'text/plain', 'Optional synthetic video fixture not generated'); }
+      }
+      return send(200, 'application/zip', zip([{ name: 'TEST.txt', bytes: 'Fictional OPULE fixture' }]));
+    }
+    if (request.method === 'POST') {
+      let body = ''; for await (const chunk of request) { body += chunk; if (body.length > 20000) return send(413, 'text/plain', 'Too large'); }
+      let fields;
+      if ((request.headers['content-type'] || '').includes('multipart/form-data')) {
+        fields = new URLSearchParams(); for (const match of body.matchAll(/name="([^"]+)"\r\n\r\n([\s\S]*?)\r\n--/g)) fields.append(match[1], match[2]);
+      } else fields = new URLSearchParams(body);
+      const selected = fields.getAll('item[]').map(id => items.find(item => item.id === id));
+      if (!selected.length || selected.some(item => !item)) return send(400, 'text/plain', 'Invalid fixture IDs');
+      if (fields.has('tl_download')) {
+        actions.push({ type: 'download', ids: selected.map(item => item.id) });
+        return send(200, 'application/zip', zip(selected.map(item => ({ name: item.name + '.svg', bytes: thumbnail(items.indexOf(item)) }))), { 'Content-Disposition': 'attachment; filename="opule-fixtures.zip"' });
+      }
+      if (fields.has('tl_presun')) {
+        const category = fields.get('presun_kategorie_top');
+        if (!['0', '1', '2'].includes(category)) return send(400, 'text/plain', 'Invalid fixture category');
+        for (const item of selected) item.category = category;
+        actions.push({ type: 'move', ids: selected.map(item => item.id), category });
+      } else return send(400, 'text/plain', 'Unsupported fixture action');
+    }
+    send(200, 'text/html; charset=utf-8', documentFor(target, origin));
+  } catch (error) { console.error('Fixture server:', error.message); send(500, 'text/plain', 'Fixture server error'); }
+});
+server.listen(port, '127.0.0.1', () => console.log(`Synthetic OPU harness: http://127.0.0.1:${port}/?page=userpanel`));

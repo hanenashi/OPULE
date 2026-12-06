@@ -14,11 +14,12 @@ someone else's work. Coordinate one active writer per overlapping scope.
 ## Current authorization
 
 The owner is developing the idea progressively: simple first, then broaden it.
-The present task includes native OPU investigation and its living dictionary,
-alongside repository/workflow preparation and brainstorming.
-Do not implement the product, choose its final architecture, install application
-dependencies or create README.md until the owner asks. Assistant suggestions are
-proposals, not accepted requirements. Record owner decisions separately from them.
+The owner authorized coding on 2026-12-07, following Tokebako. The first bounded
+slice is the thumbnail gallery extension: gesture selection, explicit viewing,
+compact copy/move/download actions, native escape and desktop/mobile layout.
+See docs/design.md. Tags and pre-upload redesign remain later discussion; do not
+expand into them automatically. README.md remains deferred. Record owner decisions
+separately from assistant proposals and implementation choices.
 
 ## Economical workflow
 

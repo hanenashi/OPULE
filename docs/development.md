@@ -1,0 +1,135 @@
+# OPULE 0.1.0 development and verification
+
+The first implementation is a small Chromium Manifest V3 extension using bundled
+plain JavaScript and isolated Shadow DOM styles. It requests no API permissions,
+has no background process, and runs only on `https://opu.peklo.biz/*`. Cookies and
+credentials stay with OPU; the extension does not read .env or cookies.
+
+## Build and local review
+
+Requires Node.js and Python 3 already available on the development host. No npm
+install or runtime dependencies:
+
+```sh
+npm test
+npm run build
+npm run dev
+```
+
+The last command serves a fictional native-OPU fixture at
+`http://127.0.0.1:4173/?page=userpanel`. Its copy/move/download operations affect
+synthetic local data only. It is not connected to the owner's OPU account.
+
+Build outputs (ignored by Git):
+
+- `artifacts/extension/`: unpacked extension containing manifest.json/content.js.
+- `artifacts/opule-0.1.0.zip`: those same two files, with no credentials or fixtures.
+
+To try the actual extension in desktop Chromium, open its Extensions page, enable
+Developer mode, choose Load unpacked and select `artifacts/extension`. Reload a
+normal OPU home/gallery page. Installing into the owner's browser is separate
+from the fixture validation below; it has not been performed automatically.
+Disable other layout-changing OPU extensions/userscripts during that trial.
+Android installation and real touch behavior still require device testing.
+
+Upload currently opens native OPU with `?opule=upload`; a back link returns to the
+gallery. Původní OPU switches the original retained page back on without deleting
+its nodes/forms. `?opule=off` bypasses OPULE for a page. Settings, login and upload
+result routes retain native rendering. No delete action is included.
+
+## Source boundaries
+
+| Module | Responsibility |
+| --- | --- |
+| src/native.js | Validated native DOM parsing, gallery GETs, move/download POSTs. |
+| src/selection.js | Ordered, idempotent selection and range/hidden-item state. |
+| src/ui.js | Code-owned text, controls and small SVG icons. |
+| src/viewer.js | Explicit image/video/file viewer and focus restoration. |
+| src/gallery.js | Gallery UI, pointer/keyboard gestures and action panels. |
+| src/main.js | Route gating, preserved native escape and safe mounting. |
+| src/styles.css | Desktop/mobile visual system. |
+
+Loading locks the old grid while a filter response is pending; only the newest
+request can replace the view. Move completion removes only the submitted selection,
+preserving anything newly selected during the request. No mutations or automatic
+retries occur on rendering, selecting, filtering or viewing.
+
+Copy uses native configured fields, not cloned HTML. Move explicitly POSTs chosen
+IDs/category. Download POSTs chosen IDs, rejects a login/HTML/error response,
+checks the ZIP signature, then offers an explicit **Uložit ZIP** Blob link. That
+second step keeps a visible result when automatic browser downloads are suppressed.
+It buffers one returned ZIP; large-archive memory behavior has not been measured.
+
+## Verification, 2026-12-07 JST
+
+**14 Node checks passed**, covering ordered selection, repeat paint hits, add/remove
+ranges, hidden anchors/selections, clear, file/route boundaries, credential-bearing
+URL rejection, manifest scope, source syntax, download payload ordering and rejection
+of login/HTML/invalid-signature responses without retries. Build/ZIP packaging and
+`git diff --check` passed.
+
+Browser path: connected Chrome through the Browser/Computer Use tool, using the
+actual built bundle in the localhost native-site harness. No external Playwright
+browser or unsupported script injection was used. Verified:
+
+- Page identity, nonblank UI, no framework overlay; original form nodes retained.
+- Click selection, Shift range, Shift+Alt subtraction, numeric selection order.
+- Explicit image viewer, arrow navigation, Escape/Close return, selection and focus
+  retention. Video controls and ZIP/original-file view without image assumptions.
+- Category changes keep selected-but-hidden items explicitly counted.
+- Loading page two deduplicates cards and preserves selection (28 -> 35 fixture items).
+- Native Markdown copy includes the selected items in order; prior clipboard restored.
+- Explicit move emitted the expected item IDs and category; fixture response refreshed
+  the gallery and removed only the moved selection.
+- Original OPU toggle/return and home -> native uploader -> gallery navigation.
+- Desktop 1200x900: seven columns; mobile-size 390x844: three columns and no horizontal
+  overflow. All five mobile action buttons measured 44px high.
+- ZIP preparation and visible Save link. **Final Blob file saving is not claimed as
+  verified:** the Browser helper reports `Blob downloads are not supported by this
+  browser`. Automatic/linked attempts could not provide a saved-file receipt.
+- Browser helper produced generic asynchronous message-channel errors during download
+  attempts. OPULE has no extension messaging listener; no OPULE script exception was
+  observed in the other exercised flows. Do not call the entire console clean.
+
+Desktop mouse paint-drag remains the final pointer check to retry after browser
+control was interrupted. Pure selection/paint idempotence is covered in Node,
+but that is not evidence of real pointer capture/hit-testing.
+
+Not yet verified: installed extension on live OPU, physical touch/scroll, Android,
+Firefox/Safari, large files/archives and network races beyond the guarded code.
+Underlying native OPU live behavior was independently audited in opuguts.md;
+that does not make these extension integrations live-tested.
+
+## Visual fidelity ledger
+
+Reference: `docs/design/gallery-concept.png` (one desktop/mobile Image Gen board).
+Current Browser JPEGs are local `.local/qa/opule-desktop.jpg` and
+`.local/qa/opule-mobile.jpg`, inspected alongside the concept with view_image.
+The board is a composed two-screen reference, so the individual app regions cannot
+be captured at the full board's native dimensions; 1200x900/390x844 were checked.
+
+| Comparison point | Result / fix |
+| --- | --- |
+| Palette | True white content, pale cool header, charcoal text and indigo selection retained. |
+| Header | Compact brand/native/upload arrangement; fixed mobile Galerie into its own second row. |
+| Gallery | Seven/three square-thumb columns, 8px gaps, small radii, no checkbox-led controls. |
+| Selection | Added a foreground ring layer so image content cannot cover the 3px indigo boundary; order markers retained. |
+| Actions/type | Compact fixed bar, explicit type sizes, mobile two-row controls with measured 44px targets. |
+| Copy | Allowed primary labels retained; only necessary loading/error/pagination/result text added. |
+| Media | Intentionally synthetic local fixture artwork instead of the concept's illustrative photos. Actual extension uses native owner thumbnails, not fixed demo art. |
+| Additional states | Viewer and visible ZIP-ready feedback are required functional states; no tags/search/dashboard chrome added. |
+
+The requested shell was checked against the concept with the deliberate dynamic
+media/test-fixture and functional-state differences above. This is not a claim
+that a live installed extension or physical mobile UX has been visually signed off.
+
+## Tokebako and next step
+
+Implementation and verification stayed with one primary; no subagents or paid
+model-routing probes. Existing Luna/low defaults and disabled delegation were
+preserved. The running chat's model was not changed by project files.
+
+Finish the pointer check if the browser grants native input, then review the first
+gallery with the owner. Tags, pre-upload redesign, deletion, iOS, publishing and
+README remain deferred. Beechan can rebuild from Git and use the same fictional
+harness; private Windows .local artifacts and credentials do not travel through Git.

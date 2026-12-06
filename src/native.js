@@ -1,0 +1,118 @@
+(function () {
+  'use strict';
+  const O = globalThis.Opule = globalThis.Opule || {};
+  class AuthError extends Error {}
+  function fileURL(raw, base) {
+    try {
+      const url = new URL(raw, base);
+      if (url.origin !== new URL(base).origin || url.username || url.password || !url.pathname.startsWith('/p/')) return null;
+      if (!['https:', 'http:'].includes(url.protocol)) return null;
+      return url.href;
+    } catch { return null; }
+  }
+  function galleryURL(base, category = '', page = 1) {
+    const url = new URL('/', base);
+    url.searchParams.set('page', 'userpanel');
+    if (category !== '') url.searchParams.set('kategorie', String(category));
+    if (page > 1) url.searchParams.set('recordStart', String(page));
+    return url.href;
+  }
+  function parse(doc, base) {
+    const url = new URL(base);
+    if (url.searchParams.get('page') === 'prihlaseni' ||
+        (doc.querySelector('input[name="heslo"]') && !doc.querySelector('.box-wrap'))) {
+      throw new AuthError('Přihlaste se na OPU.');
+    }
+    const wrap = doc.querySelector('.box-wrap');
+    if (!wrap) throw new Error('Galerii OPU se nepodařilo rozpoznat. Použijte původní OPU.');
+    const items = [];
+    for (const box of wrap.querySelectorAll('.box, .boxtop')) {
+      const link = box.querySelector('a.inbox-wrap');
+      const checkbox = box.querySelector('input[name="item[]"]');
+      const id = checkbox?.value;
+      const href = fileURL(link?.getAttribute('href'), base);
+      if (!id || !/^\d+$/.test(id) || !href) continue;
+      const filename = new URL(href).pathname.split('/').pop();
+      let name = filename;
+      try { name = decodeURIComponent(filename); } catch { /* Keep malformed names readable. */ }
+      const extension = filename.split('.').pop().toLowerCase();
+      const kind = extension === 'mp4' ? 'video' :
+        /^(jpg|jpeg|png|gif|webp|avif|svg|bmp)$/.test(extension) ? 'image' : 'file';
+      const image = box.querySelector('img.inbox');
+      const video = box.querySelector('video');
+      const rawThumb = kind === 'image' ? image?.getAttribute('src') : video?.getAttribute('poster');
+      const thumb = rawThumb ? fileURL(rawThumb, base) : null;
+      const outputs = {};
+      for (const [format, prefix] of Object.entries({ url: 'html_', image: 'htmlcode_', markdown: 'mrd_', link: 'link_' })) {
+        const field = box.querySelector(`input[id="${prefix}${id}"]`);
+        if (field) outputs[format] = field.value;
+      }
+      outputs.url = outputs.url || href;
+      items.push(Object.freeze({ id, url: href, thumb, name, extension, kind, outputs, starred: box.classList.contains('boxtop') }));
+    }
+    const categorySelect = doc.querySelector('select[name="presun_kategorie_top"]');
+    const categories = Array.from(categorySelect?.options || [])
+      .filter(option => /^\d+$/.test(option.value))
+      .map(option => ({ id: option.value, name: option.textContent.trim() }));
+    const page = Math.max(1, Number(url.searchParams.get('recordStart')) || 1);
+    const pages = Array.from(doc.querySelectorAll('a[href]')).flatMap(link => {
+      try {
+        const next = new URL(link.getAttribute('href'), base);
+        const n = Number(next.searchParams.get('recordStart'));
+        return next.origin === url.origin && next.pathname === '/' &&
+          next.searchParams.get('page') === 'userpanel' && Number.isInteger(n) && n > page ? [n] : [];
+      } catch { return []; }
+    });
+    const nextPage = pages.length ? Math.min(...pages) : null;
+    const form = wrap.closest('form');
+    const hidden = Array.from(form?.querySelectorAll('input[type="hidden"][name]') || [])
+      .filter(input => input.name !== 'item[]')
+      .map(input => [input.name, input.value]);
+    return { items, categories, page, hidden,
+      next: nextPage ? galleryURL(base, url.searchParams.get('kategorie') || '', nextPage) : null,
+      alert: doc.querySelector('.custom-alert')?.textContent.trim() || '' };
+  }
+  async function read(url, { signal } = {}) {
+    const target = new URL(url);
+    if (target.origin !== location.origin || target.pathname !== '/' || target.searchParams.get('page') !== 'userpanel') {
+      throw new Error('Neplatná adresa galerie.');
+    }
+    const response = await fetch(target.href, { credentials: 'same-origin', cache: 'no-store', signal });
+    if (!response.ok) throw new Error(`OPU není dostupné (${response.status}).`);
+    return parse(new DOMParser().parseFromString(await response.text(), 'text/html'), response.url);
+  }
+  async function move(items, category, hidden = []) {
+    if (!items.length || !/^\d+$/.test(category)) throw new Error('Vyberte soubory a kategorii.');
+    const data = new FormData();
+    for (const [name, value] of hidden) data.append(name, value);
+    for (const item of items) {
+      if (!/^\d+$/.test(item.id)) throw new Error('Neplatný soubor.');
+      data.append('item[]', item.id);
+    }
+    data.set('tl_presun', 'top');
+    data.set('presun_kategorie_top', category);
+    const response = await fetch(galleryURL(location.href), { method: 'POST', credentials: 'same-origin', body: data });
+    if (!response.ok) throw new Error(`Přesun nebyl potvrzen (${response.status}). Zkontrolujte původní OPU před opakováním.`);
+    const result = parse(new DOMParser().parseFromString(await response.text(), 'text/html'), response.url);
+    if (result.alert) throw new Error(result.alert);
+    return result;
+  }
+  async function download(items, hidden = []) {
+    if (!items.length) return;
+    const data = new URLSearchParams();
+    for (const [name, value] of [...hidden, ...items.map(item => ['item[]', item.id]), ['tl_download', '']]) {
+      if (name === 'item[]' && !/^\d+$/.test(value)) throw new Error('Neplatný soubor.');
+      data.append(name, value);
+    }
+    const response = await fetch(galleryURL(location.href), { method: 'POST', credentials: 'same-origin', body: data });
+    if (new URL(response.url).searchParams.get('page') === 'prihlaseni') throw new AuthError('Přihlaste se na OPU.');
+    if (!response.ok || !/application\/(zip|octet-stream)/i.test(response.headers.get('content-type') || '')) {
+      throw new Error('OPU nepotvrdilo ZIP ke stažení. Zkontrolujte přihlášení v původním OPU.');
+    }
+    const blob = await response.blob();
+    const signature = new Uint8Array(await blob.slice(0, 4).arrayBuffer());
+    if (signature[0] !== 0x50 || signature[1] !== 0x4b) throw new Error('OPU nevrátilo platný ZIP.');
+    return { url: URL.createObjectURL(blob), filename: 'OPU-vyber.zip' };
+  }
+  O.native = Object.freeze({ AuthError, fileURL, galleryURL, parse, read, move, download });
+})();

@@ -1,0 +1,11 @@
+{
+  "manifest_version": 3,
+  "name": "OPULE",
+  "version": "0.1.0",
+  "description": "Jednoduchá galerie a hromadná správa souborů na OPU.",
+  "content_scripts": [{
+    "matches": ["https://opu.peklo.biz/*"],
+    "js": ["content.js"],
+    "run_at": "document_idle"
+  }]
+}

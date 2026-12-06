@@ -1,0 +1,214 @@
+(function () {
+  'use strict';
+  const O = globalThis.Opule, { el, button, option, icon } = O.ui;
+  class Gallery {
+    constructor(root, initial, nativeMode) {
+      this.root = root; this.selection = new O.Selection(); this.items = []; this.byId = new Map(); this.tiles = new Map();
+      this.category = new URL(location.href).searchParams.get('kategorie') || '';
+      this.hidden = []; this.categories = []; this.nativeMode = nativeMode; this.requestId = 0;
+      const style = el('style'); style.textContent = O.css;
+      this.app = el('main', 'app');
+      const header = el('header', 'header'), brand = el('span', 'brand', 'OPULE');
+      const tab = el('span', 'tab', 'Galerie'), actions = el('div', 'header-actions');
+      const original = button('Původní OPU', 'plain'); original.addEventListener('click', nativeMode);
+      const upload = el('a', 'upload', 'Nahrát'); upload.href = new URL('/?opule=upload', location.href).href;
+      actions.append(original, upload); header.append(brand, tab, actions);
+      const toolbar = el('div', 'toolbar');
+      this.categorySelect = el('select', 'category'); this.categorySelect.setAttribute('aria-label', 'Kategorie');
+      this.categorySelect.addEventListener('change', () => { this.category = this.categorySelect.value; this.load(false); });
+      this.selectAll = button('Vybrat zobrazené', 'plain select-all');
+      this.selectAll.addEventListener('click', () => { this.selection.all(this.items); this.renderSelection(); });
+      toolbar.append(el('h1', 'heading', 'Všechny soubory'), this.categorySelect, this.selectAll);
+      this.grid = el('div', 'grid'); this.grid.setAttribute('role', 'list'); this.grid.setAttribute('aria-label', 'Soubory');
+      this.status = el('p', 'status'); this.status.setAttribute('role', 'status'); this.status.setAttribute('aria-live', 'polite');
+      this.more = button('Načíst další'); this.more.addEventListener('click', () => this.load(true));
+      const moreRow = el('div', 'load-more'); moreRow.append(this.more);
+      this.bar = el('section', 'selection-bar'); this.bar.hidden = true; this.bar.setAttribute('aria-label', 'Akce výběru');
+      this.count = el('div', 'selection-count'); this.count.setAttribute('aria-live', 'polite');
+      const actionButtons = el('div', 'action-buttons');
+      this.viewButton = button('Zobrazit', '', 'view');
+      this.viewButton.addEventListener('click', () => { const items = this.selection.values(); if (items.length) this.viewer.open(items, items[0].id, this.viewButton); });
+      this.copyButton = button('Kopírovat', '', 'copy'); this.copyButton.setAttribute('aria-expanded', 'false');
+      this.copyButton.addEventListener('click', () => this.openPanel('copy'));
+      this.moveButton = button('Přesunout', '', 'move'); this.moveButton.setAttribute('aria-expanded', 'false');
+      this.moveButton.addEventListener('click', () => this.openPanel('move'));
+      const download = button('Stáhnout', '', 'download'); download.addEventListener('click', async () => {
+        if (download.disabled) return;
+        download.disabled = true;
+        try {
+          const file = await O.native.download(this.selection.values(), this.hidden);
+          if (this.downloadURL) URL.revokeObjectURL(this.downloadURL);
+          this.downloadURL = file.url;
+          this.message(`ZIP pro ${this.selection.size} souborů je připraven. `, false, true);
+          const save = el('a', 'save-download', 'Uložit ZIP'); save.href = file.url; save.download = file.filename;
+          this.status.append(save);
+        }
+        catch (error) { this.message(error.message, true); }
+        finally { download.disabled = false; }
+      });
+      const clear = button('Zrušit výběr', 'clear'); clear.addEventListener('click', () => this.clear());
+      actionButtons.append(this.viewButton, this.copyButton, this.moveButton, download, clear); this.bar.append(this.count, actionButtons);
+      this.panel = el('section', 'action-panel'); this.panel.hidden = true;
+      this.app.append(header, toolbar, this.grid, this.status, moreRow, this.bar, this.panel);
+      root.append(style, this.app); this.viewer = new O.Viewer(root);
+      this.bindSelection();
+      this.renderCategories();
+      if (initial) this.accept(initial, false); else this.load(false);
+    }
+    message(text, error = false, feedback = false) {
+      this.status.textContent = text; this.status.classList.toggle('error', error);
+      this.status.classList.toggle('feedback', feedback || error);
+    }
+    renderCategories() {
+      this.categorySelect.replaceChildren(option('', 'Všechny kategorie'));
+      for (const category of this.categories) this.categorySelect.append(option(category.id, category.name));
+      this.categorySelect.value = this.category;
+    }
+    accept(data, append) {
+      if (!append) this.byId.clear();
+      for (const item of data.items) this.byId.set(item.id, item);
+      this.items = Array.from(this.byId.values()); this.next = data.next; this.hidden = data.hidden; this.categories = data.categories;
+      this.renderCategories(); this.renderItems();
+      this.more.hidden = !this.next;
+      this.message(this.items.length ? `${this.items.length} zobrazeno` : 'V této kategorii nejsou žádné soubory.');
+    }
+    async load(append) {
+      if (append && (!this.next || this.loading)) return;
+      this.controller?.abort(); this.controller = new AbortController();
+      const requestId = ++this.requestId; this.loading = true; this.more.disabled = true;
+      this.paint = null; this.grid.inert = true; this.grid.setAttribute('aria-busy', 'true'); this.selectAll.disabled = true;
+      this.message('Načítání galerie…');
+      const url = append ? this.next : O.native.galleryURL(location.href, this.category);
+      try {
+        const data = await O.native.read(url, { signal: this.controller.signal });
+        if (requestId === this.requestId) this.accept(data, append);
+      } catch (error) {
+        if (error.name !== 'AbortError' && requestId === this.requestId) {
+          this.message(error.message, true);
+          if (error instanceof O.native.AuthError) {
+            const login = el('a', '', ' Přihlásit na OPU'); login.href = new URL('/?page=prihlaseni', location.href).href; this.status.append(login);
+          }
+        }
+      } finally {
+        if (requestId === this.requestId) {
+          this.loading = false; this.more.disabled = false; this.grid.inert = false;
+          this.grid.setAttribute('aria-busy', 'false'); this.selectAll.disabled = false;
+        }
+      }
+    }
+    renderItems() {
+      this.tiles = new Map(); const fragment = document.createDocumentFragment();
+      for (const item of this.items) {
+        const tile = el('div', 'tile'); tile.dataset.id = item.id; tile.setAttribute('role', 'listitem');
+        const select = button('', 'tile-select'); select.setAttribute('aria-label', `Vybrat ${item.name}`); select.dataset.select = item.id;
+        if (item.kind === 'image') {
+          const image = el('img'); image.src = item.thumb || item.url; image.alt = ''; image.loading = 'lazy'; image.draggable = false; select.append(image);
+        } else { const file = el('span', 'file-preview'); file.append(icon('file'), el('span', '', item.extension.toUpperCase())); select.append(file); }
+        const order = el('span', 'order'); order.hidden = true;
+        const view = button('Zobrazit', 'tile-view', 'view'); view.setAttribute('aria-label', `Zobrazit ${item.name}`);
+        view.addEventListener('click', () => this.viewer.open(this.items, item.id, view));
+        tile.append(select, order, view); fragment.append(tile); this.tiles.set(item.id, { tile, select, order });
+      }
+      this.grid.replaceChildren(fragment); this.renderSelection();
+    }
+    renderSelection() {
+      if (this.status.classList.contains('feedback')) this.message(`${this.items.length} zobrazeno`);
+      const order = new Map(this.selection.values().map((item, i) => [item.id, i + 1]));
+      for (const [id, parts] of this.tiles) {
+        const selected = order.has(id); parts.tile.classList.toggle('selected', selected);
+        parts.select.setAttribute('aria-pressed', String(selected)); parts.order.hidden = !selected; parts.order.textContent = selected ? String(order.get(id)) : '';
+      }
+      this.bar.hidden = !this.selection.size; this.count.replaceChildren(document.createTextNode(`${this.selection.size} vybráno`));
+      const hidden = this.selection.hiddenCount(this.items);
+      if (hidden) this.count.append(el('span', 'selection-hidden', ` · ${hidden} mimo zobrazení`));
+      if (!this.selection.size) this.closePanel();
+    }
+    clear() { this.selection.clear(); this.renderSelection(); }
+    select(item, event) {
+      if (this.loading) return;
+      if (event.shiftKey) this.selection.range(this.items, item.id, !event.altKey);
+      else if (event.altKey) { this.selection.set(item, false); this.selection.anchor = item.id; }
+      else this.selection.toggle(item);
+      this.renderSelection();
+    }
+    bindSelection() {
+      this.grid.addEventListener('dragstart', event => event.preventDefault());
+      this.grid.addEventListener('pointerdown', event => {
+        if (this.loading) return;
+        this.pointerType = event.pointerType;
+        const target = event.target.closest('[data-select]');
+        if (!target || event.button !== 0 || event.pointerType === 'touch' || event.pointerType === 'pen') return;
+        const item = this.byId.get(target.dataset.select); if (!item) return;
+        event.preventDefault(); target.focus({ preventScroll: true });
+        const selected = event.altKey ? false : event.shiftKey ? true : !this.selection.has(item.id);
+        this.select(item, event);
+        this.paint = { selected, seen: new Set([item.id]), pointerId: event.pointerId, x: event.clientX, y: event.clientY };
+        this.grid.setPointerCapture(event.pointerId);
+      });
+      this.grid.addEventListener('pointermove', event => {
+        if (!this.paint || event.pointerId !== this.paint.pointerId) return;
+        const start = this.paint; const distance = Math.hypot(event.clientX - start.x, event.clientY - start.y);
+        const steps = Math.max(1, Math.ceil(distance / 8)); let changed = false;
+        for (let i = 1; i <= steps; i++) {
+          const hit = this.root.elementFromPoint(start.x + (event.clientX - start.x) * i / steps, start.y + (event.clientY - start.y) * i / steps);
+          const id = hit?.closest('[data-select]')?.dataset.select;
+          if (!id || start.seen.has(id)) continue;
+          const item = this.byId.get(id); if (!item) continue;
+          start.seen.add(id); this.selection.set(item, start.selected); changed = true;
+        }
+        start.x = event.clientX; start.y = event.clientY;
+        if (changed) this.renderSelection();
+      });
+      const end = () => { this.paint = null; };
+      this.grid.addEventListener('pointerup', end); this.grid.addEventListener('pointercancel', end); this.grid.addEventListener('lostpointercapture', end);
+      this.grid.addEventListener('click', event => {
+        const target = event.target.closest('[data-select]'); if (!target) return;
+        if (event.detail === 0 || this.pointerType === 'touch' || this.pointerType === 'pen') this.select(this.byId.get(target.dataset.select), event);
+      });
+      this.root.addEventListener('keydown', event => {
+        if (this.viewer.dialog.open || /^(INPUT|SELECT|TEXTAREA)$/.test(event.target.tagName)) return;
+        if ((event.ctrlKey || event.metaKey) && event.key.toLowerCase() === 'a') {
+          event.preventDefault(); this.selection.all(this.items); this.renderSelection();
+        } else if (event.key === 'Escape') { if (!this.panel.hidden) this.closePanel(); else this.clear(); }
+      });
+    }
+    closePanel() {
+      this.panel.hidden = true; this.panel.replaceChildren(); this.panelKind = null;
+      this.copyButton?.setAttribute('aria-expanded', 'false'); this.moveButton?.setAttribute('aria-expanded', 'false');
+    }
+    openPanel(kind) {
+      if (this.status.classList.contains('feedback')) this.message(`${this.items.length} zobrazeno`);
+      if (this.panelKind === kind) { this.closePanel(); return; }
+      this.closePanel(); this.panelKind = kind; this.panel.hidden = false;
+      const select = el('select');
+      const label = el('label', '', kind === 'copy' ? 'Formát' : 'Kategorie');
+      select.setAttribute('aria-label', kind === 'copy' ? 'Formát kopírování' : 'Cílová kategorie');
+      const choices = kind === 'copy' ? [ ['url', 'URL'], ['image', 'Obrázky'], ['markdown', 'Markdown'], ['link', 'Odkazy'] ] : this.categories.map(item => [item.id, item.name]);
+      for (const [value, text] of choices) select.append(option(value, text)); label.append(select);
+      const apply = button(kind === 'copy' ? 'Kopírovat výběr' : 'Přesunout výběr'); apply.disabled = !choices.length;
+      const close = button('Zavřít', 'plain'); close.addEventListener('click', () => { this.closePanel(); (kind === 'copy' ? this.copyButton : this.moveButton).focus(); });
+      apply.addEventListener('click', async () => {
+        if (this.actionBusy) return;
+        const items = this.selection.values(); if (!items.length) return;
+        this.actionBusy = true; apply.disabled = true; let moved = false;
+        try {
+          if (kind === 'copy') {
+            const format = select.value;
+            if (items.some(item => !item.outputs[format])) throw new Error('OPU pro některé soubory tento formát neposkytlo.');
+            await navigator.clipboard.writeText(items.map(item => item.outputs[format]).join(format === 'image' || format === 'link' ? '<br><br>\r\n' : '\r\n'));
+            this.message(`${items.length} zkopírováno.`, false, true); this.closePanel(); this.copyButton.focus();
+          } else {
+            await O.native.move(items, select.value, this.hidden); moved = true;
+            for (const item of items) this.selection.set(item, false);
+            this.renderSelection(); this.closePanel(); this.selectAll.focus();
+            await this.load(false);
+            if (!this.status.classList.contains('error')) this.message(`${items.length} přesunuto.`, false, true);
+          }
+        } catch (error) { this.message(moved ? `Přesun byl potvrzen. ${error.message}` : error.message, true); }
+        finally { this.actionBusy = false; apply.disabled = false; }
+      });
+      this.panel.append(label, apply, close); (kind === 'copy' ? this.copyButton : this.moveButton).setAttribute('aria-expanded', 'true'); select.focus();
+    }
+  }
+  O.Gallery = Gallery;
+})();

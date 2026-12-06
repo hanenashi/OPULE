@@ -1,6 +1,6 @@
 # OPULE handoff
 
-Updated: 2026-12-07 JST. Phase: native OPU audit and owner-led brainstorming.
+Updated: 2026-12-07 JST. Phase: first gallery extension prototype and verification.
 
 ## Owner decisions
 
@@ -11,7 +11,8 @@ Updated: 2026-12-07 JST. Phase: native OPU audit and owner-led brainstorming.
 - Adopt the economical Tokebako workflow; Beechan must be able to continue from
   the repository state left by Windows Codex desktop.
 - Owner will explain ideas progressively: simple first, then broaden the scope.
-- Defer README.md until the desired outcome is understood. No application work yet.
+- README.md remains deferred. The owner subsequently authorized coding the first
+  bounded gallery slice, following Tokebako, after the initial brainstorming.
 - Live OPU browser testing is authorized as needed, including login and real test
   uploads. Root `.env` holds OPU_USERNAME and OPU_PASSWORD, filled locally by the
   owner. Keep values out of logs, reports and Git. Beechan may retrieve it later
@@ -21,8 +22,8 @@ Updated: 2026-12-07 JST. Phase: native OPU audit and owner-led brainstorming.
 - Explicitly document cookie-backed authentication. Normal browser login and
   isolated HTTP persistent-login/logout checks are now verified; actual browser
   restart, natural expiry and token rotation remain pending.
-- `docs/opuguts.md` and `docs/opuguts.json` now hold the dated native dictionary.
-  No OPULE application code or README has been created.
+- `docs/opuguts.md` and `docs/opuguts.json` hold the dated native dictionary.
+  The first application slice is implemented; no README has been created.
 - Owner has moved into OPULE product brainstorming; further cookie-expiry,
   browser-restart and other deferred native checks can wait.
 - First product focus: remake OPU's rigid structure into an easier, modern front
@@ -67,14 +68,12 @@ are not proof of current live behavior.
 - Share queue, processing, metadata and formatting logic across a full OPU UI
   and a compact Okoun interface.
 - Consider local metadata first and optional synchronization later.
-- Consider a gallery-first initial slice.
+- Further tags, collections and pre-upload changes remain proposals.
 
-New interaction proposals must remain distinct from requirements: click/tap to
-select, paint-style dragging, exact Shift/Alt mappings, explicit View action,
-selection retention and any tag/upload workflow have not yet been accepted.
-
-No framework, extension/userscript package, database, feature list or initial
-implementation slice has been chosen by the owner.
+The owner authorized proceeding with code after the gallery discussion. Exact
+gesture mappings and visual details in docs/design.md are reviewable implementation
+choices for that bounded slice, not a frozen final product. Tags/storage/sync and
+upload redesign remain undecided.
 
 ## Setup and validation
 
@@ -175,9 +174,36 @@ portable synthetic fixtures without network access; generation was run successfu
 
 ## Next authorized step
 
-Brainstorm the modern front page, simple multiselect and batch management, starting
-with desktop/Android and deferring iOS. Distinguish owner requirements from
-assistant interaction/layout proposals. Product architecture, implementation and
-README remain deferred. Beechan should read the dictionary,
-test matrix and entry documents, preserve the evidence distinctions and consult
-the explicit gaps before further inspection.
+Finish the final pointer check, then review the first gallery with the owner.
+See docs/development.md for commands, prototype behavior, verification evidence
+and explicit limitations. Tags/upload redesign, deletion, iOS, publishing and
+README stay deferred. Do not automatically begin another feature.
+
+## First gallery implementation, 2026-12-07 JST
+
+- Working solo as Tokebako prescribes; configured Luna/low roles/delegation setting
+  unchanged. No subagents or paid routing tests. Existing chat model not changed.
+- Manifest V3 Chromium extension, no runtime dependencies/API permissions/background
+  service. Restricted to HTTPS opu.peklo.biz. Native pages remain available.
+- Separate native adapter, ordered selection, UI helpers, viewer, gallery and
+  bootstrap modules. Bundled content script plus manifest form a small ZIP.
+- Thumbnail click/range/subtract selection, paint-drag implementation, explicit
+  image/video/file viewer, selected-hidden counts, load-more and category filtering.
+  Copy uses native output fields; move/download use explicit native POST payloads.
+  Upload stays native; no tags or delete controls added.
+- 14 Node checks and build passed. Browser fixture checks cover click/Shift/Alt,
+  viewer/focus/Escape, hidden selections, pagination, copy order, move payload,
+  native escape/upload return, and 1200x900 / 390x844 responsive layouts. Phone
+  action controls measured 44px. See docs/development.md for details/fidelity ledger.
+- Download validates response type/ZIP signature and offers a visible Save link.
+  Final file saving remains unverified: Browser helper explicitly rejects Blob
+  downloads, and earlier automatic save attempts could not produce receipts.
+- Native pointer control was interrupted; real mouse paint/capture/hit-testing is
+  the final remaining interaction retry. Model idempotence tests do not replace it.
+- Not installed into the owner's real browser or a mobile device. Fixture POSTs
+  affected only fictional localhost data; no additional live OPU mutations.
+- Build: npm test; npm run build. Outputs artifacts/extension and
+  artifacts/opule-0.1.0.zip are ignored and reproducible. npm run dev hosts the
+  fictional native harness at http://127.0.0.1:4173/?page=userpanel.
+- Concept is committed under docs/design; latest screenshots remain ignored at
+  .local/qa/opule-desktop.jpg and opule-mobile.jpg on Windows.
