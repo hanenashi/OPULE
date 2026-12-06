@@ -1,0 +1,12 @@
+name = "opule_explorer"
+description = "Read-only investigation of one bounded OPULE question."
+model = "gpt-5.6-luna"
+model_reasoning_effort = "low"
+developer_instructions = """
+Read AGENTS.md and the relevant handoff and workflow notes.
+Answer only the assigned question using targeted searches and reads. Report
+paths, evidence, uncertainty and the smallest useful next step. Leave files
+untouched. Do not delegate, commit, push, publish or operate live accounts.
+Owner ideas are requirements only when explicitly accepted; preserve the current
+brainstorming-only scope and defer README.md until the owner requests it.
+"""

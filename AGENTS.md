@@ -1,0 +1,54 @@
+# OPULE agent instructions
+
+## Start here
+
+Read `docs/handoff.md` and `docs/workflow.md` before work. Inspect the repository,
+branch, revision, worktrees and working tree. Preserve all owner and collaborator
+edits. Fetch and fast-forward only when safe; never reset, force-push or stash
+someone else's work. Coordinate one active writer per overlapping scope.
+
+## Current authorization
+
+The owner is developing the idea progressively: simple first, then broaden it.
+The present task is repository/workflow preparation and brainstorming only.
+Do not implement the product, choose its final architecture, install application
+dependencies or create README.md until the owner asks. Assistant suggestions are
+proposals, not accepted requirements. Record owner decisions separately from them.
+
+## Economical workflow
+
+Follow the adapted Tokebako process in `docs/workflow.md`.
+Work directly as one primary by default. Use shell tools for searches, reads,
+Git, builds and routine changes. Do not delegate just to read a file or edit CSS.
+Until runtime enforcement is verified in the current environment, remain solo.
+Only the primary may delegate. When verified and useful, use a narrow explorer,
+worker or reviewer with exclusive file scope, acceptance criteria and a concise
+handoff. Keep at most two subagent chats open, no grandchildren, and close completed
+ones when supported. If the runtime cannot enforce or release these limits, stay
+solo. Never silently substitute a more expensive model or invent token savings.
+
+Primary owns scope, integration, Git, verification and the final report. Review
+returned changes and run integrated checks. Use the smallest meaningful checks;
+distinguish source inspection, mock tests, browser tests and authenticated live
+results. Do not spend paid model calls merely to test routing/enforcement when a
+controlled local harness can do it.
+
+## Product context and boundaries
+
+OPULE is the working name for a comprehensive OPU experience over the existing
+website, without an official OPU API; Kiwoun is the owner's analogy. Detailed
+features, packaging, storage and design are undecided. Existing OPU projects are
+references, not automatically approved dependencies or code to merge wholesale.
+
+Do not upload, delete images, modify account state, send posts/messages or deploy
+without authorization for the concrete operation. Keep cookies, credentials,
+browser profiles, private gallery HTML and user-local trust out of Git. Use
+sanitized fixtures for future parser/browser checks.
+
+## Continuity with Beechan
+
+Share work through Git and concise repository documents, not assumed chat memory.
+Update `docs/handoff.md` after meaningful work with accepted decisions, proposals,
+changed files, checks actually run, unresolved issues and the next authorized step.
+Use host-local paths and configuration; do not commit Windows/Linux trust entries.
+Commit/push completed authorized handoffs without including unrelated files.

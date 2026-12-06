@@ -1,0 +1,78 @@
+# OPULE handoff
+
+Updated: 2026-12-07 JST. Phase: repository setup and owner-led brainstorming.
+
+## Owner decisions
+
+- Project name: **OPULE**.
+- Windows checkout: `C:\GIT\OPULE`.
+- Goal: comprehensively rework the OPU experience without an official OPU API,
+  analogous to what Kiwoun does for okoun.cz.
+- Adopt the economical Tokebako workflow; Beechan must be able to continue from
+  the repository state left by Windows Codex desktop.
+- Owner will explain ideas progressively: simple first, then broaden the scope.
+- Defer README.md until the desired outcome is understood. No application work yet.
+
+## Reference map
+
+- https://opu.peklo.biz/ — existing service and native browser interface.
+- https://github.com/hanenashi/OPUh — upload preparation, clipboard, crop/resize.
+- https://github.com/hanenashi/OPUx — gallery selection and extra page loading.
+- https://github.com/hanenashi/OPUc_ultimate — Okoun integration, upload staging,
+  image processing, HTML result parsing and fetched-gallery parsing.
+- https://github.com/hanenashi/OPUg — tagging/search, local index, optional Firestore
+  requests, upload-result capture. Its README understates implemented functionality.
+- https://github.com/hanenashi/kiwoun — native-site integration analogy.
+- https://github.com/hanenashi/tokebako/blob/main/knowhow.md — workflow source.
+
+Source review covered project READMEs, OPUh's userscript entry, OPUx userpanel/utils,
+OPUc API/gallery modules and OPUg build/core/OPU/Firebase modules. Public OPU landing
+page was read. Authenticated OPU pages, uploads, account changes and browser behavior
+were not tested. Existing repo descriptions are not proof of current live behavior.
+
+## Assistant proposals, not accepted scope
+
+- Isolate native HTML/forms/network integration behind an OPU adapter.
+- Share queue, processing, metadata and formatting logic across a full OPU UI
+  and a compact Okoun interface.
+- Consider local metadata first and optional synchronization later.
+- Consider a gallery-first initial slice.
+
+No framework, extension/userscript package, database, feature list or initial
+implementation slice has been chosen by the owner.
+
+## Setup and validation
+
+- New standalone Git repository; no existing OPU repositories modified.
+- Agent instructions, project configuration and three Luna/low roles prepared.
+- Delegation disabled until actual routing/enforcement is verified per host.
+- Windows installed executable reports `codex-cli 0.174.0-alpha.17`; this differs
+  from Tokebako's recorded CLI 0.174.0 reference.
+- This already-running desktop chat predates the project configuration. It is not
+  evidence that a new primary's Luna/low configuration has loaded.
+- `python scripts/check_workflow.py`: PASS for TOML, three role definitions,
+  required handoff files and README deferral.
+- `codex app-server --strict-config --print-startup-config`: PASS, version
+  `0.174.0-alpha.17`. Startup validation alone did not prove project loading.
+- `python scripts/check_runtime.py`: PASS after adding exact canonical checkout
+  trust. app-server config/read confirmed the project layer and effective
+  Luna/low primary, delegation disabled, two-child cap and depth-one settings.
+- Trust for ancestors and the forward-slash/capitalized path did not load the
+  project. The app-server specifically requested `c:\git\opule`; adding that
+  exact user-local trust entry fixed loading. Existing user settings preserved;
+  no trust entries or credentials committed. Beechan must verify its own path.
+- Role TOML structure was checked, but actual role discovery/startup, model
+  requests, V1 selection, cap/depth enforcement, slot reuse, Astra solo execution
+  and live provider availability remain unverified. Remain solo.
+- No paid model validation, authenticated browser checks or OPU writes performed.
+
+GitHub remote: `https://github.com/hanenashi/OPULE` (private). The setup commit is
+the initial repository handoff. Beechan can clone it using its own authorized
+GitHub credentials; Beechan connectivity has not been tested from Windows.
+
+## Next authorized step
+
+Listen to the owner's first simple ideas and clarify them. Record only accepted
+decisions, keeping alternatives separate. Do not start coding, expand the scope
+autonomously or write README.md. Beechan should follow the entry prompt in
+docs/workflow.md and continue from this same boundary.
