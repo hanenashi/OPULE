@@ -8,7 +8,7 @@ This is a living idea backlog, separate from the implemented design, handoff and
 
 References: [design](design.md), [handoff](handoff.md), [native OPU dictionary](opuguts.md), [native tests](opuguts-tests.md), [workflow](workflow.md).
 
-## 01 — Mobile GUI fixes (M01–M05)
+## 01 — Mobile GUI fixes (M01–M07)
 
 Owner feedback from physical Pixel gallery use: useful overall, but the Copy and Move subpanels need responsive fixes. In the supplied portrait screenshots, the Copy format select is compressed to essentially "U", the Move category select shows only its dropdown arrow, and the floating subpanel appears unnecessarily high above the bottom toolbar.
 
@@ -25,6 +25,11 @@ Original proposals:
 - M03: Keep action labels concise and touch targets comfortable (existing 44px target baseline). Avoid horizontal overflow or truncated inputs.
 - M04: Use a compact two-row subpanel with the select on its own row and confirm/close controls below. Temporarily replace the six-button mobile action bar.
 - M05: Preserve the working desktop layout and current selection when opening/canceling subpanels. Check both portrait and landscape, including long values.
+
+### Further Pixel feedback — pending proposals
+
+- M06: Compact landscape selection toolbar. Owner screenshot (50 selected) shows the toolbar occupying over half the available page height, with Zrušit výběr wrapping onto a separate row. Proposed: fit all six actions and selection count in a single compact row when space permits; consider icon-only controls with accessible labels for short viewports. Preserve comfortable touch targets and avoid obscuring the gallery. Keep the portrait layout working.
+- M07: Scale the preview loupe overlay with thumbnail dimensions. Owner explicitly requested a smaller loupe for mini thumbnails; the five-column screenshot shows the current overlay obscuring a substantial portion of each image. Proposed: retain current size on larger tiles, reduce slightly on small tiles, and use about 60–70% of the current visual size on mini tiles, subject to testing. Scale both icon and visible button, preserve usable hit targets and avoid interfering with thumbnail selection. Owner reports loupe scaling is not yet implemented as of the subsequent upload test.
 
 ## 02 — Settings tab (S01–S08)
 
@@ -47,7 +52,7 @@ native output-template controls. See [design](design.md#appearance-and-output-te
 - S07: Persist OPULE-only preferences locally in the browser, apply immediately, and do not send them to OPU. Exact storage implementation is open.
 - S08: Consider separate desktop/mobile density preferences and a small live preview. Native account/login, upload/output formats and category management are candidate settings sections, subject to actual native form mapping.
 
-## 03 — Upload tab and quick upload (U01–U09)
+## 03 — Upload tab and quick upload (U01–U10)
 
 Owner direction: dedicated Nahrávání tab with two modes, simple choose-and-get-links and advanced tweak-before-getting-links. The existing top-right Nahrát button should itself act as quick upload. This supersedes the earlier suggestion that it merely navigates to the upload tab.
 
@@ -66,6 +71,10 @@ Navigation:
 - U07: Shared results view: successful thumbnails/links, individual and copy-all actions, native URL/IMG/Markdown/anchor formats as supported, return to gallery or upload again. Clearly distinguish failed and uncertain uploads from confirmed receipts. Never automatically retry uncertain outcomes (native audit proved a lost response can still save a file).
 - U08: Remember appropriate upload defaults and optionally the preferred workspace mode. Exact controls, file input types and link-copy behavior remain open.
 - U09: Configure quick-upload defaults under Nastavení OPULE. Candidate defaults include output size/format and destination category; determine which should use native OPU defaults vs OPULE overrides. No additional clicks in the everyday quick flow.
+
+### Upload results feedback — pending proposal
+
+- U10: Owner requests a per-result-dialog link-format override after upload, e.g. switching to Markdown when the saved default was plain URL. Pixel screenshot shows three confirmed uploads with individual copy-link actions and Kopírovat vše but no format selector. Proposed: initialize from the saved output format, expose a compact selector for native supported formats, and use the selected format for both individual copying and copy-all without uploading again. Keep the override temporary and leave persisted defaults unchanged. Preserve receipt ordering and confirmed/failed/uncertain distinctions. Use the exact native OPU output templates rather than inventing format syntax. Consider small result thumbnails as a separate optional refinement; they are an assistant suggestion, not a confirmed owner requirement.
 
 Keep simple mode simple even as advanced editing grows. Review OPUh and OPUc Ultimate as references for staging and preparation, not automatic dependencies. Use native OPU behavior as the authority; preserve current account/session and existing files.
 
