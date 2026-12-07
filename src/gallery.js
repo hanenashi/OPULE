@@ -67,9 +67,9 @@
       this.deleteButton.addEventListener('click', () => this.deleteSelected());
       const clear = button('Zrušit výběr', 'clear'); clear.addEventListener('click', () => this.clear());
       this.actionButtons.append(this.viewButton, this.copyButton, this.moveButton, download, this.deleteButton, clear);
-      this.bar.append(this.count, this.actionButtons, this.rangePrompt);
       this.panel = el('section', 'action-panel'); this.panel.hidden = true;
-      this.app.append(header, toolbar, this.grid, this.status, moreRow, this.bar, this.panel);
+      this.bar.append(this.count, this.actionButtons, this.rangePrompt, this.panel);
+      this.app.append(header, toolbar, this.grid, this.status, moreRow, this.bar);
       root.append(style, this.app); this.viewer = new O.Viewer(root);
       this.bindSelection();
       this.renderCategories();
@@ -261,31 +261,41 @@
         if (event.detail === 0 || this.pointerType === 'touch' || this.pointerType === 'pen') this.select(this.byId.get(target.dataset.select), event);
       });
       this.root.addEventListener('keydown', event => {
-        if (this.root.querySelector('dialog[open]') || /^(INPUT|SELECT|TEXTAREA)$/.test(event.target.tagName)) return;
+        if (this.root.querySelector('dialog[open]')) return;
+        if (event.key === 'Escape' && !this.panel.hidden) {
+          this.closePanel(true);
+          return;
+        }
+        if (/^(INPUT|SELECT|TEXTAREA)$/.test(event.target.tagName)) return;
         if ((event.ctrlKey || event.metaKey) && event.key.toLowerCase() === 'a') {
           event.preventDefault(); this.selection.all(this.items); this.renderSelection();
         } else if (event.key === 'Escape') {
           if (this.rangeStart) this.setRangeStart(null);
-          else if (!this.panel.hidden) this.closePanel();
           else this.clear();
         }
       });
     }
-    closePanel() {
+    closePanel(restoreFocus = false) {
+      const opener = this.panelKind === 'copy' ? this.copyButton : this.moveButton;
       this.panel.hidden = true; this.panel.replaceChildren(); this.panelKind = null;
       this.copyButton?.setAttribute('aria-expanded', 'false'); this.moveButton?.setAttribute('aria-expanded', 'false');
+      if (restoreFocus) opener.focus();
     }
     openPanel(kind) {
       if (this.status.classList.contains('feedback')) this.message(`${this.items.length} zobrazeno`);
       if (this.panelKind === kind) { this.closePanel(); return; }
       this.closePanel(); this.panelKind = kind; this.panel.hidden = false;
       const select = el('select');
-      const label = el('label', '', kind === 'copy' ? 'Formát' : 'Kategorie');
+      const label = el('label');
+      label.append(el('span', '', kind === 'copy' ? 'Formát' : 'Kategorie'));
       select.setAttribute('aria-label', kind === 'copy' ? 'Formát kopírování' : 'Cílová kategorie');
       const choices = kind === 'copy' ? [ ['url', 'URL'], ['image', 'Obrázky'], ['markdown', 'Markdown'], ['link', 'Odkazy'] ] : this.categories.map(item => [item.id, item.name]);
       for (const [value, text] of choices) select.append(option(value, text)); label.append(select);
       const apply = button(kind === 'copy' ? 'Kopírovat výběr' : 'Přesunout výběr'); apply.disabled = !choices.length;
-      const close = button('Zavřít', 'plain'); close.addEventListener('click', () => { this.closePanel(); (kind === 'copy' ? this.copyButton : this.moveButton).focus(); });
+      const close = button('Zpět', 'plain');
+      close.addEventListener('click', () => this.closePanel(true));
+      const controls = el('div', 'panel-controls');
+      controls.append(apply, close);
       apply.addEventListener('click', async () => {
         if (this.actionBusy) return;
         const items = this.selection.values(); if (!items.length) return;
@@ -306,7 +316,7 @@
         } catch (error) { this.message(moved ? `Přesun byl potvrzen. ${error.message}` : error.message, true); }
         finally { this.actionBusy = false; apply.disabled = false; }
       });
-      this.panel.append(label, apply, close); (kind === 'copy' ? this.copyButton : this.moveButton).setAttribute('aria-expanded', 'true'); select.focus();
+      this.panel.append(label, controls); (kind === 'copy' ? this.copyButton : this.moveButton).setAttribute('aria-expanded', 'true'); select.focus();
     }
   }
   O.Gallery = Gallery;

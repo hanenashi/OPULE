@@ -340,3 +340,21 @@ README stay deferred. Do not automatically begin another feature.
   console errors or fixture mutations. Physical testing of 0.1.4 remains pending.
 - The public download remains the 0.1.3 release. Build 0.1.4 from source for the
   Pixel trial.
+
+## Mobile Copy and Move panels, 0.1.5
+
+- Owner authorized the layout proposed in the brainstorm after reporting
+  compressed dropdowns and a floating subpanel sitting too high on Pixel.
+- On phones, Copy and Move temporarily replace the bottom action buttons
+  with a full-width dropdown and two buttons underneath. Zpět and Escape
+  restore the action bar, keep the selection and return focus to its opener.
+  Desktop retains the floating panel layout.
+- Build and 21 Node checks passed. Playwright Chromium fixture checks at
+  320×700, 390×844, 844×390 and 1200×900 verified readable labels including
+  a long Czech category, 44px controls, selection retention, and actual
+  Markdown clipboard output. The desktop fixture Move submitted the expected
+  two IDs and category. Cancel sent no request. The touch-range regression
+  check passed. No browser console errors.
+- Test build `artifacts/opule-0.1.5.zip` is available on Beechan. Physical Pixel
+  verification and a public release remain pending. Settings and upload are
+  still brainstorming items.

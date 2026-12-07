@@ -1,6 +1,6 @@
 # OPULE brainstorming
 
-Updated: 2026-12-07 JST. Baseline: OPULE 0.1.4 (one-handed touch range selection).
+Updated: 2026-12-07 JST. Baseline: OPULE 0.1.5 (mobile Copy and Move panels).
 
 ## Purpose and status
 
@@ -12,11 +12,16 @@ References: [design](design.md), [handoff](handoff.md), [native OPU dictionary](
 
 Owner feedback from physical Pixel gallery use: useful overall, but the Copy and Move subpanels need responsive fixes. In the supplied portrait screenshots, the Copy format select is compressed to essentially "U", the Move category select shows only its dropdown arrow, and the floating subpanel appears unnecessarily high above the bottom toolbar.
 
-Proposed:
+The owner approved this slice. Version 0.1.5 implements M01–M05 using a
+two-row panel that temporarily replaces the mobile selection actions.
+See [design](design.md#mobile-copy-and-move-015) and
+[handoff](handoff.md#mobile-copy-and-move-panels-015) for decisions and evidence.
+
+Original proposals:
 - M01: Give the copy-format select usable full width on narrow screens; selected format should be readable.
 - M02: Give the destination category select the same treatment; accommodate longer Czech category names.
 - M03: Keep action labels concise and touch targets comfortable (existing 44px target baseline). Avoid horizontal overflow or truncated inputs.
-- M04: Use a compact two-row subpanel with the select on its own row and confirm/close controls below. Attach it directly to the bottom selection toolbar; preferred assistant variant is temporarily replacing the six-button action bar rather than stacking another floating bar above it. Exact arrangement is still open.
+- M04: Use a compact two-row subpanel with the select on its own row and confirm/close controls below. Temporarily replace the six-button mobile action bar.
 - M05: Preserve the working desktop layout and current selection when opening/canceling subpanels. Check both portrait and landscape, including long values.
 
 ## 02 — Settings tab (S01–S08)
@@ -58,4 +63,4 @@ Keep simple mode simple even as advanced editing grows. Review OPUh and OPUc Ult
 
 ## Next discussion
 
-Accumulate further owner feedback here. Decide mobile subpanel arrangement, settings scope, thumbnail controls/theme defaults, and exact simple/advanced upload behavior before promoting individual slices to implementation. No new coding authorization is implied by this document.
+Accumulate further owner feedback here. Decide settings scope, thumbnail controls/theme defaults, and exact simple/advanced upload behavior before promoting individual slices to implementation.

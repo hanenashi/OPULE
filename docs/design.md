@@ -94,3 +94,12 @@ in gallery order. Existing selections keep their order. The start has a dashed
 outline, and the bottom bar offers Zrušit while awaiting the endpoint. A second
 hold moves the start. Cancel or a category change leaves the selection as it was.
 Loading more within the current category keeps the start available.
+
+## Mobile Copy and Move, 0.1.5
+
+On narrow screens and short touch viewports, Copy and Move temporarily replace
+the selection bar actions. The dropdown fills the first row. The second row
+holds the operation and Zpět, each at least 44px high. Zpět or Escape restores the
+selection bar and returns focus to the action that opened the panel. The
+existing desktop floating layout still shows the selection actions while the
+panel is open.
