@@ -199,3 +199,14 @@ and sends the original file if it is later uploaded.
 
 The Cropper.js frame uses a private message channel to exchange the local
 image and crop result with the extension. The editor loads bundled assets.
+
+## Compact header and black-orange theme, 0.1.14
+
+The header fits the OPULE icon, Galerie, Nahrávání, Nastavení, native OPU
+and Nahrát in one row. OPULE opens About with the packaged version,
+GitHub links and a brief Czech guide. On narrow screens native OPU uses
+a labeled icon, Nahrát keeps its text, and the gallery title is accessible
+without taking a separate visible row above the filters.
+
+The existing dark preference now uses a black surface and orange accents.
+System mode uses the same palette when the system chooses dark.

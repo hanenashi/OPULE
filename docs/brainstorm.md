@@ -1,6 +1,6 @@
 # OPULE brainstorming
 
-Updated: 2026-12-07 JST. Baseline: OPULE 0.1.13 (staged image cropping).
+Updated: 2026-12-07 JST. Baseline: OPULE 0.1.14 (compact header and black-orange dark theme).
 
 ## Purpose and status
 
@@ -30,6 +30,7 @@ Original proposals:
 
 - M06: Compact landscape selection toolbar. Owner screenshot (50 selected) shows the toolbar occupying over half the available page height, with Zrušit výběr wrapping onto a separate row. Proposed: fit all six actions and selection count in a single compact row when space permits; consider icon-only controls with accessible labels for short viewports. Preserve comfortable touch targets and avoid obscuring the gallery. Keep the portrait layout working.
 - M07: Scale the preview loupe overlay with thumbnail dimensions. Owner explicitly requested a smaller loupe for mini thumbnails; the five-column screenshot shows the current overlay obscuring a substantial portion of each image. Proposed: retain current size on larger tiles, reduce slightly on small tiles, and use about 60–70% of the current visual size on mini tiles, subject to testing. Scale both icon and visible button, preserve usable hit targets and avoid interfering with thumbnail selection. Owner reports loupe scaling is not yet implemented as of the subsequent upload test.
+- M08: The owner requested a one-row header and a small OPULE mark on the left that opens an About tab. Implemented in 0.1.14 with the version, GitHub links, compact instructions, and direct access to native OPU and quick upload.
 
 ## 02 — Settings tab (S01–S08)
 
@@ -48,7 +49,7 @@ native output-template controls. See [design](design.md#appearance-and-output-te
 - S03: Adjustable thumbnail density/size. Candidate mobile presets: 2, 3, 4 or 5 columns (large, medium, small, mini); desktop density should be responsive rather than hard-coded to the phone presets. Exact controls and defaults are proposals.
 - S04: Square grid versus a layout respecting original aspect ratios; investigate how to keep selection gestures predictable. Exact justified/masonry/other layout is undecided.
 - S05: Cropped thumbnails versus whole-image fit. Viewer continues showing the complete original image.
-- S06: Light, dark and follow-system themes. Gallery, viewer and settings are covered in 0.1.8. Upload theme applies when an OPULE upload view exists.
+- S06: Light, dark and follow-system themes. Gallery, viewer and settings are covered in 0.1.8. In 0.1.14 the dark theme uses the owner-requested black and orange palette throughout the OPULE UI.
 - S07: Persist OPULE-only preferences locally in the browser, apply immediately, and do not send them to OPU. Exact storage implementation is open.
 - S08: Consider separate desktop/mobile density preferences and a small live preview. Native account/login, upload/output formats and category management are candidate settings sections, subject to actual native form mapping.
 

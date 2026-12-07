@@ -12,20 +12,22 @@
       this.staleCopyItems = new WeakSet();
       const style = el('style'); style.textContent = O.css;
       this.app = el('main', 'app');
-      const header = el('header', 'header'), brand = el('span', 'brand', 'OPULE');
+      const header = el('header', 'header');
+      const about = O.createAbout();
       const navigation = el('nav', 'navigation'); navigation.setAttribute('aria-label', 'OPULE');
       const galleryTab = button('Galerie', 'nav-item'), uploadTab = button('Nahrávání', 'nav-item');
       const settingsTab = button('Nastavení', 'nav-item');
       navigation.append(galleryTab, uploadTab, settingsTab);
       const actions = el('div', 'header-actions');
-      const original = button('Původní OPU', 'plain');
+      const original = button('Původní OPU', 'plain header-original', 'native');
+      original.title = 'Původní OPU';
       original.addEventListener('click', () => {
         this.cancelTouchHold();
         this.setRangeStart(null);
         nativeMode();
       });
       const upload = button('Nahrát', 'upload');
-      actions.append(original, upload); header.append(brand, navigation, actions);
+      actions.append(original, upload); header.append(about.tab, navigation, actions);
       const toolbar = el('div', 'toolbar');
       this.categorySelect = el('select', 'category'); this.categorySelect.setAttribute('aria-label', 'Kategorie');
       this.categorySelect.addEventListener('change', () => { this.category = this.categorySelect.value; this.load(false); });
@@ -90,7 +92,7 @@
         showGallery: () => showView(gallery)
       });
       const workspace = O.createUploadWorkspace(uploader, root);
-      const views = [[galleryTab, gallery], [uploadTab, workspace.section], [settingsTab, settings]];
+      const views = [[galleryTab, gallery], [uploadTab, workspace.section], [settingsTab, settings], [about.tab, about.view]];
       const showView = active => {
         for (const [tab, view] of views) {
           view.hidden = view !== active;
@@ -110,7 +112,7 @@
         tab.addEventListener('click', () => showView(view));
       }
       showView(gallery);
-      this.app.append(header, gallery, workspace.section, settings);
+      this.app.append(header, gallery, workspace.section, settings, about.view);
       root.append(style, this.app); this.viewer = new O.Viewer(root);
       this.bindSelection();
       this.renderCategories();

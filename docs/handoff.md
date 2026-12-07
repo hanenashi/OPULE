@@ -515,3 +515,20 @@ README stay deferred. Do not automatically begin another feature.
   dimensions and identical reset PNG bytes to the HTTPS fixture. Staging
   and result ordering regressions passed. Physical Pixel testing is pending.
 - Test ZIP `artifacts/opule-0.1.13.zip`. Captions remain a follow-up.
+
+## Compact header and black-orange theme, 0.1.14
+
+- Inspected the owner's newest Pixel screenshot. The old dark gallery had
+  the wordmark and actions on one row, navigation on another, and a
+  separate gallery heading above the filters. The owner requested a
+  smaller header, About behind the OPULE mark, and a black-orange dark theme.
+- The header now keeps the six controls on one row. About shows the build
+  version, GitHub repository and issues links, and a short Czech guide.
+  Native OPU stays accessible in the header. Its return button follows the
+  visible viewport when native content widens the layout.
+- Build and 32 Node tests passed. Chromium checked the 54px header at 320px
+  and 375px, and single-row touch landscape and desktop. Verified About,
+  native escape and return, retained selection, chooser access, and dark,
+  light and system theme behavior. Copy/Move and touch-range regressions
+  passed. Physical Pixel testing remains pending.
+- Test ZIP `artifacts/opule-0.1.14.zip`.
