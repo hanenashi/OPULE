@@ -484,3 +484,17 @@ README stay deferred. Do not automatically begin another feature.
   clipboard output and partial receipts. Results switching sent no new POST.
   Portrait and desktop Copy/Move and touch range regressions passed.
 - Test ZIP `artifacts/opule-0.1.11.zip`. Verify this build on the physical Pixel.
+
+## Upload result thumbnails and ordering, 0.1.12
+
+- Owner requested thumbnails in Výsledky nahrávání and reordering before
+  Kopírovat vše. Confirmed image receipts get lazy-loaded previews. Other
+  file types and failed previews show a type label.
+- Result order is per batch and survives format changes. Bulk copy follows
+  that order. The staging and results queues share drag/keyboard behavior
+  and respect reduced motion.
+- Build and 32 Node tests passed. Chromium fixture verified loaded images,
+  ZIP placeholder, touch and keyboard reorder, URL/Markdown clipboard
+  order, single-result UI and a 320px layout. The staging queue and its
+  submitted order passed regression checks. Physical Pixel testing remains
+  pending. Test ZIP `artifacts/opule-0.1.12.zip`.

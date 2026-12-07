@@ -1,6 +1,6 @@
 # OPULE brainstorming
 
-Updated: 2026-12-07 JST. Baseline: OPULE 0.1.11 (Pixel gallery and results fixes).
+Updated: 2026-12-07 JST. Baseline: OPULE 0.1.12 (upload result thumbnails and ordering).
 
 ## Purpose and status
 
@@ -75,6 +75,9 @@ Navigation:
 ### Upload results feedback — implemented in 0.1.11
 
 - U10: Owner requests a per-result-dialog link-format override after upload, e.g. switching to Markdown when the saved default was plain URL. Pixel screenshot shows three confirmed uploads with individual copy-link actions and Kopírovat vše but no format selector. Proposed: initialize from the saved output format, expose a compact selector for native supported formats, and use the selected format for both individual copying and copy-all without uploading again. Keep the override temporary and leave persisted defaults unchanged. Preserve receipt ordering and confirmed/failed/uncertain distinctions. Use the exact native OPU output templates rather than inventing format syntax. Consider small result thumbnails as a separate optional refinement; they are an assistant suggestion, not a confirmed owner requirement.
+
+The owner subsequently requested thumbnails and reordering before Copy all.
+Both ship in 0.1.12. See [design](design.md#ordered-upload-results-0112).
 
 Keep simple mode simple even as advanced editing grows. Review OPUh and OPUc Ultimate as references for staging and preparation, not automatic dependencies. Use native OPU behavior as the authority; preserve current account/session and existing files.
 

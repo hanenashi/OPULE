@@ -406,18 +406,37 @@ button.upload:hover:not(:disabled) {
 }
 
 .upload-results li {
-  display: flex;
-  flex-wrap: wrap;
+  display: grid;
+  grid-template-columns: 44px 48px minmax(0, 1fr);
   align-items: center;
-  justify-content: space-between;
   gap: 8px;
   padding: 10px;
   border: 1px solid var(--line);
   border-radius: 6px;
 }
 
+.upload-results li:has(.queue-handle[hidden]) {
+  grid-template-columns: 48px minmax(0, 1fr);
+}
+
+.upload-results li.dragging {
+  border-color: var(--accent);
+  background: var(--panel);
+}
+
+.upload-result-thumb {
+  width: 48px;
+}
+
+.upload-results :is(.upload-output, .clear) {
+  grid-column: 1 / -1;
+}
+
+.upload-results .clear {
+  justify-self: start;
+}
+
 .upload-result-link {
-  flex: 1 1 240px;
   min-width: 0;
   overflow-wrap: anywhere;
 }

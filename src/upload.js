@@ -39,7 +39,8 @@
     for (const [value, label] of Object.entries(formats)) resultFormat.append(option(value, label));
     const resultFormatField = el('label', 'upload-result-format');
     resultFormatField.append(el('span', '', 'Formát výstupu'), resultFormat);
-    const results = el('ul', 'upload-results');
+    const results = el('ol', 'upload-results');
+    results.setAttribute('aria-label', 'Výsledky v pořadí kopírování');
     const feedback = el('p', 'upload-feedback');
     feedback.setAttribute('role', 'status');
     content.append(summary, information, resultFormatField, results, feedback);
@@ -53,15 +54,20 @@
     root.append(input, dialog);
 
     let busy = false;
-    let links = [];
     let activeFormat = 'url';
     let pickerOrigin;
     let batchOrigin;
     let outcome;
     let submitted = 0;
+    const bindOrder = O.createQueueOrder(results, (from, to) => {
+      const [receipt] = outcome.receipts.splice(from, 1);
+      outcome.receipts.splice(to, 0, receipt);
+      feedback.textContent = `Výsledek přesunut na pozici ${to + 1}.`;
+    });
+    const outputsInOrder = () => outcome.receipts.map(receipt => receipt.outputs[activeFormat]).filter(Boolean);
+
     function reset() {
       outcome = null;
-      links = [];
       heading.textContent = 'Nahrávání';
       summary.textContent = '';
       information.replaceChildren();
@@ -94,7 +100,7 @@
       for (const choice of resultFormat.options) {
         choice.disabled = choice.value !== activeFormat && !receipts.some(receipt => receipt.outputs[choice.value]);
       }
-      links = receipts.map(receipt => receipt.outputs[activeFormat]).filter(Boolean);
+      const available = outputsInOrder().length;
       if (receipts.length) {
         summary.textContent = `Potvrzeno ${receipts.length} z ${submitted} souborů.`;
       } else {
@@ -102,16 +108,35 @@
       }
       const notes = [alert];
       if (uncertain) notes.push('Před dalším pokusem zkontrolujte galerii.');
-      if (links.length < receipts.length) notes.push('Pro některé soubory OPU neposkytlo zvolený formát.');
+      if (available < receipts.length) notes.push('Pro některé soubory OPU neposkytlo zvolený formát.');
       information.textContent = notes.filter(Boolean).join(' ');
       for (const { url, outputs } of receipts) {
         const row = el('li');
+        const name = new URL(url).pathname.split('/').pop();
+        const extension = name.split('.').pop().toLowerCase();
+        const handle = button('↕', 'queue-handle');
+        handle.setAttribute('aria-label', `Přesunout ${name}`);
+        handle.hidden = receipts.length < 2;
+        bindOrder(handle, row);
+        const thumb = el('div', 'queue-thumb upload-result-thumb');
+        if (['jpg', 'jpeg', 'png', 'gif', 'webp', 'svg', 'avif', 'bmp'].includes(extension)) {
+          const image = el('img');
+          image.alt = '';
+          image.loading = 'lazy';
+          image.decoding = 'async';
+          image.draggable = false;
+          image.addEventListener('error', () => { thumb.textContent = extension.toUpperCase(); }, { once: true });
+          image.src = url;
+          thumb.append(image);
+        } else {
+          thumb.textContent = extension.slice(0, 4).toUpperCase();
+        }
         const link = el('a', 'upload-result-link', url);
         link.href = url;
         link.target = '_blank';
         link.rel = 'noopener noreferrer';
         const value = outputs[activeFormat];
-        row.append(link);
+        row.append(handle, thumb, link);
         if (activeFormat !== 'url' && value) row.append(el('pre', 'upload-output', value));
         if (value) {
           const copyOne = button(activeFormat === 'url' ? 'Kopírovat odkaz' : 'Kopírovat výstup', 'clear', 'copy');
@@ -120,8 +145,8 @@
         }
         results.append(row);
       }
-      copyAll.hidden = !links.length;
-      copyLabel.textContent = links.length < receipts.length ? 'Kopírovat dostupné' : 'Kopírovat vše';
+      copyAll.hidden = !available;
+      copyLabel.textContent = available < receipts.length ? 'Kopírovat dostupné' : 'Kopírovat vše';
     }
 
     function choose(opener, returnToGallery = false) {
@@ -135,7 +160,7 @@
       feedback.textContent = '';
       renderResults();
     });
-    copyAll.addEventListener('click', () => copy(links));
+    copyAll.addEventListener('click', () => copy(outputsInOrder()));
     back.addEventListener('click', () => {
       if (batchOrigin.returnToGallery) showGallery();
       dialog.close();
@@ -174,7 +199,7 @@
         });
         if (result) {
           if (result.receipts.length || result.uncertain) origin.onSubmitted?.();
-          outcome = result;
+          outcome = { ...result, receipts: [...result.receipts] };
           submitted = files.length;
           renderResults();
           if (result.receipts.length || result.uncertain) refreshGallery();

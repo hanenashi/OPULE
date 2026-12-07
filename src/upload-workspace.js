@@ -46,10 +46,13 @@
     section.append(heading, modes, simple, edit);
 
     const entries = [];
-    const reducedMotion = matchMedia('(prefers-reduced-motion: reduce)');
+    const bindOrder = O.createQueueOrder(list, (from, to) => {
+      const [entry] = entries.splice(from, 1);
+      entries.splice(to, 0, entry);
+      status.textContent = `${entry.file.name} je na pozici ${to + 1}.`;
+    });
     let categoryLoading = false;
     let categoriesLoaded = false;
-    let drag;
     function updateQueue() {
       submit.disabled = !entries.length;
       status.textContent = entries.length ? `${entries.length} ve frontě` : 'Fronta je prázdná.';
@@ -87,28 +90,10 @@
       if (entry.preview) URL.revokeObjectURL(entry.preview);
     }
 
-    function move(entry, index) {
-      const from = entries.indexOf(entry);
-      if (from === index || index < 0 || index >= entries.length) return;
-      const positions = entries.map(item => [item, item.row.offsetTop]);
-      const target = entries[index].row;
-      list.insertBefore(entry.row, index > from ? target.nextSibling : target);
-      entries.splice(from, 1);
-      entries.splice(index, 0, entry);
-      for (const [item, top] of positions) {
-        item.animation?.cancel();
-        const offset = top - item.row.offsetTop;
-        if (offset && item !== drag?.entry && !reducedMotion.matches) {
-          item.animation = item.row.animate([{ transform: `translateY(${offset}px)` }, { transform: 'none' }], 160);
-        }
-      }
-    }
-
     function addFile(file) {
       const row = el('li');
       const handle = button('↕', 'queue-handle');
       handle.setAttribute('aria-label', `Přesunout ${file.name}`);
-      handle.setAttribute('aria-keyshortcuts', 'ArrowUp ArrowDown');
       const entry = { file, row };
       const thumb = el('div', 'queue-thumb');
       if (file.type.startsWith('image/')) {
@@ -130,42 +115,12 @@
         updateQueue();
         (entries[index]?.row.querySelector('.queue-remove') || add).focus();
       });
-      handle.addEventListener('pointerdown', event => {
-        if (!event.isPrimary || event.button !== 0) return;
-        event.preventDefault();
-        list.setPointerCapture(event.pointerId);
-        drag = { entry, id: event.pointerId };
-        row.classList.add('dragging');
-      });
-      handle.addEventListener('keydown', event => {
-        if (!['ArrowUp', 'ArrowDown'].includes(event.key)) return;
-        event.preventDefault();
-        move(entry, entries.indexOf(entry) + (event.key === 'ArrowUp' ? -1 : 1));
-        handle.focus({ preventScroll: true });
-        status.textContent = `${file.name} je na pozici ${entries.indexOf(entry) + 1}.`;
-      });
+      bindOrder(handle, row);
       row.append(handle, thumb, name, removeButton);
       entries.push(entry);
       list.append(row);
     }
 
-    list.addEventListener('pointermove', event => {
-      if (drag?.id !== event.pointerId) return;
-      const from = entries.indexOf(drag.entry);
-      let target = from;
-      const center = entry => {
-        const bounds = entry.row.getBoundingClientRect();
-        return bounds.top + bounds.height / 2;
-      };
-      while (target > 0 && event.clientY < center(entries[target - 1])) target--;
-      while (target < entries.length - 1 && event.clientY > center(entries[target + 1])) target++;
-      move(drag.entry, target);
-    });
-    list.addEventListener('lostpointercapture', event => {
-      if (drag?.id !== event.pointerId) return;
-      drag.entry.row.classList.remove('dragging');
-      drag = null;
-    });
     input.addEventListener('change', () => {
       for (const file of input.files) addFile(file);
       input.value = '';

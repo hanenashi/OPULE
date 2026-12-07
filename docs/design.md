@@ -179,3 +179,11 @@ Upload results show a temporary format picker initialized from the saved
 preference. Both per-file and batch copy follow the current result format
 in native receipt order. A format change reuses the current receipts and
 leaves the default, upload status and server state as they were.
+
+## Ordered upload results, 0.1.12
+
+Confirmed images show a lazy-loaded thumbnail from the confirmed file URL.
+Other files show a type label. When a batch has multiple receipts, the
+result handles support dragging and Up/Down. Bulk copy follows the displayed
+order in every format. Changing the format keeps the order for that result
+dialog and uses the native outputs already read for the batch.
