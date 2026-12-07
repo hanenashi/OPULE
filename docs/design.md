@@ -85,3 +85,12 @@ Only an accepted response removes the submitted IDs from local selection and
 refreshes the gallery. Errors preserve the selection, warn about uncertain outcome
 and never automatically retry. Red styling distinguishes the delete controls.
 The six mobile actions occupy two rows of three, with 44px minimum targets.
+
+## Touch range selection, 0.1.4
+
+Hold a thumbnail for half a second to mark the start, then release, scroll if
+needed, and tap the end. Both endpoints and everything between them are added
+in gallery order. Existing selections keep their order. The start has a dashed
+outline, and the bottom bar offers Zrušit while awaiting the endpoint. A second
+hold moves the start. Cancel or a category change leaves the selection as it was.
+Loading more within the current category keeps the start available.

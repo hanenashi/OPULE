@@ -19,8 +19,10 @@ slice is the thumbnail gallery extension: gesture selection, explicit viewing,
 compact copy/move/download actions, native escape and desktop/mobile layout.
 After successfully installing the prototype, the owner authorized adding confirmed
 batch deletion. Version 0.1.1 implements it; the owner reported live deletion
-working on desktop. Agent-observed live deletion and physical Pixel testing
-remain pending; the owner plans to test Pixel later.
+working on desktop. Agent-observed live deletion remains pending.
+The owner tested the existing gallery on Pixel and found it useful, with minor
+UI rough edges. The owner approved a one-handed long-press and tap range gesture
+in 0.1.4 and will test that gesture on Pixel later.
 The owner also supplied and authorized two devil images for branding: simpler
 artwork for the tab favicon, detailed artwork for the extension icon (0.1.2).
 The owner requested proper size exports in 0.1.3; keep originals as source only

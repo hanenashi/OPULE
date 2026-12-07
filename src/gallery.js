@@ -1,16 +1,24 @@
 (function () {
   'use strict';
   const O = globalThis.Opule, { el, button, option, icon } = O.ui;
+  const HOLD_MS = 500;
+  const TOUCH_SLOP = 10;
   class Gallery {
     constructor(root, initial, nativeMode) {
       this.root = root; this.selection = new O.Selection(); this.items = []; this.byId = new Map(); this.tiles = new Map();
       this.category = new URL(location.href).searchParams.get('kategorie') || '';
       this.hidden = []; this.categories = []; this.nativeMode = nativeMode; this.requestId = 0;
+      this.rangeStart = null;
       const style = el('style'); style.textContent = O.css;
       this.app = el('main', 'app');
       const header = el('header', 'header'), brand = el('span', 'brand', 'OPULE');
       const tab = el('span', 'tab', 'Galerie'), actions = el('div', 'header-actions');
-      const original = button('Původní OPU', 'plain'); original.addEventListener('click', nativeMode);
+      const original = button('Původní OPU', 'plain');
+      original.addEventListener('click', () => {
+        this.cancelTouchHold();
+        this.setRangeStart(null);
+        nativeMode();
+      });
       const upload = el('a', 'upload', 'Nahrát'); upload.href = new URL('/?opule=upload', location.href).href;
       actions.append(original, upload); header.append(brand, tab, actions);
       const toolbar = el('div', 'toolbar');
@@ -25,7 +33,16 @@
       const moreRow = el('div', 'load-more'); moreRow.append(this.more);
       this.bar = el('section', 'selection-bar'); this.bar.hidden = true; this.bar.setAttribute('aria-label', 'Akce výběru');
       this.count = el('div', 'selection-count'); this.count.setAttribute('aria-live', 'polite');
-      const actionButtons = el('div', 'action-buttons');
+      this.actionButtons = el('div', 'action-buttons');
+      this.rangePrompt = el('div', 'range-prompt'); this.rangePrompt.hidden = true;
+      this.rangeHint = el('span'); this.rangeHint.setAttribute('role', 'status');
+      const cancelRange = button('Zrušit', 'clear'); cancelRange.setAttribute('aria-label', 'Zrušit výběr rozsahu');
+      cancelRange.addEventListener('click', () => {
+        const start = this.tiles.get(this.rangeStart)?.select;
+        this.setRangeStart(null);
+        start?.focus({ preventScroll: true });
+      });
+      this.rangePrompt.append(this.rangeHint, cancelRange);
       this.viewButton = button('Zobrazit', '', 'view');
       this.viewButton.addEventListener('click', () => { const items = this.selection.values(); if (items.length) this.viewer.open(items, items[0].id, this.viewButton); });
       this.copyButton = button('Kopírovat', '', 'copy'); this.copyButton.setAttribute('aria-expanded', 'false');
@@ -49,7 +66,8 @@
       this.deleteButton = button('Smazat', 'danger', 'delete');
       this.deleteButton.addEventListener('click', () => this.deleteSelected());
       const clear = button('Zrušit výběr', 'clear'); clear.addEventListener('click', () => this.clear());
-      actionButtons.append(this.viewButton, this.copyButton, this.moveButton, download, this.deleteButton, clear); this.bar.append(this.count, actionButtons);
+      this.actionButtons.append(this.viewButton, this.copyButton, this.moveButton, download, this.deleteButton, clear);
+      this.bar.append(this.count, this.actionButtons, this.rangePrompt);
       this.panel = el('section', 'action-panel'); this.panel.hidden = true;
       this.app.append(header, toolbar, this.grid, this.status, moreRow, this.bar, this.panel);
       root.append(style, this.app); this.viewer = new O.Viewer(root);
@@ -76,6 +94,8 @@
     }
     async load(append) {
       if (append && (!this.next || this.loading)) return;
+      this.cancelTouchHold();
+      if (!append) this.setRangeStart(null);
       this.controller?.abort(); this.controller = new AbortController();
       const requestId = ++this.requestId; this.loading = true; this.more.disabled = true;
       this.paint = null; this.grid.inert = true; this.grid.setAttribute('aria-busy', 'true'); this.selectAll.disabled = true;
@@ -118,14 +138,30 @@
       const order = new Map(this.selection.values().map((item, i) => [item.id, i + 1]));
       for (const [id, parts] of this.tiles) {
         const selected = order.has(id); parts.tile.classList.toggle('selected', selected);
+        parts.tile.classList.toggle('range-start', id === this.rangeStart);
         parts.select.setAttribute('aria-pressed', String(selected)); parts.order.hidden = !selected; parts.order.textContent = selected ? String(order.get(id)) : '';
       }
-      this.bar.hidden = !this.selection.size; this.count.replaceChildren(document.createTextNode(`${this.selection.size} vybráno`));
+      const pickingRange = Boolean(this.rangeStart);
+      this.bar.hidden = !this.selection.size && !pickingRange;
+      this.rangePrompt.hidden = !pickingRange;
+      this.count.hidden = this.actionButtons.hidden = pickingRange;
+      this.count.replaceChildren(document.createTextNode(`${this.selection.size} vybráno`));
       const hidden = this.selection.hiddenCount(this.items);
       if (hidden) this.count.append(el('span', 'selection-hidden', ` · ${hidden} mimo zobrazení`));
       if (!this.selection.size) this.closePanel();
     }
-    clear() { this.selection.clear(); this.renderSelection(); }
+    clear() { this.rangeStart = null; this.selection.clear(); this.renderSelection(); }
+    setRangeStart(id) {
+      if (this.rangeStart === id) return;
+      this.rangeStart = id;
+      if (id) this.closePanel();
+      this.renderSelection();
+      this.rangeHint.textContent = id ? 'Klepněte na konec rozsahu' : '';
+    }
+    cancelTouchHold() {
+      clearTimeout(this.touchHold?.timer);
+      this.touchHold = null;
+    }
     async deleteSelected() {
       if (this.actionBusy || this.loading || !this.selection.size) return;
       const items = this.selection.values(), hidden = this.hidden.map(field => [...field]);
@@ -147,7 +183,12 @@
       }
     }
     select(item, event) {
-      if (this.loading) return;
+      if (this.loading || !item) return;
+      if (this.rangeStart) {
+        this.selection.range(this.items, item.id, true, this.rangeStart);
+        this.setRangeStart(null);
+        return;
+      }
       if (event.shiftKey) this.selection.range(this.items, item.id, !event.altKey);
       else if (event.altKey) { this.selection.set(item, false); this.selection.anchor = item.id; }
       else this.selection.toggle(item);
@@ -155,19 +196,44 @@
     }
     bindSelection() {
       this.grid.addEventListener('dragstart', event => event.preventDefault());
+      this.root.addEventListener('pointerdown', event => {
+        if (event.pointerType === 'touch' && !event.isPrimary && this.touchHold) {
+          this.suppressHoldClick = true;
+          this.cancelTouchHold();
+        }
+      }, { capture: true });
       this.grid.addEventListener('pointerdown', event => {
         if (this.loading) return;
         this.pointerType = event.pointerType;
         const target = event.target.closest('[data-select]');
-        if (!target || event.button !== 0 || event.pointerType === 'touch' || event.pointerType === 'pen') return;
+        if (!target || event.button !== 0) return;
         const item = this.byId.get(target.dataset.select); if (!item) return;
+        if (event.pointerType === 'touch') {
+          if (!event.isPrimary) return;
+          this.suppressHoldClick = false;
+          const hold = { pointerId: event.pointerId, x: event.clientX, y: event.clientY };
+          this.cancelTouchHold();
+          this.touchHold = hold;
+          hold.timer = setTimeout(() => {
+            this.suppressHoldClick = true;
+            this.setRangeStart(item.id);
+          }, HOLD_MS);
+          return;
+        }
+        if (event.pointerType === 'pen') return;
         event.preventDefault(); target.focus({ preventScroll: true });
+        const pickingRange = Boolean(this.rangeStart);
         const selected = event.altKey ? false : event.shiftKey ? true : !this.selection.has(item.id);
         this.select(item, event);
+        if (pickingRange) return;
         this.paint = { selected, seen: new Set([item.id]), pointerId: event.pointerId, x: event.clientX, y: event.clientY };
         this.grid.setPointerCapture(event.pointerId);
       });
       this.grid.addEventListener('pointermove', event => {
+        const hold = this.touchHold;
+        if (hold?.pointerId === event.pointerId && Math.hypot(event.clientX - hold.x, event.clientY - hold.y) > TOUCH_SLOP) {
+          this.cancelTouchHold();
+        }
         if (!this.paint || event.pointerId !== this.paint.pointerId) return;
         const start = this.paint; const distance = Math.hypot(event.clientX - start.x, event.clientY - start.y);
         const steps = Math.max(1, Math.ceil(distance / 8)); let changed = false;
@@ -181,17 +247,28 @@
         start.x = event.clientX; start.y = event.clientY;
         if (changed) this.renderSelection();
       });
-      const end = () => { this.paint = null; };
+      const end = event => {
+        if (this.touchHold?.pointerId === event.pointerId) this.cancelTouchHold();
+        if (this.paint?.pointerId === event.pointerId) this.paint = null;
+      };
       this.grid.addEventListener('pointerup', end); this.grid.addEventListener('pointercancel', end); this.grid.addEventListener('lostpointercapture', end);
+      this.grid.addEventListener('contextmenu', event => {
+        if (event.pointerType === 'touch' && event.target.closest('[data-select]')) event.preventDefault();
+      });
       this.grid.addEventListener('click', event => {
         const target = event.target.closest('[data-select]'); if (!target) return;
+        if (event.detail && this.pointerType === 'touch' && this.suppressHoldClick) return;
         if (event.detail === 0 || this.pointerType === 'touch' || this.pointerType === 'pen') this.select(this.byId.get(target.dataset.select), event);
       });
       this.root.addEventListener('keydown', event => {
         if (this.root.querySelector('dialog[open]') || /^(INPUT|SELECT|TEXTAREA)$/.test(event.target.tagName)) return;
         if ((event.ctrlKey || event.metaKey) && event.key.toLowerCase() === 'a') {
           event.preventDefault(); this.selection.all(this.items); this.renderSelection();
-        } else if (event.key === 'Escape') { if (!this.panel.hidden) this.closePanel(); else this.clear(); }
+        } else if (event.key === 'Escape') {
+          if (this.rangeStart) this.setRangeStart(null);
+          else if (!this.panel.hidden) this.closePanel();
+          else this.clear();
+        }
       });
     }
     closePanel() {

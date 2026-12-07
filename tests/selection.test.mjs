@@ -27,6 +27,12 @@ test('range can add backwards and remove forwards without moving its anchor', ()
   assert.deepEqual(ids(state), ['5', '2', '3', '4']); assert.equal(state.anchor, '5');
   state.range(items, '3', false); assert.deepEqual(ids(state), ['2']);
 });
+test('a touch range adds both endpoints in gallery order and preserves prior selections', () => {
+  const state = new Selection(); state.toggle(items[5]);
+  state.range(items, '2', true, '4');
+  assert.deepEqual(ids(state), ['6', '2', '3', '4']);
+  assert.equal(state.anchor, '6');
+});
 test('filtering does not lose hidden selections or change order', () => {
   const state = new Selection(); state.toggle(items[0]); state.toggle(items[5]);
   assert.equal(state.hiddenCount(items.slice(0, 3)), 1);

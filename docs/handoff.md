@@ -321,3 +321,22 @@ README stay deferred. Do not automatically begin another feature.
   owner-requested README. Historical deferral records remain historical.
 - Structural workflow check and whitespace check passed; banner visually reviewed.
   No application/runtime changes or Pages deployment needed. Pixel test pending.
+
+## Pixel feedback and touch range selection, 0.1.4
+
+- Owner tested the existing gallery on Pixel and found it useful, with minor UI
+  rough edges. Browser/version and individual actions were not specified.
+- Owner approved one-handed range selection and will test it on Pixel later.
+  Hold a thumbnail for 500 ms, release, scroll if needed, and tap the end.
+  The range is added in gallery order while existing selections retain theirs.
+  The dashed start marker and bottom prompt stay active while scrolling or
+  loading another page. Cancel or changing category preserves existing selection.
+  The two-finger shortcut remains a possible follow-up.
+- `npm test` passed 21 checks and `npm run build` produced the unpacked extension
+  and `artifacts/opule-0.1.4.zip` on Beechan. Playwright Chromium against the
+  local fixture at 390×844 verified tap, hold/release, scrolling to an endpoint,
+  backward selection, cancel/restart, pointer cancellation, pagination and
+  category change. Desktop Shift-click and Escape passed at 1200×900. No browser
+  console errors or fixture mutations. Physical testing of 0.1.4 remains pending.
+- The public download remains the 0.1.3 release. Build 0.1.4 from source for the
+  Pixel trial.

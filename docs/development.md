@@ -24,7 +24,7 @@ Build outputs (ignored by Git):
 
 - `artifacts/extension/`: unpacked extension containing manifest.json/content.js
   and seven size-specific PNGs under icons/.
-- `artifacts/opule-0.1.3.zip`: manifest, bundled content script and seven icon PNGs,
+- `artifacts/opule-<version>.zip`: manifest, bundled content script and seven icon PNGs,
   with no credentials or fixtures.
 
 To try the actual extension in desktop Chromium, open its Extensions page, enable
