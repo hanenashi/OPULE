@@ -1,6 +1,6 @@
 # OPULE brainstorming
 
-Updated: 2026-12-07 JST. Baseline: OPULE 0.1.16 (compact staged queue controls).
+Updated: 2026-12-08 JST. Baseline: OPULE 0.1.17 (optional resizing before staging).
 
 ## Purpose and status
 
@@ -71,6 +71,7 @@ Navigation:
 - U04: S úpravami stages files, lets users crop individually, applies size and compression individually or to the batch, and sends the queue with one native category. Resize uses the longer edge or custom pixels. Batch output settings preserve the individual crops, and animated files stay unchanged. Rotation remains an idea for later discussion.
 - U05: Shared staging where useful, with thumbnails, removal, reordering, drag/drop and clipboard paste as candidate inputs. Switching workspace modes should preserve staged files; quick upload should not unexpectedly submit or discard a separate draft.
 - After testing 0.1.15 on Pixel, the owner requested explicit per-file removal and a clear-all action with compact buttons. Version 0.1.16 places them in the advanced queue alongside the existing editing controls.
+- After testing 0.1.16, the owner recalled Kiwi crashes with full-resolution Pentax K-1 JPEGs in OPUc Ultimate. Version 0.1.17 adds an optional longest-edge limit before staging, adjustable in both Nastavení and S úpravami. OPUc Ultimate's intake resizing is the workflow reference.
 - U06: One common upload engine for both modes and the quick button, wired to the existing native OPU service. Inspect the current native upload contract and prior audit results; don't blindly copy older extensions.
 - U07: Shared results view: successful thumbnails/links, individual and copy-all actions, native URL/IMG/Markdown/anchor formats as supported, return to gallery or upload again. Clearly distinguish failed and uncertain uploads from confirmed receipts. Never automatically retry uncertain outcomes (native audit proved a lost response can still save a file).
 - U08: Remember appropriate upload defaults and optionally the preferred workspace mode. Exact controls, file input types and link-copy behavior remain open.

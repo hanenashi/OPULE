@@ -1,6 +1,6 @@
 # OPULE handoff
 
-Updated: 2026-12-07 JST. Phase: extension development, current test build 0.1.16.
+Updated: 2026-12-08 JST. Phase: extension development, current test build 0.1.17.
 
 ## Owner decisions
 
@@ -585,3 +585,29 @@ README stay deferred. Do not automatically begin another feature.
   Node tests and the workflow checker passed. The Browser plugin was unavailable.
 - Test ZIP `artifacts/opule-0.1.16.zip`. Physical Pixel testing for this build
   is pending. Public website publication remains a separate step.
+
+## Resize before staging, 0.1.17
+
+- The owner verified 0.1.16 on Pixel and requested an optional intake limit
+  after recalling full-resolution Pentax K-1 JPEG crashes in OPUc Ultimate.
+  Its Auto-Downscale on Ingestion behavior served as the reference.
+- Nastavení → OPULE and Nahrávání → S úpravami share Zmenšit při přidání.
+  It is off initially, remembers the chosen limit, and first offers 3000 px.
+  `src/image-output.js` reads JPEG frame size and EXIF orientation before
+  asking the native decoder for a reduced bitmap. It prepares the batch
+  sequentially before adding queue rows. Static PNG and WebP also resize and
+  retain alpha. Small files and animated/unsupported files pass through.
+- The reduced file is the editing baseline. Reset restores that baseline.
+  Device originals remain intact. Choose the original again with the toggle
+  off to stage it at full resolution. Quick upload retains its native flow.
+- Chromium fixtures processed synthetic 7360×4912 landscape and EXIF-rotated
+  portrait JPEGs at a 2400 px cap. Verified decoder arguments, orientation,
+  pixels, crop/reset, transparent PNG/WebP, corrupt input, and local setting
+  persistence. Installed Chromium multipart inspection confirmed 2000×1335
+  and 1335×2000 JPEGs with native Keep size/Auto, byte-identical animated WebP,
+  and quick upload using the original JPEG and its existing native defaults.
+- Queue, staging and image-output browser regressions and all 38 Node tests
+  passed. The temporary Kiwi DevTools endpoint did not respond, so the
+  large-JPEG physical Pixel check is pending. The JPEG decoder may still
+  allocate internal source memory, and PNG/WebP use a full source bitmap
+  before encoding. Test ZIP `artifacts/opule-0.1.17.zip`.

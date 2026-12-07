@@ -174,7 +174,7 @@
     return { group, load };
   }
 
-  O.createSettings = function (grid, host, onAccountSaved) {
+  O.createSettings = function (grid, host, intake, onAccountSaved) {
     const section = el('section', 'settings');
     section.id = 'opule-settings';
     const heading = el('h1', 'heading', 'Nastavení');
@@ -207,6 +207,7 @@
       choices: { light: 'Světlý', dark: 'Tmavý', system: 'Podle systému' }, fallback: 'light',
       apply: value => { theme = value; applyTheme(); }
     });
+    local.append(intake.controls());
 
     const account = accountSettings(onAccountSaved);
     section.append(heading, local, account.group);

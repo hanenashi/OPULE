@@ -7,12 +7,12 @@
     format: 'original', quality: 92, background: '#ffffff'
   });
   const alphabet = view => String.fromCharCode(...new Uint8Array(view));
+  const unsupported = label => ({ label, compatible: false });
 
-  async function inspect(file) {
+  async function identify(file) {
     const bytes = await file.slice(0, 33).arrayBuffer();
     const view = new DataView(bytes);
     const signature = alphabet(bytes.slice(0, 12));
-    const unsupported = label => ({ label, compatible: false });
     let format;
     if (signature.startsWith('GIF8')) return unsupported('GIF · bez úprav');
     if (bytes.byteLength >= 3 && view.getUint16(0) === 0xffd8 && view.getUint8(2) === 0xff) {
@@ -34,15 +34,67 @@
       if (chunk === 'VP8X' && (view.getUint8(20) & 0x02)) return unsupported('Animovaný WebP · bez úprav');
       if (['VP8X', 'VP8 ', 'VP8L'].includes(chunk)) format = 'webp';
     }
-    if (!format) return unsupported('Nepodporovaný formát · bez úprav');
+    return format ? { format, compatible: true } : unsupported('Nepodporovaný formát · bez úprav');
+  }
+
+  async function inspect(file) {
+    const type = await identify(file);
+    if (!type.compatible) return type;
     try {
       const bitmap = await createImageBitmap(file);
-      const size = { width: bitmap.width, height: bitmap.height };
-      bitmap.close();
-      return { format, ...size, compatible: true };
+      try {
+        return { ...type, width: bitmap.width, height: bitmap.height };
+      } finally {
+        bitmap.close();
+      }
     } catch {
       return unsupported('Soubor nelze načíst · bez úprav');
     }
+  }
+
+  function jpegOrientation(buffer) {
+    if (buffer.byteLength < 14 || alphabet(buffer.slice(0, 6)) !== 'Exif\0\0') return null;
+    const tiff = new DataView(buffer, 6);
+    const endian = tiff.getUint16(0);
+    if (endian !== 0x4949 && endian !== 0x4d4d) return null;
+    const little = endian === 0x4949;
+    if (tiff.getUint16(2, little) !== 42) return null;
+    const directory = tiff.getUint32(4, little);
+    if (directory < 8 || directory + 2 > tiff.byteLength) return null;
+    const count = tiff.getUint16(directory, little);
+    for (let index = 0; index < count; index++) {
+      const offset = directory + 2 + index * 12;
+      if (offset + 12 > tiff.byteLength) break;
+      if (tiff.getUint16(offset, little) === 0x0112 && tiff.getUint16(offset + 2, little) === 3 &&
+          tiff.getUint32(offset + 4, little) === 1) {
+        return tiff.getUint16(offset + 8, little);
+      }
+    }
+    return null;
+  }
+
+  async function jpegSize(file) {
+    let width, height, orientation;
+    // JPEG segments carry their length. Skip their payloads except EXIF and SOF.
+    for (let offset = 2; offset + 4 <= file.size;) {
+      const header = new DataView(await file.slice(offset, offset + 9).arrayBuffer());
+      const marker = header.getUint8(1);
+      if (header.getUint8(0) !== 255 || marker === 0xda || marker === 0xd9) break;
+      if (marker === 255) { offset++; continue; }
+      const length = header.getUint16(2);
+      if (length < 2 || offset + 2 + length > file.size) break;
+      if (marker === 0xe1 && orientation == null) {
+        orientation = jpegOrientation(await file.slice(offset + 4, offset + 2 + length).arrayBuffer());
+      }
+      if (marker >= 0xc0 && marker <= 0xcf && ![0xc4, 0xc8, 0xcc].includes(marker) && length >= 8) {
+        height = header.getUint16(5);
+        width = header.getUint16(7);
+      }
+      if (width && height && orientation != null) break;
+      offset += length + 2;
+    }
+    if (!width || !height) throw new Error('Nelze přečíst rozměry JPEG.');
+    return orientation >= 5 && orientation <= 8 ? { width: height, height: width } : { width, height };
   }
 
   function cropRect(image, crop) {
@@ -85,6 +137,14 @@
       throw new Error('Výstup je příliš velký pro vykreslení v prohlížeči.');
     }
     const bitmap = await createImageBitmap(file);
+    try {
+      return await encode(file, bitmap, source, size, format, settings);
+    } finally {
+      bitmap.close();
+    }
+  }
+
+  async function encode(file, bitmap, source, size, format, settings) {
     const canvas = document.createElement('canvas');
     try {
       canvas.width = size.width;
@@ -105,11 +165,35 @@
         file.name.replace(/\.[^.]+$/, '') + '.' + (format === 'jpeg' ? 'jpg' : format);
       return { file: new File([blob], name, { type: blob.type }), ...size, format };
     } finally {
-      bitmap.close();
       canvas.width = 0;
       canvas.height = 0;
     }
   }
 
-  O.imageOutput = Object.freeze({ defaults, inspect, cropRect, outputSize, prepare });
+  async function ingest(file, edge) {
+    const type = await identify(file);
+    if (!type.compatible) return { file, image: type };
+    const resize = { ...defaults, resize: String(edge) };
+    let target, options;
+    if (type.format === 'jpeg') {
+      const size = await jpegSize(file);
+      if (Math.max(size.width, size.height) > edge) {
+        target = outputSize(size, resize);
+        options = { resizeWidth: target.width, resizeHeight: target.height, resizeQuality: 'high' };
+      }
+    }
+    const bitmap = await createImageBitmap(file, options || {});
+    try {
+      const size = { width: bitmap.width, height: bitmap.height };
+      const source = cropRect(size, null);
+      if (!target && Math.max(size.width, size.height) <= edge) return { file, image: { ...type, ...size } };
+      target ||= outputSize(size, resize);
+      const rendered = await encode(file, bitmap, source, target, type.format, defaults);
+      return { file: rendered.file, image: { ...type, ...target }, reduced: true };
+    } finally {
+      bitmap.close();
+    }
+  }
+
+  O.imageOutput = Object.freeze({ defaults, inspect, cropRect, outputSize, prepare, ingest });
 })();

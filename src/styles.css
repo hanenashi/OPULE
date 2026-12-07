@@ -503,6 +503,46 @@ button.upload:hover:not(:disabled) {
   max-width: 100%;
 }
 
+.intake-settings {
+  display: flex;
+  align-items: center;
+  flex-wrap: wrap;
+  gap: 0 8px;
+}
+
+.intake-toggle, .intake-edge {
+  display: flex;
+  align-items: center;
+  gap: 6px;
+  min-height: 44px;
+}
+
+.intake-toggle input {
+  width: 18px;
+  height: 18px;
+  margin: 0;
+  accent-color: var(--accent);
+}
+
+.intake-edge input {
+  width: 76px;
+  min-height: 44px;
+  padding: 6px;
+  border: 1px solid var(--input-line);
+  border-radius: 6px;
+  background: var(--surface);
+  color: inherit;
+  font: inherit;
+}
+
+.intake-settings .settings-status, .upload-workspace-panel > .settings-status {
+  overflow-wrap: anywhere;
+}
+
+.intake-settings .settings-status {
+  flex-basis: 100%;
+}
+
 .upload-queue {
   display: grid;
   gap: 8px;

@@ -7,7 +7,8 @@ const context = vm.createContext({
   Opule: {},
   createImageBitmap: async () => ({ width: 900, height: 1800, close() {} })
 });
-vm.runInContext(readFileSync(new URL('../src/image-output.js', import.meta.url), 'utf8'), context);
+const source = readFileSync(new URL('../src/image-output.js', import.meta.url), 'utf8');
+vm.runInContext(source, context);
 const { cropRect, outputSize, defaults, inspect, prepare } = context.Opule.imageOutput;
 const plain = object => ({ ...object });
 
@@ -47,4 +48,31 @@ test('original settings return the exact original file without encoding', async 
   const result = await prepare(input, info, null, { ...defaults, resize: '2048' });
   assert.equal(result.file, input);
   assert.deepEqual([result.width, result.height, result.format], [900, 1800, 'jpeg']);
+});
+
+test('JPEG intake requests a bounded bitmap with EXIF-oriented dimensions, with no full-size decode first', async () => {
+  const calls = [];
+  const intakeContext = vm.createContext({
+    Opule: {}, File,
+    createImageBitmap: async (file, options) => {
+      calls.push(plain(options));
+      return { width: options.resizeWidth, height: options.resizeHeight, close() {} };
+    },
+    document: { createElement: () => ({
+      getContext: () => ({ fillRect() {}, drawImage() {} }),
+      toBlob: (callback, type) => callback(new Blob(['prepared JPEG'], { type }))
+    }) }
+  });
+  vm.runInContext(source, intakeContext);
+  const { ingest } = intakeContext.Opule.imageOutput;
+  // EXIF orientation 6, 7360 × 4912 progressive JPEG header.
+  const header = Buffer.from('ffd8ffe1002245786966000049492a0008000000010012010300010000000600000000000000ffc2000b0813301cc001011100ffda', 'hex');
+  const file = new File([header], 'k1.jpg', { type: 'image/jpeg' });
+  const result = await ingest(file, 3000);
+  assert.deepEqual(calls, [{ resizeWidth: 2002, resizeHeight: 3000, resizeQuality: 'high' }]);
+  assert.deepEqual(plain(result.image), { format: 'jpeg', compatible: true, width: 2002, height: 3000 });
+  assert.equal(result.file.name, file.name);
+  assert.equal(result.reduced, true);
+  await assert.rejects(ingest(new File([header.subarray(0, 10)], 'broken.jpg'), 3000), /rozměry JPEG/);
+  assert.equal(calls.length, 1);
 });

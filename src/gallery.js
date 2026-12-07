@@ -81,7 +81,8 @@
       gallery.id = 'opule-gallery';
       this.galleryView = gallery;
       gallery.append(toolbar, this.grid, this.status, moreRow, this.bar);
-      const { section: settings, loadAccount } = O.createSettings(this.grid, root.host, templatesChanged => {
+      const intake = O.createIntakeSettings();
+      const { section: settings, loadAccount } = O.createSettings(this.grid, root.host, intake, templatesChanged => {
         if (templatesChanged) {
           for (const item of [...this.items, ...this.selection.values()]) this.staleCopyItems.add(item);
         }
@@ -91,7 +92,7 @@
         refreshGallery: () => this.load(false),
         showGallery: () => showView(gallery)
       });
-      const workspace = O.createUploadWorkspace(uploader, root);
+      const workspace = O.createUploadWorkspace(uploader, root, intake);
       const views = [[galleryTab, gallery], [uploadTab, workspace.section], [settingsTab, settings], [about.tab, about.view]];
       const showView = active => {
         for (const [tab, view] of views) {

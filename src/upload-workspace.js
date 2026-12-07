@@ -10,9 +10,9 @@
     return action;
   }
 
-  O.createUploadWorkspace = function (upload, root) {
+  O.createUploadWorkspace = function (upload, root, intake) {
     const editCrop = O.createCropEditor(root);
-    const { defaults, inspect, prepare } = O.imageOutput;
+    const { defaults, inspect, prepare, ingest } = O.imageOutput;
     const section = el('section', 'upload-workspace');
     section.id = 'opule-upload';
     const heading = el('h1', 'heading', 'Nahrávání');
@@ -54,7 +54,9 @@
     list.setAttribute('aria-label', 'Soubory k nahrání');
     const status = el('p', 'settings-status');
     status.setAttribute('role', 'status');
-    edit.append(categoryField, categoryStatus, input, list, controls, status);
+    const intakeStatus = el('p', 'settings-status');
+    intakeStatus.setAttribute('role', 'status');
+    edit.append(categoryField, categoryStatus, intake.controls(), input, list, controls, status, intakeStatus);
     section.append(heading, modes, simple, edit);
 
     const clearDialog = el('dialog', 'output-dialog queue-clear-dialog');
@@ -73,6 +75,7 @@
 
     const entries = [];
     let inspections = Promise.resolve();
+    let adding = false;
     const formatNumber = new Intl.NumberFormat('cs-CZ');
     const editOutput = O.createOutputEditor(root, async (reference, settings, all, signal) => {
       await inspections;
@@ -97,8 +100,10 @@
     let categoryLoading = false;
     let categoriesLoaded = false;
     function updateQueue() {
-      submit.disabled = !entries.length;
+      add.disabled = adding;
+      submit.disabled = adding || !entries.length;
       clear.hidden = !entries.length;
+      clear.disabled = adding;
       status.textContent = entries.length ? `${entries.length} ve frontě` : 'Fronta je prázdná.';
     }
     async function loadCategories() {
@@ -143,6 +148,7 @@
     keepDraft.addEventListener('click', () => clearDialog.close());
     discardDraft.addEventListener('click', () => {
       for (const entry of [...entries]) remove(entry);
+      intakeStatus.textContent = '';
       updateQueue();
       clearDialog.close();
     });
@@ -150,11 +156,11 @@
       (entries.length ? clear : add).focus({ preventScroll: true });
     });
 
-    function addFile(file) {
+    function addFile({ file, image, reduced }) {
       const row = el('li');
       const handle = button('↕', 'queue-handle');
       handle.setAttribute('aria-label', `Přesunout ${file.name}`);
-      const entry = { file, row, crop: null, settings: defaults };
+      const entry = { file, image, row, crop: null, settings: defaults };
       const thumb = el('div', 'queue-thumb');
       function updatePreview(imageFile) {
         if (entry.previewFile === imageFile) return;
@@ -167,7 +173,7 @@
         image.draggable = false;
         thumb.replaceChildren(image);
       }
-      if (file.type.startsWith('image/')) {
+      if ((!image || image.compatible) && file.type.startsWith('image/')) {
         updatePreview(file);
       } else {
         thumb.textContent = file.name.split('.').pop().slice(0, 4).toUpperCase();
@@ -188,7 +194,8 @@
       const fileActions = el('div', 'queue-row-actions');
       const crop = queueAction('Oříznout', `Oříznout ${file.name}`, 'crop', 'queue-crop');
       const output = queueAction('Rozměry a formát', `Rozměry a formát ${file.name}`, 'sliders', 'queue-output');
-      const reset = queueAction('Obnovit originál', `Obnovit originál ${file.name}`, 'restore', 'queue-reset');
+      const resetLabel = reduced ? 'Vrátit ke zmenšené verzi' : 'Obnovit originál';
+      const reset = queueAction(resetLabel, `${resetLabel} ${file.name}`, 'restore', 'queue-reset');
       crop.hidden = output.hidden = reset.hidden = true;
       crop.addEventListener('click', () => {
         editCrop(file, entry.crop, crop, async (region, isActive) => {
@@ -213,6 +220,7 @@
         if (image.compatible) {
           const result = rendered || image;
           details.textContent = `${result.width} × ${result.height} px · ${result.format.toUpperCase()} · ${formatNumber.format(current.size)} B`;
+          if (reduced) details.append(' · Zmenšeno při přidání');
           updatePreview(current);
         } else {
           details.textContent = `${image.label} · ${formatNumber.format(file.size)} B`;
@@ -225,6 +233,10 @@
       row.append(handle, thumb, description, fileActions);
       entries.push(entry);
       list.append(row);
+      if (image) {
+        entry.update();
+        return;
+      }
       inspections = inspections.then(async () => {
         if (!row.isConnected) return;
         try {
@@ -236,10 +248,38 @@
       });
     }
 
-    input.addEventListener('change', () => {
-      for (const file of input.files) addFile(file);
+    input.addEventListener('change', async () => {
+      const files = Array.from(input.files);
       input.value = '';
+      if (!files.length || adding) return;
+      adding = true;
+      intakeStatus.classList.remove('error');
+      intakeStatus.textContent = '';
       updateQueue();
+      try {
+        const limit = await intake.limit();
+        if (!limit) {
+          for (const file of files) addFile({ file });
+          return;
+        }
+        // Let any earlier full-size inspections finish before decoding this batch.
+        await inspections;
+        const staged = [], failed = [];
+        for (const [index, file] of files.entries()) {
+          intakeStatus.textContent = `Připravuji ${index + 1} z ${files.length}…`;
+          try {
+            staged.push(await ingest(file, limit));
+          } catch {
+            failed.push(file.name);
+          }
+        }
+        for (const result of staged) addFile(result);
+        intakeStatus.classList.toggle('error', failed.length > 0);
+        intakeStatus.textContent = failed.length ? `Nepodařilo se přidat: ${failed.join(', ')}.` : '';
+      } finally {
+        adding = false;
+        updateQueue();
+      }
     });
     submit.addEventListener('click', () => {
       const submitted = [...entries];

@@ -6,7 +6,7 @@ import { execFileSync } from 'node:child_process';
 const root = fileURLToPath(new URL('../', import.meta.url));
 const destination = resolve(root, 'artifacts/extension');
 await mkdir(destination, { recursive: true });
-const names = ['native.js', 'native-upload.js', 'selection.js', 'ui.js', 'queue-order.js', 'viewer.js', 'confirm-delete.js', 'settings.js', 'upload.js', 'image-output.js', 'output-editor.js', 'crop.js', 'upload-workspace.js', 'gallery.js', 'branding.js', 'main.js'];
+const names = ['native.js', 'native-upload.js', 'selection.js', 'ui.js', 'queue-order.js', 'viewer.js', 'confirm-delete.js', 'settings.js', 'upload.js', 'image-output.js', 'intake-settings.js', 'output-editor.js', 'crop.js', 'upload-workspace.js', 'gallery.js', 'branding.js', 'main.js'];
 const files = await Promise.all(names.map(name => readFile(join(root, 'src', name), 'utf8')));
 const css = await readFile(join(root, 'src/styles.css'), 'utf8');
 const manifest = JSON.parse(await readFile(join(root, 'manifest.json'), 'utf8'));

@@ -258,3 +258,26 @@ confirmation because it also discards staged edits. Cancel and Escape preserve
 the draft. Confirm clears the queue, releases its previews, disables submission,
 and returns keyboard focus to Přidat. Both removal actions only affect local
 staging.
+
+## Resize before staging, 0.1.17
+
+Zmenšit při přidání is a shared local preference in Nastavení → OPULE and
+Nahrávání → S úpravami. It starts off and remembers the last limit. When
+enabled for the first time, it caps the longest edge at 3000 px. The field
+accepts 1–8000 px. The setting applies to the next chooser selection.
+
+OPULE processes selected files in order, one at a time, before exposing new
+rows or previews. JPEG dimensions and EXIF orientation are read from the file
+header, then the browser is asked for a bitmap at the smaller dimensions.
+Static PNG and WebP are also supported, with a full source decode needed for
+those formats before resizing. Files under the limit and unsupported or
+animated files are kept byte-for-byte. Unsupported rows use a type placeholder
+during this intake mode. A failed preparation is reported by filename and the
+queue accepts the rest of the batch.
+
+Intake resizing preserves format and PNG/WebP alpha. The staged copy is labeled
+Zmenšeno při přidání and becomes the source for subsequent crop and output edits.
+Its reset action restores that smaller copy, and the device original is never
+modified. To stage full resolution, turn the option off and add the original
+again. Quick upload keeps its existing behavior. Browser decoder memory usage
+can still vary with the image and device.
