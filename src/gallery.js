@@ -12,7 +12,10 @@
       const style = el('style'); style.textContent = O.css;
       this.app = el('main', 'app');
       const header = el('header', 'header'), brand = el('span', 'brand', 'OPULE');
-      const tab = el('span', 'tab', 'Galerie'), actions = el('div', 'header-actions');
+      const navigation = el('nav', 'navigation'); navigation.setAttribute('aria-label', 'OPULE');
+      const galleryTab = button('Galerie', 'nav-item'), settingsTab = button('Nastavení', 'nav-item');
+      navigation.append(galleryTab, settingsTab);
+      const actions = el('div', 'header-actions');
       const original = button('Původní OPU', 'plain');
       original.addEventListener('click', () => {
         this.cancelTouchHold();
@@ -20,7 +23,7 @@
         nativeMode();
       });
       const upload = el('a', 'upload', 'Nahrát'); upload.href = new URL('/?opule=upload', location.href).href;
-      actions.append(original, upload); header.append(brand, tab, actions);
+      actions.append(original, upload); header.append(brand, navigation, actions);
       const toolbar = el('div', 'toolbar');
       this.categorySelect = el('select', 'category'); this.categorySelect.setAttribute('aria-label', 'Kategorie');
       this.categorySelect.addEventListener('change', () => { this.category = this.categorySelect.value; this.load(false); });
@@ -69,7 +72,27 @@
       this.actionButtons.append(this.viewButton, this.copyButton, this.moveButton, download, this.deleteButton, clear);
       this.panel = el('section', 'action-panel'); this.panel.hidden = true;
       this.bar.append(this.count, this.actionButtons, this.rangePrompt, this.panel);
-      this.app.append(header, toolbar, this.grid, this.status, moreRow, this.bar);
+      const gallery = el('section');
+      gallery.id = 'opule-gallery';
+      gallery.append(toolbar, this.grid, this.status, moreRow, this.bar);
+      const settings = O.createSettings(this.grid);
+      galleryTab.setAttribute('aria-controls', gallery.id);
+      settingsTab.setAttribute('aria-controls', settings.id);
+      const showSettings = active => {
+        gallery.hidden = active;
+        settings.hidden = !active;
+        (active ? galleryTab : settingsTab).removeAttribute('aria-current');
+        (active ? settingsTab : galleryTab).setAttribute('aria-current', 'page');
+        if (active) {
+          this.cancelTouchHold();
+          this.setRangeStart(null);
+          this.closePanel();
+        }
+      };
+      galleryTab.addEventListener('click', () => showSettings(false));
+      settingsTab.addEventListener('click', () => showSettings(true));
+      showSettings(false);
+      this.app.append(header, gallery, settings);
       root.append(style, this.app); this.viewer = new O.Viewer(root);
       this.bindSelection();
       this.renderCategories();
@@ -261,6 +284,7 @@
         if (event.detail === 0 || this.pointerType === 'touch' || this.pointerType === 'pen') this.select(this.byId.get(target.dataset.select), event);
       });
       this.root.addEventListener('keydown', event => {
+        if (this.root.querySelector('.settings:not([hidden])')) return;
         if (this.root.querySelector('dialog[open]')) return;
         if (event.key === 'Escape' && !this.panel.hidden) {
           this.closePanel(true);

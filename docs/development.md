@@ -1,8 +1,9 @@
 # OPULE development and verification
 
-The first implementation is a small Chromium Manifest V3 extension using bundled
-plain JavaScript and isolated Shadow DOM styles. It requests no API permissions,
-has no background process, and runs only on `https://opu.peklo.biz/*`. Cookies and
+OPULE is a small Chromium Manifest V3 extension using bundled
+plain JavaScript and isolated Shadow DOM styles. It uses the storage permission
+for local preferences, has no background process, and runs only on
+`https://opu.peklo.biz/*`. Cookies and
 credentials stay with OPU; the extension does not read .env or cookies.
 
 ## Build and local review

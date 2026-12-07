@@ -103,3 +103,13 @@ holds the operation and Zpět, each at least 44px high. Zpět or Escape restores
 selection bar and returns focus to the action that opened the panel. The
 existing desktop floating layout still shows the selection actions while the
 panel is open.
+
+## Thumbnail size in Settings, 0.1.6
+
+Nastavení sits beside Galerie in OPULE's navigation. Velikost náhledů offers
+Velké, Střední, Malé and Mini, which map to 2–5 columns on narrow screens
+and responsive thumbnail widths on wider screens. Střední is the existing
+default. Changes apply as soon as they are chosen. The setting lives in
+extension-local browser storage and a save failure leaves the choice active
+for the current page with a message. Switching tabs keeps existing selection
+and category. Native OPU settings remain accessible through Původní OPU.

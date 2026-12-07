@@ -358,3 +358,23 @@ README stay deferred. Do not automatically begin another feature.
 - Test build `artifacts/opule-0.1.5.zip` is available on Beechan. Physical Pixel
   verification and a public release remain pending. Settings and upload are
   still brainstorming items.
+
+## Thumbnail size in Settings, 0.1.6
+
+- The owner reported on Pixel that changing the selection while Copy is open
+  works well. Keep the behavior that Copy uses the selection at confirmation.
+  This feedback does not cover other mobile Copy and Move cases.
+- Continuing the approved roadmap, added Nastavení beside Galerie and one
+  local preference, Velikost náhledů. Presets correspond to 2–5 columns on
+  narrow screens and responsive tile widths on wider screens. Střední is the
+  previous default. Tab switches preserve gallery selection and category.
+  The storage permission is used to save the density in `chrome.storage.local`.
+- Build and 21 Node checks passed. Playwright Chromium loaded the unpacked
+  extension with synthetic OPU responses. It verified all four presets,
+  preservation of selection, reload and browser restart persistence, desktop
+  responsiveness, native escape and zero OPU writes. Local fixture checks
+  covered invalid values, failed saves, live selection editing during Copy,
+  mobile Copy/Move layout and touch-range regressions.
+- Test build `artifacts/opule-0.1.6.zip` is available on Beechan. Physical Pixel
+  testing of this build is pending. Theme, native settings controls and upload
+  remain open roadmap items. The public download is 0.1.3.

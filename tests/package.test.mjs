@@ -7,7 +7,7 @@ test('extension is restricted to native OPU and requests no broad browser permis
   const manifest = JSON.parse(readFileSync(new URL('../manifest.json', import.meta.url), 'utf8'));
   assert.equal(manifest.manifest_version, 3);
   assert.deepEqual(manifest.content_scripts[0].matches, ['https://opu.peklo.biz/*']);
-  assert.equal(manifest.permissions, undefined); assert.equal(manifest.host_permissions, undefined);
+  assert.deepEqual(manifest.permissions, ['storage']); assert.equal(manifest.host_permissions, undefined);
   assert.equal(manifest.background, undefined); assert.equal(manifest.externally_connectable, undefined);
   assert.deepEqual(manifest.web_accessible_resources, [{ resources: ['icons/favicon-16.png', 'icons/favicon-32.png', 'icons/favicon-48.png'], matches: ['https://opu.peklo.biz/*'] }]);
 });

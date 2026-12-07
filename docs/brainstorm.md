@@ -1,6 +1,6 @@
 # OPULE brainstorming
 
-Updated: 2026-12-07 JST. Baseline: OPULE 0.1.5 (mobile Copy and Move panels).
+Updated: 2026-12-07 JST. Baseline: OPULE 0.1.6 (thumbnail size in Settings).
 
 ## Purpose and status
 
@@ -16,6 +16,8 @@ The owner approved this slice. Version 0.1.5 implements M01–M05 using a
 two-row panel that temporarily replaces the mobile selection actions.
 See [design](design.md#mobile-copy-and-move-015) and
 [handoff](handoff.md#mobile-copy-and-move-panels-015) for decisions and evidence.
+The owner confirmed on Pixel that changing the selection while Copy stays open
+is useful. Keep applying Copy to the selection present at confirmation time.
 
 Original proposals:
 - M01: Give the copy-format select usable full width on narrow screens; selected format should be readable.
@@ -27,6 +29,9 @@ Original proposals:
 ## 02 — Settings tab (S01–S08)
 
 Owner direction: add Nastavení beside Galerie in the top navigation. Provide both clean, wired native OPU settings and readily accessible OPULE preferences. Initial priorities: thumbnail size/layout and theme.
+
+The first settings slice implements S01, S03 and S07 for thumbnail size.
+See [the 0.1.6 design](design.md#thumbnail-size-in-settings-016).
 
 - S01: Dedicated Nastavení tab, accessible on desktop and mobile.
 - S02: Separate native OPU settings from OPULE preferences. Read the real native values and submit changes through existing native forms, after checking the current OPU dictionary and auditing any gaps. Do not invent defaults, mirror credentials, or silently write server settings. Preserve access to Původní OPU.
