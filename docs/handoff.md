@@ -648,3 +648,6 @@ README stay deferred. Do not automatically begin another feature.
 - Published with the existing manual Pages workflow. Verified the live guide,
   the homepage link, all 33 screenshots, and the unchanged public ZIP checksum.
   [Deployment run](https://github.com/hanenashi/OPULE/actions/runs/47855744728)
+- Owner requested Kiwi installation steps. The manual now includes the Android
+  ZIP import path, linked from the homepage and README. Steps are based on Kiwi
+  release documentation. The public extension ZIP is unchanged.

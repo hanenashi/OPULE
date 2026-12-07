@@ -55,6 +55,9 @@ Published via the manual GitHub Pages workflow. The live homepage link and all
 33 WebP URLs returned successfully, and the live 0.1.3 ZIP matched the checked-in
 archive by SHA-256. [Deployment run](https://github.com/hanenashi/OPULE/actions/runs/47855744728)
 
+The Android addendum links directly to `prirucka/#instalace-kiwi` from the home
+page and README. It gives the ZIP import steps for an existing Kiwi installation.
+
 ## Verification, 2026-12-07 JST
 
 - `npm run build:www` and all 20 existing Node checks passed.

@@ -76,6 +76,15 @@
   border-bottom: 0;
 }
 
+.manual-task-text {
+  grid-template-columns: minmax(0, 620px);
+}
+
+.manual-task-text ol {
+  margin-bottom: 12px;
+  font-size: 15px;
+}
+
 .manual-copy h3 {
   margin: 0 0 10px;
   font-size: 19px;
