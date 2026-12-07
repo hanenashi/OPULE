@@ -30,6 +30,26 @@ the same site. Keep versioned download URLs stable for existing visitors.
 For local preview: `python -m http.server 4177 --bind 127.0.0.1 --directory www`.
 All local URLs are relative, so the /OPULE/ project subpath is supported.
 
+## Illustrated manual, 2026-12-08 JST
+
+The [Czech manual](https://hanenashi.github.io/OPULE/prirucka/) lives in
+`www/prirucka` and covers the 0.1.18 test build in five chapters. The home page
+and README link to it. It has 27 tasks and 33 clickable WebP screenshots in
+`www/assets/prirucka`. The separately versioned public download is still 0.1.3.
+
+To refresh screenshots, build the documented extension with `npm run build`
+and start `npm run dev`. Open the synthetic gallery at
+`http://127.0.0.1:4173/?page=userpanel` in an isolated Chromium profile. Capture
+the indicated feature state with test images and no account sessions. The
+installed-extension screenshot uses a clean Chromium profile. Update the
+image's alt text and intrinsic dimensions when replacing a screenshot. Keep
+assets relative to the project path and use lossless WebP for interface text.
+
+Verified the site under a local /OPULE/ subpath at 320px and 390px portrait,
+844px landscape and 1280px desktop. Checked chapter links, notes, screenshot
+links, all image decodes and dimensions, and horizontal fit. Reviewed the
+screenshots as a group and visually checked the responsive manual.
+
 ## Verification, 2026-12-07 JST
 
 - `npm run build:www` and all 20 existing Node checks passed.

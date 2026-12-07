@@ -632,3 +632,16 @@ README stay deferred. Do not automatically begin another feature.
   result-order, workspace and clear-queue regressions and all 40 Node tests
   passed. Test ZIP `artifacts/opule-0.1.18.zip`. Physical Pixel verification
   remains pending for this build.
+
+## Public illustrated manual, 2026-12-08 JST
+
+- Owner requested a structured screenshot-driven GitHub Pages guide. The Czech
+  manual at `www/prirucka/` documents v0.1.18 through 27 short tasks and 33
+  screenshots. Its five chapters cover installation and navigation, gallery
+  selection and viewing, gallery actions, uploads and sharing, and settings.
+- Screenshots show actual OPULE flows in Chromium using the synthetic fixture,
+  plus the isolated Chromium extension page for installation. The public home
+  and README link to the guide. The existing public ZIP remains 0.1.3.
+- Browser verification under the /OPULE/ subpath covered 320px and 390px
+  portrait, 844px landscape and 1280px desktop. All chapter links and full-size
+  screenshot links resolved. Every screenshot decoded with its declared size.

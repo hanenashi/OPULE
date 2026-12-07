@@ -1,4 +1,4 @@
-[**Web · stažení · instalace**](https://hanenashi.github.io/OPULE/)
+[**Web · stažení · instalace**](https://hanenashi.github.io/OPULE/) · [Obrázková příručka](https://hanenashi.github.io/OPULE/prirucka/)
 
 <p align="center">
   <a href="https://hanenashi.github.io/OPULE/">
@@ -10,13 +10,13 @@
 
 Rozšíření prohlížeče pro jednodušší galerii a hromadnou správu souborů na [OPU](https://opu.peklo.biz/).
 
-Výběr přímo přes náhledy, tažení myší a rozsahy přes Shift. Vybrané soubory lze zobrazit, kopírovat jejich odkazy, přesunout do kategorie, stáhnout jako ZIP nebo s potvrzením smazat. OPULE používá stávající přihlášení na OPU; nahrávání zůstává původní.
+Výběr přímo přes náhledy, tažení myší a rozsahy přes Shift. Vybrané soubory lze zobrazit, kopírovat jejich odkazy, přesunout do kategorie, stáhnout jako ZIP nebo s potvrzením smazat. OPULE používá stávající přihlášení na OPU.
 
 ## Stažení a instalace
 
 [Stáhnout OPULE 0.1.3](https://hanenashi.github.io/OPULE/downloads/opule-0.1.3.zip) a postupovat podle [návodu k instalaci](https://hanenashi.github.io/OPULE/#instalace).
 
-Ruční instalace do Chrome nebo Edge na počítači. Testování na Pixelu / Androidu zatím čeká; Safari zatím není podporované.
+Ruční instalace do Chrome nebo Edge na počítači. Majitel projektu vyzkoušel rozšíření také v Kiwi na Pixelu. Safari zatím není podporované.
 
 ## Vývoj
 

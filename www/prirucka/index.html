@@ -1,0 +1,330 @@
+<!doctype html>
+<html lang="cs">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="description" content="Obrázková příručka k OPULE. Výběr v galerii, hromadné akce, nahrávání, ořez, změna rozměrů a sdílení odkazů.">
+  <meta name="color-scheme" content="light">
+  <title>Příručka OPULE</title>
+  <link rel="icon" type="image/png" sizes="32x32" href="../assets/favicon-32.png">
+  <link rel="stylesheet" href="../style.css">
+  <link rel="stylesheet" href="manual.css">
+</head>
+<body class="manual-page">
+  <header>
+    <a class="brand" href="../" aria-label="OPULE — úvod"><img src="../assets/extension-128.png" width="48" height="48" alt="">OPULE</a>
+    <nav aria-label="Odkazy"><a href="../#instalace">Stažení a instalace</a><a href="https://github.com/hanenashi/OPULE">GitHub</a></nav>
+  </header>
+  <main id="nahoru">
+    <div class="manual-intro">
+      <h1>Obrázková příručka</h1>
+      <p class="lead">Krátké postupy pro výběr v galerii, úpravu obrázků před nahráním a sdílení odkazů z OPU.</p>
+      <p class="caption">Příručka pro <strong>OPULE 0.1.18</strong>. Ukázky používají testovací obrázky. Snímky můžete otevřít v plné velikosti.</p>
+    </div>
+    <div class="manual-layout">
+      <nav class="manual-toc" aria-label="Obsah příručky">
+        <ul>
+          <li><a href="#zacatek">Začínáme</a></li>
+          <li><a href="#galerie">Galerie a výběr</a></li>
+          <li><a href="#akce">Akce nad výběrem</a></li>
+          <li><a href="#nahravani">Nahrávání a sdílení</a></li>
+          <li><a href="#nastaveni">Nastavení</a></li>
+        </ul>
+      </nav>
+      <div class="manual-chapters">
+        <section class="manual-chapter" id="zacatek" aria-labelledby="zacatek-title">
+          <h2 id="zacatek-title">Začínáme</h2>
+          <article class="manual-task" id="instalace">
+            <div class="manual-copy">
+              <h3>Instalace a aktualizace</h3>
+              <p>Rozbalte ZIP. Na <code>chrome://extensions</code> nebo <code>edge://extensions</code> zapněte <strong>Režim pro vývojáře</strong> a přes <strong>Načíst rozbalené</strong> vyberte složku s <code>manifest.json</code>. Na OPU se přihlaste a obnovte stránku.</p>
+              <p class="manual-note">Při aktualizaci nahraďte soubory ve stejné složce, znovu načtěte rozšíření a obnovte OPU.</p>
+            </div>
+            <div class="manual-screens">
+            <figure class="manual-screen"><a href="../assets/prirucka/instalace-rezim.webp"><img src="../assets/prirucka/instalace-rezim.webp" width="960" height="130" loading="lazy" decoding="async" alt="Chromium se zapnutým vývojářským režimem a tlačítkem Load unpacked."></a></figure>
+            <figure class="manual-screen"><a href="../assets/prirucka/instalace.webp"><img src="../assets/prirucka/instalace.webp" width="960" height="340" loading="lazy" decoding="async" alt="Karta úspěšně načteného rozšíření OPULE v Chromiu."></a></figure>
+            </div>
+          </article>
+          <article class="manual-task" id="orientace">
+            <div class="manual-copy">
+              <h3>Hlavní lišta a informace o verzi</h3>
+              <p>Vlevo je ikona <strong>OPULE</strong>, vedle ní <strong>Galerie</strong>, <strong>Nahrávání</strong> a <strong>Nastavení</strong>. Úplně vpravo je rychlé <strong>Nahrát</strong>.</p>
+              <p class="manual-note">Klepnutím na ikonu OPULE zobrazíte verzi, stručnou nápovědu a odkazy na GitHub a hlášení chyb.</p>
+            </div>
+            <div class="manual-screens">
+            <figure class="manual-screen"><a href="../assets/prirucka/galerie.webp"><img src="../assets/prirucka/galerie.webp" width="1000" height="660" loading="lazy" decoding="async" alt="Úvodní galerie s horní navigací a náhledy."></a></figure>
+            <figure class="manual-screen"><a href="../assets/prirucka/o-opule.webp"><img src="../assets/prirucka/o-opule.webp" width="640" height="542" loading="lazy" decoding="async" alt="Panel O OPULE s verzí, nápovědou a odkazy."></a></figure>
+            </div>
+          </article>
+          <article class="manual-task" id="puvodni-opu">
+            <div class="manual-copy">
+              <h3>Přepnutí na původní OPU</h3>
+              <p>V horní liště stiskněte <strong>Původní OPU</strong>. Na telefonu je to ikona okna se šipkou vedle tlačítka <strong>Nahrát</strong>.</p>
+              <p class="manual-note">Tlačítko <strong>Zpět do OPULE</strong> v pravém dolním rohu vrátí rozhraní rozšíření na stejné stránce.</p>
+            </div>
+            <div class="manual-screens">
+            <figure class="manual-screen"><a href="../assets/prirucka/puvodni-opu.webp"><img src="../assets/prirucka/puvodni-opu.webp" width="1000" height="660" loading="lazy" decoding="async" alt="Původní testovací galerie s tlačítkem Zpět do OPULE vpravo dole."></a></figure>
+            </div>
+          </article>
+        </section>
+        <section class="manual-chapter" id="galerie" aria-labelledby="galerie-title">
+          <h2 id="galerie-title">Galerie a výběr</h2>
+          <article class="manual-task" id="kategorie">
+            <div class="manual-copy">
+              <h3>Kategorie</h3>
+              <p>Nad náhledy otevřete seznam <strong>Kategorie</strong> a vyberte požadovanou kategorii. Pro návrat použijte <strong>Všechny kategorie</strong>.</p>
+              <p class="manual-note">Vybrané položky při změně kategorie zůstanou ve výběru. Lišta ukáže, kolik jich je mimo zobrazení.</p>
+            </div>
+            <div class="manual-screens">
+            <figure class="manual-screen"><a href="../assets/prirucka/kategorie.webp"><img src="../assets/prirucka/kategorie.webp" width="1000" height="660" loading="lazy" decoding="async" alt="Galerie filtrovaná na kategorii Příroda."></a></figure>
+            </div>
+          </article>
+          <article class="manual-task" id="dalsi-soubory">
+            <div class="manual-copy">
+              <h3>Načtení další stránky</h3>
+              <p>Dole pod galerií zvolte <strong>Načíst další</strong>. Další soubory se připojí k již zobrazeným.</p>
+              <p class="manual-note">Pokračovat můžete ve stejné kategorii i se stávajícím výběrem.</p>
+            </div>
+            <div class="manual-screens">
+            <figure class="manual-screen"><a href="../assets/prirucka/dalsi.webp"><img src="../assets/prirucka/dalsi.webp" width="1000" height="660" loading="lazy" decoding="async" alt="Konec první stránky galerie s tlačítkem Načíst další."></a></figure>
+            </div>
+          </article>
+          <article class="manual-task" id="mys">
+            <div class="manual-copy">
+              <h3>Výběr myší a klávesnicí</h3>
+              <p>Kliknutí na náhled přepne výběr. Podržte levé tlačítko a přejeďte přes další náhledy. Pro souvislý rozsah klikněte na začátek a pak se stisknutým <kbd>Shift</kbd> na konec.</p>
+              <p class="manual-note">Čísla v náhledech ukazují pořadí výběru. <kbd>Alt</kbd> při kliknutí odebírá položku, <kbd>Alt</kbd> + <kbd>Shift</kbd> celý rozsah.</p>
+            </div>
+            <div class="manual-screens">
+            <figure class="manual-screen"><a href="../assets/prirucka/vyber-mysi.webp"><img src="../assets/prirucka/vyber-mysi.webp" width="1000" height="660" loading="lazy" decoding="async" alt="Čtyři vybrané náhledy s pořadovými čísly a lištou akcí."></a></figure>
+            </div>
+          </article>
+          <article class="manual-task" id="dotyk">
+            <div class="manual-copy">
+              <h3>Dotykový výběr a rozsah</h3>
+              <p>Klepnutím vyberte nebo odeberte jeden náhled. Pro rozsah podržte prst na prvním náhledu, uvolněte ho a klepněte na poslední.</p>
+              <p class="manual-note">Mezi krajními náhledy můžete odrolovat. Rozpracovaný rozsah ukončíte tlačítkem <strong>Zrušit</strong> v liště výzvy.</p>
+            </div>
+            <div class="manual-screens">
+            <figure class="manual-screen screen-portrait"><a href="../assets/prirucka/rozsah-zacatek.webp"><img src="../assets/prirucka/rozsah-zacatek.webp" width="390" height="790" loading="lazy" decoding="async" alt="Mobilní výzva Klepněte na konec rozsahu se zvýrazněným začátkem."></a></figure>
+            <figure class="manual-screen screen-portrait"><a href="../assets/prirucka/rozsah-hotovo.webp"><img src="../assets/prirucka/rozsah-hotovo.webp" width="390" height="790" loading="lazy" decoding="async" alt="Mobilní galerie s vybraným rozsahem a lištou akcí."></a></figure>
+            </div>
+          </article>
+          <article class="manual-task" id="vybrat-zobrazene">
+            <div class="manual-copy">
+              <h3>Vybrat nebo zrušit výběr</h3>
+              <p>Tlačítkem <strong>Vybrat zobrazené</strong> přidáte do výběru všechny načtené náhledy. Na počítači můžete v galerii použít i <kbd>Ctrl</kbd>/<kbd>⌘</kbd> + <kbd>A</kbd>.</p>
+              <p class="manual-note">Celý výběr zrušte tlačítkem <strong>Zrušit výběr</strong> v dolní liště. <kbd>Esc</kbd> nejdřív zavře otevřený panel nebo zruší rozpracovaný rozsah.</p>
+            </div>
+            <div class="manual-screens">
+            <figure class="manual-screen"><a href="../assets/prirucka/vybrat-vse.webp"><img src="../assets/prirucka/vybrat-vse.webp" width="1000" height="660" loading="lazy" decoding="async" alt="Galerie po použití Vybrat zobrazené se spodní lištou a počtem souborů."></a></figure>
+            </div>
+          </article>
+          <article class="manual-task" id="prohlizec">
+            <div class="manual-copy">
+              <h3>Prohlížení obrázků, videa a souborů</h3>
+              <p>Lupa v rohu náhledu otevře prohlížeč galerie. Tlačítko <strong>Zobrazit</strong> v liště výběru prochází jen vybrané soubory v jejich pořadí.</p>
+              <p class="manual-note">Použijte <strong>Předchozí</strong> a <strong>Další</strong> nebo šipky na klávesnici. Video má přehrávač, ZIP vlastní zástupný symbol. <strong>Otevřít originál</strong> otevře přímý odkaz v nové kartě.</p>
+            </div>
+            <div class="manual-screens">
+            <figure class="manual-screen"><a href="../assets/prirucka/prohlizec.webp"><img src="../assets/prirucka/prohlizec.webp" width="960" height="622" loading="lazy" decoding="async" alt="Prohlížeč obrázků s pořadím, šipkami a přímým odkazem."></a></figure>
+            <figure class="manual-screen"><a href="../assets/prirucka/prohlizec-video.webp"><img src="../assets/prirucka/prohlizec-video.webp" width="960" height="622" loading="lazy" decoding="async" alt="Video v prohlížeči s ovládáním přehrávání."></a></figure>
+            <figure class="manual-screen"><a href="../assets/prirucka/prohlizec-soubor.webp"><img src="../assets/prirucka/prohlizec-soubor.webp" width="960" height="622" loading="lazy" decoding="async" alt="ZIP v prohlížeči s odkazem Otevřít originál."></a></figure>
+            </div>
+          </article>
+        </section>
+        <section class="manual-chapter" id="akce" aria-labelledby="akce-title">
+          <h2 id="akce-title">Akce nad výběrem</h2>
+          <article class="manual-task" id="kopirovat">
+            <div class="manual-copy">
+              <h3>Kopírování odkazů z galerie</h3>
+              <p>Vyberte soubory, otevřete <strong>Kopírovat</strong>, zvolte formát a stiskněte <strong>Kopírovat výběr</strong>. Vložte výsledek třeba do příspěvku na Okounu.</p>
+              <p class="manual-note">URL jsou přímé odkazy. <strong>Obrázky</strong> a <strong>Odkazy</strong> používají HTML šablony OPU. Během otevřeného panelu můžete dál měnit výběr.</p>
+            </div>
+            <div class="manual-screens">
+            <figure class="manual-screen"><a href="../assets/prirucka/kopirovat.webp"><img src="../assets/prirucka/kopirovat.webp" width="1000" height="660" loading="lazy" decoding="async" alt="Výběr tří obrázků s otevřeným panelem Kopírovat a formátem Markdown."></a></figure>
+            </div>
+          </article>
+          <article class="manual-task" id="presunout">
+            <div class="manual-copy">
+              <h3>Přesun do kategorie</h3>
+              <p>Vyberte soubory, stiskněte <strong>Přesunout</strong>, vyberte <strong>Cílovou kategorii</strong> a použijte <strong>Přesunout výběr</strong>.</p>
+              <p class="manual-note">Po potvrzení přesunu OPU obnoví galerii. Volba <strong>Nezařazené</strong> odstraní zařazení do kategorie.</p>
+            </div>
+            <div class="manual-screens">
+            <figure class="manual-screen"><a href="../assets/prirucka/presunout.webp"><img src="../assets/prirucka/presunout.webp" width="1000" height="660" loading="lazy" decoding="async" alt="Panel Přesunout s cílovou kategorií Ilustrace."></a></figure>
+            </div>
+          </article>
+          <article class="manual-task" id="stahnout">
+            <div class="manual-copy">
+              <h3>Hromadné stažení ZIP</h3>
+              <p>Vyberte soubory a stiskněte <strong>Stáhnout</strong>. Po přípravě archivu použijte odkaz <strong>Uložit ZIP</strong>.</p>
+              <p class="manual-note">Archiv obsahuje vybrané soubory. Odkaz k uložení se objeví přímo v galerii nad lištou výběru.</p>
+            </div>
+            <div class="manual-screens">
+            <figure class="manual-screen"><a href="../assets/prirucka/stahnout.webp"><img src="../assets/prirucka/stahnout.webp" width="1000" height="660" loading="lazy" decoding="async" alt="Potvrzení o připraveném archivu a odkaz Uložit ZIP."></a></figure>
+            </div>
+          </article>
+          <article class="manual-task" id="smazat">
+            <div class="manual-copy">
+              <h3>Trvalé smazání na OPU</h3>
+              <p>Vyberte soubory a stiskněte <strong>Smazat</strong>. Zkontrolujte počet a náhledy a potvrďte <strong>Smazat nevratně</strong>.</p>
+              <p class="manual-note">Potvrzení upozorní i na vybrané soubory mimo zobrazení. <strong>Zrušit</strong> vás vrátí do galerie bez smazání.</p>
+            </div>
+            <div class="manual-screens">
+            <figure class="manual-screen"><a href="../assets/prirucka/smazat.webp"><img src="../assets/prirucka/smazat.webp" width="460" height="276" loading="lazy" decoding="async" alt="Potvrzovací dialog trvalého smazání se třemi ukázkovými náhledy."></a></figure>
+            </div>
+          </article>
+        </section>
+        <section class="manual-chapter" id="nahravani" aria-labelledby="nahravani-title">
+          <h2 id="nahravani-title">Nahrávání a sdílení</h2>
+          <article class="manual-task" id="rychle">
+            <div class="manual-copy">
+              <h3>Rychlé nahrání</h3>
+              <p>Stiskněte <strong>Nahrát</strong> vpravo nahoře nebo otevřete <strong>Nahrávání → Rychlé nahrání</strong> a stiskněte <strong>Vybrat a nahrát soubory</strong>.</p>
+              <p class="manual-note"><strong>Formát výstupu</strong> určuje, jaký typ odkazu se nabídne po nahrání. Platí pro obě rychlé cesty. Nastavení rozměrů a obrazového formátu přebírá rychlé nahrání z OPU.</p>
+            </div>
+            <div class="manual-screens">
+            <figure class="manual-screen screen-portrait"><a href="../assets/prirucka/rychle.webp"><img src="../assets/prirucka/rychle.webp" width="390" height="335" loading="lazy" decoding="async" alt="Rychlé nahrání s uloženou volbou formátu Markdown a tlačítkem pro výběr souborů."></a></figure>
+            </div>
+          </article>
+          <article class="manual-task" id="fronta">
+            <div class="manual-copy">
+              <h3>Přidání do fronty, pořadí a kategorie</h3>
+              <p>Otevřete <strong>Nahrávání → S úpravami → Přidat</strong> a vyberte soubory. Pořadí měňte tažením za úchyt se šipkami nebo klávesami <kbd>↑</kbd>/<kbd>↓</kbd> na úchytu.</p>
+              <p class="manual-note">Nahoře zvolte <strong>Kategorii OPU</strong> pro celou dávku. <strong>Nahrát</strong> ve frontě odešle připravené soubory. Přepnutí do rychlého režimu si rozpracovanou frontu pamatuje.</p>
+            </div>
+            <div class="manual-screens">
+            <figure class="manual-screen screen-portrait"><a href="../assets/prirucka/fronta.webp"><img src="../assets/prirucka/fronta.webp" width="366" height="677" loading="lazy" decoding="async" alt="Pokročilá fronta s kategorií, seřazenými soubory a velikostmi před odesláním."></a></figure>
+            </div>
+          </article>
+          <article class="manual-task" id="odebrat">
+            <div class="manual-copy">
+              <h3>Odebrání souboru a vyprázdnění fronty</h3>
+              <p>Křížek u řádku odebere jeden soubor. Koš vedle tlačítka <strong>Nahrát</strong> vyprázdní frontu po potvrzení.</p>
+              <p class="manual-note">Odebráním zahodíte rozpracované úpravy dané položky. Již nahrané soubory na OPU zůstanou.</p>
+            </div>
+            <div class="manual-screens">
+            <figure class="manual-screen"><a href="../assets/prirucka/fronta-odstranit.webp"><img src="../assets/prirucka/fronta-odstranit.webp" width="354" height="170" loading="lazy" decoding="async" alt="Potvrzení Vyprázdnit frontu s možností zrušit nebo odstranit celý koncept."></a></figure>
+            </div>
+          </article>
+          <article class="manual-task" id="zmenseni-pri-pridani">
+            <div class="manual-copy">
+              <h3>Zmenšení velkých fotek před zařazením</h3>
+              <p>Ve frontě zapněte <strong>Zmenšit při přidání</strong> a nastavte maximum delší strany, třeba <strong>3000 px</strong>. Pak vyberte soubory.</p>
+              <p class="manual-note">Volba platí i v <strong>Nastavení → OPULE</strong>. Menší soubory zůstanou beze změny. U zmenšených položek se další úpravy dělají z menší kopie. Původní soubor v zařízení se nemění.</p>
+            </div>
+            <div class="manual-screens">
+            <figure class="manual-screen screen-portrait"><a href="../assets/prirucka/zmenseni-pri-pridani.webp"><img src="../assets/prirucka/zmenseni-pri-pridani.webp" width="366" height="581" loading="lazy" decoding="async" alt="Zapnuté zmenšení při přidání na 1600 px, upravená fotka a animace ponechaná beze změny."></a></figure>
+            </div>
+          </article>
+          <article class="manual-task" id="orez">
+            <div class="manual-copy">
+              <h3>Ořez obrázku</h3>
+              <p>U JPEG, statického PNG nebo WebP stiskněte ikonu ořezu. Přetáhněte výběr nebo jeho rohy a potvrďte <strong>Použít ořez</strong>.</p>
+              <p class="manual-note">Při dalším otevření se výběr obnoví. <strong>Zrušit</strong> ponechá poslední uložený stav.</p>
+            </div>
+            <div class="manual-screens">
+            <figure class="manual-screen screen-portrait"><a href="../assets/prirucka/orez.webp"><img src="../assets/prirucka/orez.webp" width="390" height="790" loading="lazy" decoding="async" alt="Mobilní editor ořezu s vyznačenými rohy a tlačítkem Použít ořez."></a></figure>
+            </div>
+          </article>
+          <article class="manual-task" id="rozmery">
+            <div class="manual-copy">
+              <h3>Rozměry, formát a kvalita</h3>
+              <p>Ikona posuvníků otevře <strong>Rozměry a formát</strong>. Vyberte předvolbu delší strany (2048, 1600, 1280, 1024 nebo 640 px) nebo nastavte vlastní rozměry.</p>
+              <p class="manual-note">Poměr stran je při vlastních rozměrech standardně zamčený a zvětšení vypnuté. Formát můžete zachovat nebo zvolit JPEG, PNG či WebP. JPEG a WebP mají nastavení kvality. Pro průhledné plochy v JPEG vyberte barvu pozadí.</p>
+            </div>
+            <div class="manual-screens">
+            <figure class="manual-screen screen-portrait"><a href="../assets/prirucka/vystup-predvolby.webp"><img src="../assets/prirucka/vystup-predvolby.webp" width="354" height="388" loading="lazy" decoding="async" alt="Editor s předvolbou 1280 px, formátem WebP a posuvníkem kvality."></a></figure>
+            <figure class="manual-screen screen-portrait"><a href="../assets/prirucka/vystup-vlastni.webp"><img src="../assets/prirucka/vystup-vlastni.webp" width="354" height="574" loading="lazy" decoding="async" alt="Vlastní rozměry se zámkem poměru stran a barvou pozadí pro JPEG."></a></figure>
+            </div>
+          </article>
+          <article class="manual-task" id="davka-a-obnova">
+            <div class="manual-copy">
+              <h3>Použití nastavení na dávku a vrácení úprav</h3>
+              <p><strong>Použít</strong> změní jeden soubor. <strong>Použít na všechny</strong> použije stejné nastavení výstupu na upravitelné soubory a zachová jejich jednotlivé ořezy.</p>
+              <p class="manual-note">Kulatá šipka vrátí originál nebo kopii zmenšenou při přidání. Animované GIF/WebP, APNG a nepodporované typy zůstanou ve frontě beze změny.</p>
+            </div>
+            <div class="manual-screens">
+            <figure class="manual-screen"><a href="../assets/prirucka/vystup-obnovit.webp"><img src="../assets/prirucka/vystup-obnovit.webp" width="340" height="103" loading="lazy" decoding="async" alt="Upravená položka s rozměry, formátem, velikostí a kulatou šipkou pro obnovu."></a></figure>
+            </div>
+          </article>
+          <article class="manual-task" id="vysledky">
+            <div class="manual-copy">
+              <h3>Výsledky, velikost sdíleného souboru a pořadí</h3>
+              <p>Pod názvem potvrzeného souboru uvidíte velikost, kterou stáhne čtenář. Vlevo je úchyt pro změnu pořadí před hromadným kopírováním.</p>
+              <p class="manual-note">Fronta ukazuje velikost místní kopie. Výsledky ukazují KB nebo MB z odkazu na OPU. Po zpracování na serveru se tyto hodnoty mohou lišit.</p>
+            </div>
+            <div class="manual-screens">
+            <figure class="manual-screen screen-portrait"><a href="../assets/prirucka/vysledky.webp"><img src="../assets/prirucka/vysledky.webp" width="368" height="512" loading="lazy" decoding="async" alt="Dva potvrzené soubory s náhledy, velikostmi, úchyty a tlačítky pro kopírování."></a></figure>
+            </div>
+          </article>
+          <article class="manual-task" id="vysledky-kopirovani">
+            <div class="manual-copy">
+              <h3>Kopírování z výsledků</h3>
+              <p>Zvolte <strong>Formát výstupu</strong>. Zkopírujte jednu položku nebo použijte <strong>Kopírovat vše</strong> a vložte připravené odkazy do příspěvku.</p>
+              <p class="manual-note">Hromadné kopírování používá pořadí na obrazovce. Změna formátu ve výsledcích je jen pro tuto dávku.</p>
+            </div>
+            <div class="manual-screens">
+            <figure class="manual-screen screen-portrait"><a href="../assets/prirucka/vysledky-kopirovat.webp"><img src="../assets/prirucka/vysledky-kopirovat.webp" width="368" height="662" loading="lazy" decoding="async" alt="Výsledky přepnuté na Markdown s náhledy výstupu a tlačítkem Kopírovat vše."></a></figure>
+            </div>
+          </article>
+          <article class="manual-task" id="potvrzeni">
+            <div class="manual-copy">
+              <h3>Částečný nebo nejistý výsledek</h3>
+              <p>Zkontrolujte počet potvrzených souborů a zprávu od OPU. Kopírovat lze jen potvrzené odkazy, které OPU poskytlo.</p>
+              <p class="manual-note">U nejistého výsledku zkontrolujte galerii před opakováním. Soubor mohl být uložený, i když se potvrzení nevrátilo.</p>
+            </div>
+            <div class="manual-screens">
+            <figure class="manual-screen screen-portrait"><a href="../assets/prirucka/vysledky-castecne.webp"><img src="../assets/prirucka/vysledky-castecne.webp" width="368" height="404" loading="lazy" decoding="async" alt="Výsledky s jedním potvrzeným souborem ze dvou a upozorněním na odmítnutí."></a></figure>
+            </div>
+          </article>
+        </section>
+        <section class="manual-chapter" id="nastaveni" aria-labelledby="nastaveni-title">
+          <h2 id="nastaveni-title">Nastavení</h2>
+          <article class="manual-task" id="nahledy">
+            <div class="manual-copy">
+              <h3>Velikost a zobrazení náhledů</h3>
+              <p>Otevřete <strong>Nastavení → OPULE</strong>. Zvolte <strong>Velikost náhledů</strong> a v poli <strong>Zobrazení náhledů</strong> vyberte oříznutí nebo celý obrázek.</p>
+              <p class="manual-note">Volby se projeví hned v galerii a uloží se v tomto prohlížeči.</p>
+            </div>
+            <div class="manual-screens">
+            <figure class="manual-screen"><a href="../assets/prirucka/nastaveni-nahledy.webp"><img src="../assets/prirucka/nastaveni-nahledy.webp" width="496" height="282" loading="lazy" decoding="async" alt="Místní nastavení s malými náhledy a zobrazením celého obrázku."></a></figure>
+            </div>
+          </article>
+          <article class="manual-task" id="vzhled">
+            <div class="manual-copy">
+              <h3>Světlý, tmavý a systémový vzhled</h3>
+              <p>V poli <strong>Vzhled</strong> vyberte <strong>Světlý</strong>, černo-oranžový <strong>Tmavý</strong> nebo <strong>Podle systému</strong>.</p>
+            </div>
+            <div class="manual-screens">
+            <figure class="manual-screen"><a href="../assets/prirucka/nastaveni-vzhled.webp"><img src="../assets/prirucka/nastaveni-vzhled.webp" width="496" height="282" loading="lazy" decoding="async" alt="Panel místních nastavení v černo-oranžovém tmavém vzhledu."></a></figure>
+            </div>
+          </article>
+          <article class="manual-task" id="ucet">
+            <div class="manual-copy">
+              <h3>Počet souborů na stránku</h3>
+              <p>V části <strong>Účet OPU</strong> změňte <strong>Počet souborů na stránku</strong> a stiskněte <strong>Uložit na OPU</strong>.</p>
+              <p class="manual-note">Tato volba mění nastavení účtu na OPU. Z toho vychází počet položek, které načte i galerie OPULE.</p>
+            </div>
+            <div class="manual-screens">
+            <figure class="manual-screen"><a href="../assets/prirucka/nastaveni-ucet.webp"><img src="../assets/prirucka/nastaveni-ucet.webp" width="496" height="234" loading="lazy" decoding="async" alt="Účet OPU s výběrem počtu souborů a tlačítkem Uložit na OPU."></a></figure>
+            </div>
+          </article>
+          <article class="manual-task" id="sablony">
+            <div class="manual-copy">
+              <h3>Výstupní šablony účtu</h3>
+              <p>V části <strong>Účet OPU</strong> rozbalte <strong>Výstupní šablony</strong>, upravte existující HTML, Markdown nebo URL šablonu a použijte <strong>Uložit na OPU</strong>.</p>
+              <p class="manual-note">Formáty kopírování vycházejí z těchto šablon. Po změně šablon pracujte s nově načtenou galerií, aby odkazy odpovídaly aktuálnímu nastavení.</p>
+            </div>
+            <div class="manual-screens">
+            <figure class="manual-screen screen-portrait"><a href="../assets/prirucka/nastaveni-sablony.webp"><img src="../assets/prirucka/nastaveni-sablony.webp" width="496" height="719" loading="lazy" decoding="async" alt="Rozbalený formulář výstupních šablon v nastavení účtu OPU."></a></figure>
+            </div>
+          </article>
+        </section>
+      </div>
+    </div>
+  </main>
+  <footer><a href="#nahoru">Nahoru</a><a href="https://github.com/hanenashi/OPULE/issues">Chyby a nápady</a></footer>
+</body>
+</html>
