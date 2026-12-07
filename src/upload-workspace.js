@@ -5,6 +5,7 @@
 
   O.createUploadWorkspace = function (upload, root) {
     const editCrop = O.createCropEditor(root);
+    const { defaults, inspect, prepare } = O.imageOutput;
     const section = el('section', 'upload-workspace');
     section.id = 'opule-upload';
     const heading = el('h1', 'heading', 'Nahrávání');
@@ -47,6 +48,23 @@
     section.append(heading, modes, simple, edit);
 
     const entries = [];
+    let inspections = Promise.resolve();
+    const formatNumber = new Intl.NumberFormat('cs-CZ');
+    const editOutput = O.createOutputEditor(root, async (reference, settings, all, signal) => {
+      await inspections;
+      const targets = all ? entries.filter(entry => entry.image?.compatible) : [reference];
+      const prepared = [];
+      for (const entry of targets) {
+        if (signal.aborted) return;
+        prepared.push([entry, await prepare(entry.file, entry.image, entry.crop, settings)]);
+      }
+      if (signal.aborted) return;
+      for (const [entry, rendered] of prepared) {
+        entry.settings = settings;
+        entry.rendered = rendered;
+        entry.update();
+      }
+    });
     const bindOrder = O.createQueueOrder(list, (from, to) => {
       const [entry] = entries.splice(from, 1);
       entries.splice(to, 0, entry);
@@ -95,10 +113,12 @@
       const row = el('li');
       const handle = button('↕', 'queue-handle');
       handle.setAttribute('aria-label', `Přesunout ${file.name}`);
-      const entry = { file, row };
+      const entry = { file, row, crop: null, settings: defaults };
       const thumb = el('div', 'queue-thumb');
       function updatePreview(imageFile) {
+        if (entry.previewFile === imageFile) return;
         if (entry.preview) URL.revokeObjectURL(entry.preview);
+        entry.previewFile = imageFile;
         entry.preview = URL.createObjectURL(imageFile);
         const image = el('img');
         image.src = entry.preview;
@@ -106,12 +126,15 @@
         image.draggable = false;
         thumb.replaceChildren(image);
       }
-      if (file.type.startsWith('image/') || O.cropType(file)) {
+      if (file.type.startsWith('image/')) {
         updatePreview(file);
       } else {
         thumb.textContent = file.name.split('.').pop().slice(0, 4).toUpperCase();
       }
+      const description = el('div', 'queue-description');
       const name = el('span', 'queue-name', file.name);
+      const details = el('span', 'queue-details', `Načítám… · ${formatNumber.format(file.size)} B`);
+      description.append(name, details);
       const removeButton = button('Odebrat', 'plain queue-remove');
       removeButton.setAttribute('aria-label', `Odebrat ${file.name}`);
       removeButton.addEventListener('click', () => {
@@ -122,31 +145,57 @@
       });
       bindOrder(handle, row);
       const fileActions = el('div', 'queue-row-actions');
-      if (O.cropType(file)) {
-        const crop = button('Oříznout', 'plain queue-crop');
-        crop.setAttribute('aria-label', `Oříznout ${file.name}`);
-        const reset = button('Obnovit originál', 'plain queue-crop');
-        reset.setAttribute('aria-label', `Obnovit originál ${file.name}`);
-        reset.hidden = true;
-        crop.addEventListener('click', () => {
-          editCrop(file, entry.crop?.region, crop, result => {
-            entry.crop = result;
-            updatePreview(result.file);
-            reset.hidden = false;
-          });
+      const crop = button('Oříznout', 'plain queue-crop');
+      crop.setAttribute('aria-label', `Oříznout ${file.name}`);
+      const output = button('Výstup', 'plain queue-output');
+      output.setAttribute('aria-label', `Rozměry a formát ${file.name}`);
+      const reset = button('Obnovit originál', 'plain queue-reset');
+      reset.setAttribute('aria-label', `Obnovit originál ${file.name}`);
+      crop.hidden = output.hidden = reset.hidden = true;
+      crop.addEventListener('click', () => {
+        editCrop(file, entry.crop, crop, async (region, isActive) => {
+          const rendered = await prepare(file, entry.image, region, entry.settings);
+          if (!isActive()) return;
+          entry.crop = region;
+          entry.rendered = rendered;
+          entry.update();
         });
-        reset.addEventListener('click', () => {
-          entry.crop = null;
-          updatePreview(file);
-          reset.hidden = true;
-          crop.focus();
-        });
-        fileActions.append(crop, reset);
-      }
+      });
+      output.addEventListener('click', () => editOutput(entry, output));
+      reset.addEventListener('click', () => {
+        entry.crop = null;
+        entry.settings = defaults;
+        entry.rendered = null;
+        entry.update();
+        crop.focus();
+      });
+      entry.update = () => {
+        const { image, rendered } = entry;
+        const current = rendered?.file || file;
+        if (image.compatible) {
+          const result = rendered || image;
+          details.textContent = `${result.width} × ${result.height} px · ${result.format.toUpperCase()} · ${formatNumber.format(current.size)} B`;
+          updatePreview(current);
+        } else {
+          details.textContent = `${image.label} · ${formatNumber.format(file.size)} B`;
+        }
+        crop.hidden = output.hidden = !image.compatible;
+        reset.hidden = !entry.crop && entry.settings === defaults;
+      };
+      fileActions.append(crop, output, reset);
       fileActions.append(removeButton);
-      row.append(handle, thumb, name, fileActions);
+      row.append(handle, thumb, description, fileActions);
       entries.push(entry);
       list.append(row);
+      inspections = inspections.then(async () => {
+        if (!row.isConnected) return;
+        try {
+          entry.image = await inspect(file);
+        } catch {
+          entry.image = { compatible: false, label: 'Soubor nelze načíst · bez úprav' };
+        }
+        if (row.isConnected) entry.update();
+      });
     }
 
     input.addEventListener('change', () => {
@@ -156,8 +205,9 @@
     });
     submit.addEventListener('click', () => {
       const submitted = [...entries];
-      upload.submit(submitted.map(entry => entry.crop?.file || entry.file), {
+      upload.submit(submitted.map(entry => entry.rendered?.file || entry.file), {
         opener: add,
+        preserve: true,
         category: category.value === defaultCategory ? null : category.value,
         onSubmitted: () => {
           for (const entry of submitted) remove(entry);

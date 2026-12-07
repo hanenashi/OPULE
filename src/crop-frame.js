@@ -18,7 +18,7 @@
   async function initialize(event) {
     const { data, source, origin, ports } = event;
     if (source !== parent || origin !== parentOrigin || data?.kind !== 'opule-crop' ||
-        !(data.file instanceof File) || !['image/jpeg', 'image/png'].includes(data.type) || !ports[0]) return;
+        !(data.file instanceof File) || !ports[0]) return;
     window.removeEventListener('message', initialize);
     const [port] = ports;
     const original = new Image();
@@ -74,19 +74,9 @@
       return;
     }
 
-    port.onmessage = async ({ data: request }) => {
+    port.onmessage = ({ data: request }) => {
       if (request !== 'export') return;
-      try {
-        const region = readRegion();
-        const width = Math.max(1, Math.round(region.width * original.naturalWidth));
-        const height = Math.max(1, Math.round(region.height * original.naturalHeight));
-        const canvas = await selection.$toCanvas({ width, height });
-        const blob = await new Promise(resolve => canvas.toBlob(resolve, data.type, 0.95));
-        if (!blob || blob.type !== data.type) throw new Error('Crop encoding failed');
-        port.postMessage({ status: 'result', blob, region });
-      } catch {
-        port.postMessage({ status: 'export-error' });
-      }
+      port.postMessage({ status: 'result', region: readRegion() });
     };
     port.postMessage({ status: 'ready' });
   }

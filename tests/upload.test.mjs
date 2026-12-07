@@ -8,14 +8,18 @@ const sources = ['native.js', 'native-upload.js'].map(name =>
   readFileSync(new URL(`../src/${name}`, import.meta.url), 'utf8'));
 const files = ['first file', 'second file'];
 
-function setup({ action = '/opupload.php', failure = false, signedIn = true, receipts = [], alert = '' } = {}) {
+function setup({ action = '/opupload.php', failure = false, signedIn = true, receipts = [], alert = '', preserveAvailable = true } = {}) {
   const calls = [];
   const defaults = { sizep: '2', outputf: 'jpeg', kategorie: '1', tl_odeslat: 'Nahrát' };
   const input = { name: signedIn ? 'obrazek[]' : 'obrazek[0]', multiple: signedIn, matches: () => false };
   const submit = { matches: () => false, hasAttribute: () => false };
   const form = {
     method: 'post', enctype: 'multipart/form-data', getAttribute: () => action,
-    querySelector: selector => selector.startsWith('input#obrazek') ? input : submit
+    querySelector(selector) {
+      if (selector.startsWith('input#obrazek')) return input;
+      if (selector.startsWith('input#tl_odeslat')) return submit;
+      return preserveAvailable ? {} : null;
+    }
   };
   const context = vm.createContext({
     URL, AbortSignal, location: { href: `${origin}/?page=userpanel` },
@@ -100,4 +104,16 @@ test('an edit batch uses only a category still offered by OPU', async () => {
   assert.equal(calls[1].options.body.get('kategorie'), '2');
   await assert.rejects(upload(files, '7'), /kategorie/);
   assert.equal(calls.filter(call => call.options.method === 'POST').length, 1);
+});
+
+test('staged uploads require native keep and auto while quick uploads keep their own defaults', async () => {
+  const { upload, calls } = setup();
+  await upload(files, null, true);
+  await upload(files);
+  assert.deepEqual(calls.filter(call => call.options.method === 'POST').map(call => [
+    call.options.body.get('sizep'), call.options.body.get('outputf')
+  ]), [['0', 'auto'], ['2', 'jpeg']]);
+  const unavailable = setup({ preserveAvailable: false });
+  await assert.rejects(unavailable.upload(files, null, true), /zachování/);
+  assert.equal(unavailable.calls.length, 1);
 });

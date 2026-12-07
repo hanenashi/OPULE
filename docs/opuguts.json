@@ -178,6 +178,13 @@
     "lostResponseMayFollowSavedUpload": true,
     "truncatedRequestObservation": "one half-body request; no new gallery links at about 2 and 7 seconds; not a universal guarantee",
     "beyondLastPageStatus": 404,
+    "keepSizeAutoReadback": {
+      "observedDateJST": "2026-12-07",
+      "sizep": "0",
+      "outputf": "auto",
+      "verifiedBy": ["HTTP MIME", "decoded dimensions", "SHA-256"],
+      "byteIdenticalSamples": { "jpeg": [83, 57], "png": [103, 69], "webp": [121, 81] }
+    },
     "resizedAnimatedGIF": {
       "requestedWidth": 640,
       "actualSize": [

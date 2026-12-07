@@ -62,9 +62,11 @@ const server = http.createServer(async (request, response) => {
         }).formData();
         const files = submitted.getAll('obrazek[]');
         const category = submitted.get('kategorie');
+        const keep = submitted.get('sizep') === '0' && submitted.get('outputf') === 'auto';
         if (!files.length || files.some(file => !(file instanceof File) || !file.name) ||
             !Object.hasOwn(uploadCategories, category) ||
-            Object.entries(uploadDefaults).some(([name, value]) => name !== 'kategorie' && submitted.get(name) !== value)) {
+            submitted.get('tl_odeslat') !== uploadDefaults.tl_odeslat ||
+            (!keep && (submitted.get('sizep') !== uploadDefaults.sizep || submitted.get('outputf') !== uploadDefaults.outputf))) {
           return send(400, 'text/plain', 'Unexpected fixture upload');
         }
         const receipts = [];

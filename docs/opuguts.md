@@ -265,6 +265,7 @@ template and category-setting submissions remain untested.
 | Cookie metadata | Separate native-form HTTP login; session cookie attributes above. |
 | Local batch | Two PNGs selected through native chooser; two previews and two receipts. |
 | JPEG / 640 resize | 1600x1000 PNG became JPEG 640x400; 320x240 PNG became JPEG 320x240 (no upscale). HTTP-decoded dimensions. |
+| Keep size / Auto, 2026-12-07 | The signed-in native uploader on Pixel accepted Canvas-prepared JPEG 83×57, PNG 103×69 and WebP 121×81 in one batch with `sizep=0` and `outputf=auto`. All three returned HTTP 200 and matched input MIME, decoded dimensions and SHA-256. |
 | Result Markdown copy | Both uploaded images present; prior clipboard restored. |
 | Gallery ordered copy | Selection overlays 1/2 and copied URL order followed click order. Selection cleared afterward. |
 | Star | Test image `.box` -> `.boxtop` -> `.box`, inactive restored. |
@@ -277,6 +278,7 @@ template and category-setting submissions remain untested.
 | Rejected URL | FAQ HTML rejected with custom alert, uploader restored, zero receipts. |
 
 The baseline six and subsequent deeper samples total 18 receipt-backed uploads.
+The 2026-12-07 preservation probe added three synthetic uploads.
 See the matrix for individual deeper cases, including animation/conversion
 limitations: native 640 resizing flattened the GIF, left the animated WebP at
 800x600, and transparent PNG-to-JPEG retained hidden red RGB rather than filling

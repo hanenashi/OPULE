@@ -1,0 +1,50 @@
+import test from 'node:test';
+import assert from 'node:assert/strict';
+import { readFileSync } from 'node:fs';
+import vm from 'node:vm';
+
+const context = vm.createContext({
+  Opule: {},
+  createImageBitmap: async () => ({ width: 900, height: 1800, close() {} })
+});
+vm.runInContext(readFileSync(new URL('../src/image-output.js', import.meta.url), 'utf8'), context);
+const { cropRect, outputSize, defaults, inspect, prepare } = context.Opule.imageOutput;
+const plain = object => ({ ...object });
+
+test('longest-edge presets retain proportions and do not enlarge small images', () => {
+  const photo = { width: 3000, height: 1500 };
+  const portrait = { width: 900, height: 1800 };
+  for (const edge of [2048, 1600, 1280, 1024, 640]) {
+    assert.deepEqual(plain(outputSize(photo, { ...defaults, resize: String(edge) })), { width: edge, height: edge / 2 });
+  }
+  assert.deepEqual(plain(outputSize(portrait, { ...defaults, resize: '2048' })), portrait);
+  assert.deepEqual(plain(outputSize(portrait, { ...defaults, resize: '2048', upscale: true })), { width: 1024, height: 2048 });
+});
+
+test('custom dimensions are calculated from each crop and use the last edited axis', () => {
+  const crop = cropRect({ width: 2400, height: 1600 }, { x: .25, y: .25, width: .5, height: .5 });
+  assert.deepEqual(plain(crop), { x: 600, y: 400, width: 1200, height: 800 });
+  const settings = { ...defaults, resize: 'custom', width: 600, height: 250, axis: 'height' };
+  assert.deepEqual(plain(outputSize(crop, settings)), { width: 375, height: 250 });
+  assert.deepEqual(plain(outputSize(crop, { ...settings, lock: false, width: 1500 })), { width: 1200, height: 250 });
+  assert.throws(() => outputSize(crop, { ...settings, width: 0 }), /rozměry/);
+});
+
+test('animated WebP, GIF and animated PNG are excluded from the editor', async () => {
+  const webp = Buffer.alloc(30);
+  webp.write('RIFF', 0); webp.write('WEBPVP8X', 8); webp[20] = 2;
+  const apng = Buffer.from([137, 80, 78, 71, 13, 10, 26, 10, 0, 0, 0, 0, 97, 99, 84, 76, 0, 0, 0, 0]);
+  for (const [bytes, label] of [[webp, /Animovaný WebP/], [apng, /Animovaný PNG/], [Buffer.from('GIF89a'), /GIF/]]) {
+    const result = await inspect(new Blob([bytes]));
+    assert.equal(result.compatible, false);
+    assert.match(result.label, label);
+  }
+});
+
+test('original settings return the exact original file without encoding', async () => {
+  const input = new Blob([Buffer.from([255, 216, 255])], { type: 'image/jpeg' });
+  const info = await inspect(input);
+  const result = await prepare(input, info, null, { ...defaults, resize: '2048' });
+  assert.equal(result.file, input);
+  assert.deepEqual([result.width, result.height, result.format], [900, 1800, 'jpeg']);
+});

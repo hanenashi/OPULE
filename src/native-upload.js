@@ -40,7 +40,9 @@
       const value = control.dataset.kategorie, label = control.textContent.trim();
       if (/^\d*$/.test(value) && label) categories.set(value, label);
     }
-    return { processor, body, categories };
+    const canPreserve = form.querySelector('input[name="sizep"][value="0"]:not(:disabled)') &&
+      form.querySelector('input[name="outputf"][value="auto"]:not(:disabled)');
+    return { processor, body, categories, canPreserve };
   }
 
   async function readCategories() {
@@ -78,8 +80,13 @@
     return { receipts, alert, uncertain: receipts.length < submitted };
   }
 
-  async function upload(files, category = null) {
-    const { processor, body, categories } = await readForm();
+  async function upload(files, category = null, preserve = false) {
+    const { processor, body, categories, canPreserve } = await readForm();
+    if (preserve) {
+      if (!canPreserve) throw new Error('OPU nenabízí zachování místně připravených souborů.');
+      body.set('sizep', '0');
+      body.set('outputf', 'auto');
+    }
     if (category !== null) {
       if (!categories.has(category)) throw new Error('Vybraná kategorie už na OPU není dostupná.');
       body.set('kategorie', category);

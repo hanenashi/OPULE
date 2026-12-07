@@ -1,6 +1,6 @@
 # OPULE handoff
 
-Updated: 2026-12-07 JST. Phase: first gallery extension prototype and verification.
+Updated: 2026-12-07 JST. Phase: extension development, current test build 0.1.15.
 
 ## Owner decisions
 
@@ -532,3 +532,39 @@ README stay deferred. Do not automatically begin another feature.
   light and system theme behavior. Copy/Move and touch-range regressions
   passed. Physical Pixel testing remains pending.
 - Test ZIP `artifacts/opule-0.1.14.zip`.
+
+## Resize, output format and compression, 0.1.15
+
+- The owner authorized this advanced-upload slice and reserved website
+  publication for separate approval. The queue now offers original dimensions,
+  longest-edge presets and custom pixels, with aspect lock on and upscaling off
+  by default. It offers original format, JPEG, PNG and WebP plus lossy quality
+  and a JPEG matte. Dimensions, format and exact output bytes appear in each row.
+- `src/image-output.js` handles inspection and Canvas rendering. The existing
+  Cropper frame returns coordinates, and `src/upload-workspace.js` keeps the
+  original, crop, output settings and prepared file. Batch apply preserves each
+  crop and uses each image's aspect ratio. Cancel preserves the staged output.
+  Restore clears edits and restores the exact original. There are no new dependencies.
+- Signed-in live OPU testing through the native uploader on Pixel returned three
+  synthetic Canvas outputs byte-for-byte with Keep size and Auto. Confirmed JPEG
+  83×57, PNG 103×69 and WebP 121×81 by HTTP MIME, decoded dimensions and SHA-256.
+  The three samples remain on OPU. Advanced requests use this option pair, and
+  quick requests use the existing native defaults.
+- The installed Chromium extension sent a 640×480 JPEG, a 640×480 transparent
+  WebP, and a byte-identical restored PNG, animated GIF and animated WebP in one
+  HTTPS multipart request to the isolated fixture. Inspected the file signatures,
+  dimensions, alpha and form values from the request. A separate quick upload in
+  the same harness sent its original input and the fixture's 640/JPEG defaults.
+- Chromium touch layouts at 320px and 390px portrait, 800×320 landscape and
+  1200×900 desktop passed, including light and black-orange themes. Browser
+  checks covered repeated edits from the original, ratio lock, custom dimensions,
+  batch application, retained crop, JPEG matte, cancellation and restoration.
+  JPEG and WebP quality changes affected encoded size, and queue byte counts
+  matched the resulting files.
+  Crop, staging, quick upload, result order, header, selection range and panel
+  regression checks passed. All 37 Node tests and the workflow checker passed.
+- Canvas re-encoding can strip metadata and is capped at 16,384 px per axis and
+  64 megapixels. GIF, animated WebP, APNG and unsupported files pass through.
+  Installed v0.1.15 testing on physical Pixel is pending. The next owner check
+  is the compact output editor and a mixed staged upload on Pixel. Tags, captions
+  and synchronization remain deferred. Test ZIP `artifacts/opule-0.1.15.zip`.

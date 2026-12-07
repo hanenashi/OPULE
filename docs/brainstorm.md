@@ -1,6 +1,6 @@
 # OPULE brainstorming
 
-Updated: 2026-12-07 JST. Baseline: OPULE 0.1.14 (compact header and black-orange dark theme).
+Updated: 2026-12-07 JST. Baseline: OPULE 0.1.15 (staged resize, format and compression).
 
 ## Purpose and status
 
@@ -59,15 +59,16 @@ Owner direction: dedicated Nahrávání tab with two modes, simple choose-and-ge
 
 The first upload slice implemented U02. Version 0.1.10 adds the dedicated
 workspace, a shared saved output format, and the basic edit queue for
-reorder, remove and a native batch category. JPEG and PNG cropping ships in
-0.1.13. Per-file captions remain pending. OPUh serves as a reference.
-See [design](design.md#staged-image-cropping-0113).
+reorder, remove and a native batch category. JPEG and PNG cropping shipped in
+0.1.13. Version 0.1.15 adds per-image and batch output settings and supports
+static WebP alongside JPEG and PNG. Per-file captions remain pending. OPUh
+serves as a reference. See [design](design.md#staged-image-output-0115).
 
 Navigation:
 - U01: Galerie / Nahrávání / Nastavení tabs; keep the native escape route.
 - U02: Top-right Nahrát button opens the file chooser directly, then uploads using saved defaults and shows links. No detour through the upload workspace, editing screen or extra confirmation for ordinary uploads. Canceling the chooser does nothing.
 - U03: Rychlé nahrání mode in the workspace: select files and upload to get links with minimal friction; no mandatory editing.
-- U04: S úpravami mode: stage files and optionally prepare them before uploading. Candidate tools (not yet individually approved): crop, rotate, resize, output format/compression, category selection, individual/batch adjustments.
+- U04: S úpravami stages files, lets users crop individually, applies size and compression individually or to the batch, and sends the queue with one native category. Resize uses the longer edge or custom pixels. Batch output settings preserve the individual crops, and animated files stay unchanged. Rotation remains an idea for later discussion.
 - U05: Shared staging where useful, with thumbnails, removal, reordering, drag/drop and clipboard paste as candidate inputs. Switching workspace modes should preserve staged files; quick upload should not unexpectedly submit or discard a separate draft.
 - U06: One common upload engine for both modes and the quick button, wired to the existing native OPU service. Inspect the current native upload contract and prior audit results; don't blindly copy older extensions.
 - U07: Shared results view: successful thumbnails/links, individual and copy-all actions, native URL/IMG/Markdown/anchor formats as supported, return to gallery or upload again. Clearly distinguish failed and uncertain uploads from confirmed receipts. Never automatically retry uncertain outcomes (native audit proved a lost response can still save a file).

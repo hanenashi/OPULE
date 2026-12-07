@@ -210,3 +210,37 @@ without taking a separate visible row above the filters.
 
 The existing dark preference now uses a black surface and orange accents.
 System mode uses the same palette when the system chooses dark.
+
+## Staged image output, 0.1.15
+
+Výstup opens Rozměry a formát on a compatible queue row. Delší strana offers
+původní, 2048, 1600, 1280, 1024 and 640 px. Custom dimensions start locked to the
+cropped aspect ratio and use the last edited field as the controlling dimension.
+Unlock to request width and height independently. Upscaling is off by default.
+Original dimensions mean the dimensions after any active crop.
+
+Output can keep the source format or encode JPEG, PNG or WebP. JPEG and WebP
+expose a 1–100% quality control. Canvas preserves alpha in PNG and WebP. Explicit
+JPEG conversion lets users choose the background for transparent pixels, with
+white as the default. The editor previews dimensions and format. After applying,
+the queue shows the actual encoded dimensions, format and exact file size in bytes.
+
+The queue retains the original `File`, normalized crop coordinates, output
+parameters and current result. Each edit reads the original, crops, resizes and
+encodes in that order. Obnovit originál resets both sets of parameters and restores
+the original bytes. Zrušit discards the dialog draft. Použít na všechny shares
+output parameters across compatible files while retaining each crop and deriving
+each locked aspect ratio independently. The batch updates together when all
+outputs are ready. Cancel or a failed render leaves the prior queue intact.
+
+JPEG, static PNG and static WebP are editable if the browser can decode them.
+GIF, animated WebP, APNG and unreadable or unsupported formats are labeled in the
+queue and retained unchanged. Generated output is limited to 16,384 px per axis
+and 64 megapixels. Canvas does not preserve all source metadata on re-encode.
+
+Advanced upload uses native Keep size (`sizep=0`) and Auto (`outputf=auto`) for
+the entire batch. Native tests verified original bytes for JPEG, PNG, WebP and
+the earlier animated samples with that pair. Keeping it for a mixed queue also
+protects unsupported files that would be transformed by a native resize. Quick
+upload continues using the current native form values. See the [native test
+matrix](opuguts-tests.md#media-preservation-and-conversion).

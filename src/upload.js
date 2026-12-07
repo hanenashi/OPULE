@@ -187,7 +187,7 @@
       try {
         await readFormat;
         activeFormat = formatField.value;
-        const result = await O.nativeUpload.upload(files, origin.category).catch(error => {
+        const result = await O.nativeUpload.upload(files, origin.category, origin.preserve).catch(error => {
           summary.textContent = 'Soubory se neodeslaly.';
           if (error instanceof O.native.AuthError) {
             const login = el('a', '', 'Přihlásit se na OPU');
