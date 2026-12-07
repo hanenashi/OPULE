@@ -11,8 +11,19 @@ export function thumbnail(index) {
   return `<svg xmlns="http://www.w3.org/2000/svg" width="400" height="400" viewBox="0 0 400 400"><defs><linearGradient id="g" x2="1" y2="1"><stop stop-color="${a}"/><stop offset="1" stop-color="${b}"/></linearGradient></defs><rect width="400" height="400" fill="url(#g)"/><circle cx="${85 + index % 4 * 55}" cy="${75 + index % 3 * 25}" r="45" fill="${c}"/><path d="M-30 330 90 ${160 + index % 5 * 22} 220 310 340 ${130 + index % 6 * 20} 440 340V440H-30Z" fill="${a}" opacity=".8"/><path d="M-20 360 130 240 260 350 420 240V430H-20Z" fill="${c}" opacity=".55"/></svg>`;
 }
 export const pageSizes = { 0: 10, 1: 20, 2: 50 };
-export function documentFor(target, origin, pageSize = '1') {
+export const defaultAccount = {
+  pageSize: '1',
+  templates: {
+    tag_html: '<img src="{url}">',
+    tag_mrd: '![test]({url})',
+    tag_mrd_link: '[test]({url})',
+    tag_url: '{url}',
+    tag_href: '<a href="{url}">test</a>'
+  }
+};
+export function documentFor(target, origin, account = defaultAccount) {
   const page = target.searchParams.get('page');
+  const { pageSize, templates } = account;
   const header = `<nav><a href="/">Okoun Picture Uploader</a><a href="?page=settings">nastavení</a></nav>`;
   if (page === 'prihlaseni' || target.searchParams.get('kategorie') === '9') {
     return `<!doctype html><html data-opule-fixture lang="cs"><title>OPU fixture login</title><body>${header}<form><input name="email"><input name="heslo" type="password"></form><script src="/content.js"></script></body></html>`;
@@ -25,7 +36,11 @@ export function documentFor(target, origin, pageSize = '1') {
         <input type="hidden" name="fixture_token" value="settings-form">
         <label>Počet souborů<select name="pocet_prispevku">${options}</select></label>
         <input name="max_vel_obr" value="300">
-        <textarea name="tag_html">fixture template</textarea>
+        <textarea name="tag_html">${escape(templates.tag_html)}</textarea>
+        <textarea name="tag_mrd">${escape(templates.tag_mrd)}</textarea>
+        <textarea name="tag_mrd_link">${escape(templates.tag_mrd_link)}</textarea>
+        <input name="tag_url" value="${escape(templates.tag_url)}">
+        <textarea name="tag_href">${escape(templates.tag_href)}</textarea>
         <input name="kat_nazev[1]" value="Příroda">
         <input type="checkbox" name="kategorie_pouzivat" value="1" checked>
         <input type="password" name="heslopuv"><input type="password" name="heslo"><input type="password" name="heslo2">
@@ -41,7 +56,8 @@ export function documentFor(target, origin, pageSize = '1') {
   const categories = '<option value="1">Příroda</option><option value="2">Ilustrace</option><option value="0">Nezařazené</option>';
   const cards = visible.map(item => {
     const href = origin + url(item), id = item.id;
-    return `<div class="box"><a class="inbox-wrap${item.kind === 'image' ? ' swipebox' : ''}" href="${href}">${item.kind === 'video' ? '<video></video>' : `<img class="inbox" src="${origin}/p/fixtures/${item.name}.svg">`}</a><input id="id_${id}" name="item[]" type="checkbox" value="${id}"><input type="hidden" id="html_${id}" value="${escape(href)}"><input type="hidden" id="htmlcode_${id}" value="${escape(`<img src="${href}">`)}"><input type="hidden" id="mrd_${id}" value="${escape(`![test](${href})`)}"><input type="hidden" id="link_${id}" value="${escape(`<a href="${href}">test</a>`)}"></div>`;
+    const output = (field, template) => `<input type="hidden" id="${field}_${id}" value="${escape(templates[template].replaceAll('{url}', href))}">`;
+    return `<div class="box"><a class="inbox-wrap${item.kind === 'image' ? ' swipebox' : ''}" href="${href}">${item.kind === 'video' ? '<video></video>' : `<img class="inbox" src="${origin}/p/fixtures/${item.name}.svg">`}</a><input id="id_${id}" name="item[]" type="checkbox" value="${id}">${output('html', 'tag_url')}${output('htmlcode', 'tag_html')}${output('mrd', 'tag_mrd')}${output('link', 'tag_href')}</div>`;
   }).join('');
   const next = n * size < list.length ? `<a href="?page=userpanel&recordStart=${n + 1}${category ? '&kategorie=' + category : ''}">Další</a>` : '';
   return `<!doctype html><html data-opule-fixture lang="cs"><meta name="viewport" content="width=device-width,initial-scale=1"><title>OPULE fixture</title><body>${header}<h1>Původní testovací galerie</h1><form method="post"><select name="presun_kategorie_top">${categories}</select><button name="tl_presun" value="top">přesuň</button><button name="tl_download">stáhnout</button><div class="box-wrap">${cards}</div></form>${next}<script src="/content.js"></script></body></html>`;

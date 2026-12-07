@@ -133,3 +133,14 @@ not claimed to have passed. OPULE implementation and README remain deferred.
   a disposable test account. Read back the saved page size and verify the other
   settings only as redacted structure or in the browser. No live account
   setting write was made in this pass.
+
+## OPULE native output templates, 2026-12-07 JST
+
+- The synthetic settings form exercises text inputs, multiline fields,
+  unchanged companion settings and native output generation for the gallery.
+  Chromium verified a multiline edit, exact readback and updated clipboard
+  output after loads on two pages. Existing template names come from the
+  native audit. The fixture placeholder syntax is synthetic.
+- Authenticated follow-up remains open for actual control shapes and native
+  placeholders, formatting of outputs for different file types, and an
+  explicitly authorized account template save and readback.

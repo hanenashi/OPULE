@@ -83,6 +83,7 @@
   }
   const pageSizes = new Map([['0', 10], ['1', 20], ['2', 50]]);
   const pageSizeName = 'pocet_prispevku';
+  const templateNames = ['tag_html', 'tag_mrd', 'tag_mrd_link', 'tag_url', 'tag_href'];
   const settingsURL = () => new URL('/?page=settings', location.href);
   const settingsError = 'Nastavení OPU se nepodařilo načíst. Otevřete původní nastavení OPU.';
 
@@ -114,28 +115,55 @@
       .filter(option => pageSizes.has(option.value) && !option.matches(':disabled'))
       .map(option => ({ value: option.value, count: pageSizes.get(option.value) }));
     if (!options.some(option => option.value === field.value)) throw new Error(settingsError);
-    return { form, submit, field, pageSize: { value: field.value, options } };
-  }
-
-  async function readPageSize() {
-    return (await readSettings()).pageSize;
-  }
-
-  async function savePageSize(value, baseline) {
-    if (!pageSizes.has(value) || !pageSizes.has(baseline)) throw new Error('Neplatný počet souborů.');
-    const { form, submit, field, pageSize } = await readSettings();
-    if (pageSize.value === value) return { pageSize, conflict: false };
-    if (pageSize.value !== baseline || !pageSize.options.some(option => option.value === value)) {
-      return { pageSize, conflict: true };
+    const fields = new Map([[pageSizeName, field]]);
+    const templates = [];
+    for (const name of templateNames) {
+      const input = form.elements.namedItem(name);
+      const multiline = input?.localName === 'textarea';
+      if ((!multiline && !(input?.localName === 'input' && input.type === 'text')) ||
+          input.readOnly || input.matches(':disabled')) continue;
+      fields.set(name, input);
+      templates.push({ name, value: input.value, multiline, maxLength: input.maxLength });
     }
-    field.value = value;
+    return { form, submit, fields, settings: { pageSize: { value: field.value, options }, templates } };
+  }
+
+  async function readAccountSettings() {
+    return (await readSettings()).settings;
+  }
+
+  async function saveAccountSettings(changes) {
+    const { form, submit, fields, settings } = await readSettings();
+    const pending = [];
+    for (const { name, value, previous } of changes) {
+      const input = fields.get(name);
+      if (!input || typeof value !== 'string' || typeof previous !== 'string') {
+        return { settings, conflict: true };
+      }
+      if (input.value === value) continue;
+      if (input.value !== previous) return { settings, conflict: true };
+      if (name === pageSizeName && !settings.pageSize.options.some(option => option.value === value)) {
+        return { settings, conflict: true };
+      }
+      input.value = value;
+      if (input.value !== value || (input.maxLength >= 0 && value.length > input.maxLength)) {
+        throw new Error('Neplatná hodnota nastavení OPU.');
+      }
+      pending.push({ name, value });
+    }
+    if (!pending.length) return { settings, conflict: false };
     for (const input of form.querySelectorAll('input[type="password"], input[type="file"], input[name="heslopuv"], input[name="heslo"], input[name="heslo2"]')) {
       if (input.value || input.files?.length) throw new Error(settingsError);
     }
     const data = new FormData(form, submit);
-    if (data.getAll(pageSizeName).length !== 1 || data.get(pageSizeName) !== value) throw new Error(settingsError);
+    for (const { name, value } of pending) {
+      if (data.getAll(name).length !== 1 || data.get(name) !== value) throw new Error(settingsError);
+    }
+    const formLineEndings = value => value.replace(/\r\n|\r|\n/g, '\r\n');
     const body = form.enctype === 'multipart/form-data' ? data :
-      new URLSearchParams(Array.from(data, ([key, entry]) => [key, typeof entry === 'string' ? entry : entry.name]));
+      new URLSearchParams(Array.from(data, ([key, entry]) => [
+        formLineEndings(key), formLineEndings(typeof entry === 'string' ? entry : entry.name)
+      ]));
     const unconfirmed = 'Uložení nelze potvrdit. Před dalším pokusem zkontrolujte nastavení OPU.';
     try {
       const response = await fetch(settingsURL(), {
@@ -143,9 +171,9 @@
         signal: AbortSignal.timeout(12000)
       });
       if (!response.ok && response.type !== 'opaqueredirect') throw new Error(unconfirmed);
-      const confirmed = await readPageSize();
-      if (confirmed.value !== value) throw new Error(unconfirmed);
-      return { pageSize: confirmed, conflict: false };
+      const confirmed = await readSettings();
+      if (changes.some(({ name, value }) => confirmed.fields.get(name)?.value !== value)) throw new Error(unconfirmed);
+      return { settings: confirmed.settings, conflict: false };
     } catch (error) {
       if (error instanceof AuthError) throw error;
       throw new Error(unconfirmed);
@@ -210,5 +238,5 @@
       throw new Error(`Výsledek mazání nelze potvrdit. ${error.name === 'AbortError' ? 'Požadavek trval příliš dlouho.' : error.message} Před opakováním zkontrolujte původní OPU.`);
     } finally { clearTimeout(timer); }
   }
-  O.native = Object.freeze({ AuthError, fileURL, galleryURL, parse, read, move, download, remove, readPageSize, savePageSize });
+  O.native = Object.freeze({ AuthError, fileURL, galleryURL, parse, read, move, download, remove, readAccountSettings, saveAccountSettings });
 })();

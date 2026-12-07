@@ -15,6 +15,14 @@ test('selection is ordered by deliberate selection, without duplicate entries', 
   assert.deepEqual(ids(state), ['4', '1']);
   state.set(items[3], false); state.set(items[3], true); assert.deepEqual(ids(state), ['1', '4']);
 });
+test('a gallery refresh replaces old selected outputs without changing selection order', () => {
+  const state = new Selection();
+  state.toggle(items[3]); state.toggle(items[0]);
+  const updated = { ...items[3], outputs: { markdown: 'new template text' } };
+  state.refresh([items[1], updated]);
+  assert.deepEqual(ids(state), ['4', '1']);
+  assert.equal(state.values()[0], updated);
+});
 test('paint add/remove is idempotent for repeated hits, preserving unrelated selection', () => {
   const state = new Selection(); state.set(items[5], true);
   for (const i of [0, 1, 2, 1, 0]) state.set(items[i], true);

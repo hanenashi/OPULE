@@ -400,3 +400,26 @@ README stay deferred. Do not automatically begin another feature.
   live settings POST nor physical Pixel testing was performed for this build.
   The next account checks are confirmation on a signed-in browser and any
   later settings slices separately authorized by the owner.
+
+## Theme, thumbnail fit and output templates, 0.1.8
+
+- The owner reported 0.1.7 worked well on Pixel. Exact native actions and
+  responses were not supplied. The owner approved bundling local theme,
+  thumbnail fit and native output templates for this pass.
+- OPULE preferences now include local light/dark/system and crop/full-image
+  settings. The account editor shows supported native text controls for
+  `tag_html`, `tag_mrd`, `tag_mrd_link`, `tag_url` and `tag_href`.
+  Page size shares the explicit native save. The adapter checks edited
+  fields against the fresh form, preserves unrelated data and reads back all
+  requested edits. Gallery Copy uses refreshed server-rendered text and
+  preserves ordered selection; hidden stale selections are blocked until
+  their gallery data is loaded again.
+- Build and 27 Node checks passed. Chromium fixture checks covered all
+  themes including a system change,
+  thumbnail fit, viewer colors, a multiline native template save, no write
+  on local changes, stale selections across pages, and the new clipboard
+  output. Installed Chromium with synthetic responses verified local
+  persistence through a browser restart. Page size, Copy/Move and touch-range
+  regressions passed. Physical Pixel and authenticated
+  OPU template saves are pending. No live account settings were changed.
+- Quick upload remains a separate roadmap slice.

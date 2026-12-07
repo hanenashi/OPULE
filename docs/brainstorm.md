@@ -1,6 +1,6 @@
 # OPULE brainstorming
 
-Updated: 2026-12-07 JST. Baseline: OPULE 0.1.7 (local and native account settings).
+Updated: 2026-12-07 JST. Baseline: OPULE 0.1.8 (theme, thumbnail fit and output templates).
 
 ## Purpose and status
 
@@ -35,13 +35,15 @@ See [the 0.1.6 design](design.md#thumbnail-size-in-settings-016).
 Version 0.1.7 implements the first part of S02. The native page-size control
 has an explicit save under Účet OPU and the local thumbnail-size control stays
 in the distinct OPULE section. See [design](design.md#opu-account-page-size-017).
+Version 0.1.8 covers the thumbnail fit, gallery/viewer/settings theme and
+native output-template controls. See [design](design.md#appearance-and-output-templates-018).
 
 - S01: Dedicated Nastavení tab, accessible on desktop and mobile.
 - S02: Separate native OPU settings from OPULE preferences. Read the real native values and submit changes through existing native forms, after checking the current OPU dictionary and auditing any gaps. Do not invent defaults, mirror credentials, or silently write server settings. Preserve access to Původní OPU.
 - S03: Adjustable thumbnail density/size. Candidate mobile presets: 2, 3, 4 or 5 columns (large, medium, small, mini); desktop density should be responsive rather than hard-coded to the phone presets. Exact controls and defaults are proposals.
 - S04: Square grid versus a layout respecting original aspect ratios; investigate how to keep selection gestures predictable. Exact justified/masonry/other layout is undecided.
-- S05: Cropped thumbnails versus whole-image fit where applicable. Viewer should continue showing the complete original image. This is an assistant proposal, not yet a fixed requirement.
-- S06: Light, dark and follow-system themes. Apply consistently across gallery, toolbar, viewer, settings and upload surfaces.
+- S05: Cropped thumbnails versus whole-image fit. Viewer continues showing the complete original image.
+- S06: Light, dark and follow-system themes. Gallery, viewer and settings are covered in 0.1.8. Upload theme applies when an OPULE upload view exists.
 - S07: Persist OPULE-only preferences locally in the browser, apply immediately, and do not send them to OPU. Exact storage implementation is open.
 - S08: Consider separate desktop/mobile density preferences and a small live preview. Native account/login, upload/output formats and category management are candidate settings sections, subject to actual native form mapping.
 

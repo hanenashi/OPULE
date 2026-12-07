@@ -2,11 +2,11 @@ import http from 'node:http';
 import { readFile } from 'node:fs/promises';
 import { fileURLToPath } from 'node:url';
 import { join } from 'node:path';
-import { documentFor, items, url, thumbnail, pageSizes } from '../tests/fixtures/native.mjs';
+import { documentFor, items, url, thumbnail, pageSizes, defaultAccount } from '../tests/fixtures/native.mjs';
 
 const root = fileURLToPath(new URL('../', import.meta.url)), port = Number(process.env.OPULE_DEV_PORT || 4173);
 const actions = [];
-let pageSize = '1';
+let account = defaultAccount;
 const crc32 = bytes => { let c = 0xffffffff; for (const b of bytes) { c ^= b; for (let i = 0; i < 8; i++) c = (c >>> 1) ^ (c & 1 ? 0xedb88320 : 0); } return (c ^ 0xffffffff) >>> 0; };
 function zip(files) {
   let offset = 0; const local = [], central = [];
@@ -46,15 +46,18 @@ const server = http.createServer(async (request, response) => {
         }).formData();
         const value = submitted.get('pocet_prispevku');
         const avatar = submitted.get('ikona[0]');
+        const templates = Object.fromEntries(Object.keys(account.templates).map(name => [name, submitted.get(name)]));
         if (!Object.hasOwn(pageSizes, value) || submitted.get('tl_settings') !== 'settings' ||
             submitted.get('fixture_token') !== 'settings-form' || submitted.get('max_vel_obr') !== '300' ||
-            submitted.get('tag_html') !== 'fixture template' || submitted.get('kat_nazev[1]') !== 'Příroda' ||
+            Object.values(templates).some(template => typeof template !== 'string') ||
+            submitted.get('kat_nazev[1]') !== 'Příroda' ||
             submitted.get('kategorie_pouzivat') !== '1' || avatar?.size !== 0 ||
             ['heslopuv', 'heslo', 'heslo2'].some(name => submitted.get(name) !== '')) {
           return send(400, 'text/plain', 'Unexpected fixture settings');
         }
-        pageSize = value;
-        actions.push({ type: 'settings', pageSize });
+        const changed = Object.keys(templates).filter(name => templates[name] !== account.templates[name]);
+        account = { pageSize: value, templates };
+        actions.push({ type: 'settings', pageSize: value, templates: changed });
         return send(303, 'text/plain', '', { Location: '/?page=settings' });
       }
       let fields;
@@ -78,7 +81,7 @@ const server = http.createServer(async (request, response) => {
         actions.push({ type: 'move', ids: selected.map(item => item.id), category });
       } else return send(400, 'text/plain', 'Unsupported fixture action');
     }
-    send(200, 'text/html; charset=utf-8', documentFor(target, origin, pageSize));
+    send(200, 'text/html; charset=utf-8', documentFor(target, origin, account));
   } catch (error) { console.error('Fixture server:', error.message); send(500, 'text/plain', 'Fixture server error'); }
 });
 server.listen(port, '127.0.0.1', () => console.log(`Synthetic OPU harness: http://127.0.0.1:${port}/?page=userpanel`));

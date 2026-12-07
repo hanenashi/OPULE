@@ -18,6 +18,9 @@
       for (let i = Math.min(start, end); i <= Math.max(start, end); i++) this.set(visible[i], selected);
     }
     all(items) { for (const item of items) this.set(item, true); }
+    refresh(items) {
+      for (const item of items) if (this.items.has(item.id)) this.items.set(item.id, item);
+    }
     clear() { this.items.clear(); this.anchor = null; }
     hiddenCount(visible) {
       const ids = new Set(visible.map(item => item.id));

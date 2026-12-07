@@ -9,6 +9,7 @@
       this.category = new URL(location.href).searchParams.get('kategorie') || '';
       this.hidden = []; this.categories = []; this.nativeMode = nativeMode; this.requestId = 0;
       this.rangeStart = null;
+      this.staleCopyItems = new WeakSet();
       const style = el('style'); style.textContent = O.css;
       this.app = el('main', 'app');
       const header = el('header', 'header'), brand = el('span', 'brand', 'OPULE');
@@ -75,7 +76,12 @@
       const gallery = el('section');
       gallery.id = 'opule-gallery';
       gallery.append(toolbar, this.grid, this.status, moreRow, this.bar);
-      const { section: settings, loadAccount } = O.createSettings(this.grid, () => this.load(false));
+      const { section: settings, loadAccount } = O.createSettings(this.grid, root.host, templatesChanged => {
+        if (templatesChanged) {
+          for (const item of [...this.items, ...this.selection.values()]) this.staleCopyItems.add(item);
+        }
+        this.load(false);
+      });
       galleryTab.setAttribute('aria-controls', gallery.id);
       settingsTab.setAttribute('aria-controls', settings.id);
       const showSettings = active => {
@@ -111,6 +117,7 @@
     accept(data, append) {
       if (!append) this.byId.clear();
       for (const item of data.items) this.byId.set(item.id, item);
+      this.selection.refresh(data.items);
       this.items = Array.from(this.byId.values()); this.next = data.next; this.hidden = data.hidden; this.categories = data.categories;
       this.renderCategories(); this.renderItems();
       this.more.hidden = !this.next;
@@ -328,6 +335,9 @@
         try {
           if (kind === 'copy') {
             const format = select.value;
+            if (items.some(item => this.staleCopyItems.has(item))) {
+              throw new Error('Některé vybrané soubory mají staré odkazy. Znovu je načtěte v galerii.');
+            }
             if (items.some(item => !item.outputs[format])) throw new Error('OPU pro některé soubory tento formát neposkytlo.');
             await navigator.clipboard.writeText(items.map(item => item.outputs[format]).join(format === 'image' || format === 'link' ? '<br><br>\r\n' : '\r\n'));
             this.message(`${items.length} zkopírováno.`, false, true); this.closePanel(); this.copyButton.focus();

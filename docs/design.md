@@ -123,3 +123,18 @@ OPU. Before submission, fetch the native form again and preserve the other
 controls. A changed baseline stops the save and shows the current value.
 Confirm the page size by reading it back, then refresh gallery pagination
 while keeping selected files. A direct link opens the original OPU settings.
+
+## Appearance and output templates, 0.1.8
+
+The OPULE section adds Zobrazení náhledů (crop/full image) and Vzhled
+(light/dark/system). Light and crop remain the defaults. The square grid and
+full-image viewer retain their respective geometry. Appearance applies
+immediately and lives in extension-local storage.
+
+The Účet OPU section exposes native text template fields in a collapsed
+Výstupní šablony editor. Uložit na OPU sends the edited account fields together
+through the current native form and reads them back. If an edited server
+value changed since it was loaded, the draft stays in place and an explicit
+reload is required. The extension copies the server-rendered output fields.
+After an edit, selected files retain their order, and stale selections must
+be loaded again before their outputs can be copied.

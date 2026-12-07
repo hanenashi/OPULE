@@ -19,7 +19,9 @@
   }
   const host = document.createElement('div'); host.id = 'opule-root';
   const root = host.attachShadow({ mode: 'open' }); document.body.append(host);
-  const hide = document.createElement('style'); hide.textContent = 'body.opule-active{margin:0!important;padding:0!important;background:white!important}body.opule-active> :not(#opule-root){display:none!important}'; document.head.append(hide);
+  const hide = document.createElement('style');
+  hide.textContent = 'body.opule-active{margin:0!important;padding:0!important;background:white!important}body.opule-active:has(>#opule-root[data-theme="dark"]){background:#171923!important}body.opule-active> :not(#opule-root){display:none!important}';
+  document.head.append(hide);
   const back = document.createElement('button'); back.type = 'button'; back.textContent = 'Zpět do OPULE'; back.hidden = true;
   back.style.cssText = 'position:fixed;bottom:16px;right:16px;padding:12px 18px;background:#3226a9;color:white;border:0;border-radius:6px;z-index:2147483646;font:15px system-ui;cursor:pointer';
   document.body.append(back);
