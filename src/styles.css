@@ -559,3 +559,134 @@ button.upload:hover:not(:disabled) {
     padding: 12px;
   }
 }
+
+.action-buttons .clear .icon {
+  display: none;
+}
+
+@media (orientation: landscape) and (max-height: 520px) and (any-pointer: coarse) {
+  .selection-bar {
+    flex-wrap: nowrap;
+    gap: 8px;
+    padding: 6px 12px max(6px, env(safe-area-inset-bottom));
+  }
+
+  .selection-count {
+    flex: 1 1 auto;
+    min-width: 0;
+    font-size: 14px;
+    line-height: 1.2;
+  }
+
+  .selection-hidden {
+    display: block;
+    margin: 0;
+    font-size: 11px;
+  }
+
+  .action-buttons {
+    display: flex;
+    flex: none;
+    width: auto;
+    flex-wrap: nowrap;
+    gap: 4px;
+  }
+
+  .action-buttons button {
+    width: 44px;
+    min-height: 44px;
+    padding: 0;
+  }
+
+  .action-buttons .icon,
+  .action-buttons .clear .icon {
+    display: inline-flex;
+    width: 20px;
+    height: 20px;
+  }
+
+  .action-buttons button > span:not(.icon) {
+    position: absolute;
+    width: 1px;
+    height: 1px;
+    overflow: hidden;
+    clip-path: inset(50%);
+  }
+
+  .status.feedback {
+    bottom: calc(64px + env(safe-area-inset-bottom));
+  }
+}
+
+.tile {
+  container-type: inline-size;
+}
+
+@media (hover: none) {
+  .tile-view {
+    opacity: 1;
+  }
+}
+
+@container (max-width: 105px) {
+  button.tile-view,
+  button.tile-view:hover:not(:disabled) {
+    --loupe-size: 22px;
+    background: transparent;
+    box-shadow: none;
+  }
+
+  .tile-view::before {
+    content: "";
+    position: absolute;
+    inset: 0;
+    margin: auto;
+    width: var(--loupe-size);
+    height: var(--loupe-size);
+    border-radius: 5px;
+    background: var(--bar);
+    box-shadow: 0 1px 3px #15162c18;
+    pointer-events: none;
+  }
+
+  .tile-view .icon {
+    position: relative;
+    width: 15px;
+    height: 15px;
+  }
+}
+
+@container (max-width: 80px) {
+  button.tile-view,
+  button.tile-view:hover:not(:disabled) {
+    --loupe-size: 18px;
+    top: 0;
+    right: 0;
+    border-radius: 50%;
+  }
+
+  .tile-view .icon {
+    width: 12px;
+    height: 12px;
+  }
+}
+
+.upload-result-format {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  flex-wrap: wrap;
+  gap: 6px 12px;
+  margin-top: 10px;
+}
+
+.upload-result-format select {
+  min-height: 44px;
+  min-width: 0;
+  max-width: 100%;
+  padding: 6px 10px;
+  color: inherit;
+  background: var(--surface);
+  border: 1px solid var(--input-line);
+  border-radius: 6px;
+}

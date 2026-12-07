@@ -1,6 +1,6 @@
 # OPULE brainstorming
 
-Updated: 2026-12-07 JST. Baseline: OPULE 0.1.10 (upload workspace).
+Updated: 2026-12-07 JST. Baseline: OPULE 0.1.11 (Pixel gallery and results fixes).
 
 ## Purpose and status
 
@@ -26,7 +26,7 @@ Original proposals:
 - M04: Use a compact two-row subpanel with the select on its own row and confirm/close controls below. Temporarily replace the six-button mobile action bar.
 - M05: Preserve the working desktop layout and current selection when opening/canceling subpanels. Check both portrait and landscape, including long values.
 
-### Further Pixel feedback — pending proposals
+### Further Pixel feedback — implemented in 0.1.11
 
 - M06: Compact landscape selection toolbar. Owner screenshot (50 selected) shows the toolbar occupying over half the available page height, with Zrušit výběr wrapping onto a separate row. Proposed: fit all six actions and selection count in a single compact row when space permits; consider icon-only controls with accessible labels for short viewports. Preserve comfortable touch targets and avoid obscuring the gallery. Keep the portrait layout working.
 - M07: Scale the preview loupe overlay with thumbnail dimensions. Owner explicitly requested a smaller loupe for mini thumbnails; the five-column screenshot shows the current overlay obscuring a substantial portion of each image. Proposed: retain current size on larger tiles, reduce slightly on small tiles, and use about 60–70% of the current visual size on mini tiles, subject to testing. Scale both icon and visible button, preserve usable hit targets and avoid interfering with thumbnail selection. Owner reports loupe scaling is not yet implemented as of the subsequent upload test.
@@ -72,7 +72,7 @@ Navigation:
 - U08: Remember appropriate upload defaults and optionally the preferred workspace mode. Exact controls, file input types and link-copy behavior remain open.
 - U09: Configure quick-upload defaults under Nastavení OPULE. Candidate defaults include output size/format and destination category; determine which should use native OPU defaults vs OPULE overrides. No additional clicks in the everyday quick flow.
 
-### Upload results feedback — pending proposal
+### Upload results feedback — implemented in 0.1.11
 
 - U10: Owner requests a per-result-dialog link-format override after upload, e.g. switching to Markdown when the saved default was plain URL. Pixel screenshot shows three confirmed uploads with individual copy-link actions and Kopírovat vše but no format selector. Proposed: initialize from the saved output format, expose a compact selector for native supported formats, and use the selected format for both individual copying and copy-all without uploading again. Keep the override temporary and leave persisted defaults unchanged. Preserve receipt ordering and confirmed/failed/uncertain distinctions. Use the exact native OPU output templates rather than inventing format syntax. Consider small result thumbnails as a separate optional refinement; they are an assistant suggestion, not a confirmed owner requirement.
 

@@ -167,3 +167,15 @@ Quick upload and switching tabs or modes leave the staged files in place.
 If preparation fails or OPU explicitly rejects the whole batch, keep the draft.
 A confirmed or uncertain submission clears it so a second click cannot
 inadvertently send the same batch again. Crop and captions remain later work.
+
+## Pixel gallery and result controls, 0.1.11
+
+Short landscape touch viewports keep the count and six selection actions in
+one row. The actions use labeled icons and 44px targets. Thumbnail loupe
+artwork scales with each tile's width. The mini loupe uses an 18px backplate
+and 12px icon and keeps the existing 28px mobile button bounds.
+
+Upload results show a temporary format picker initialized from the saved
+preference. Both per-file and batch copy follow the current result format
+in native receipt order. A format change reuses the current receipts and
+leaves the default, upload status and server state as they were.

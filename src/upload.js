@@ -35,10 +35,14 @@
     const summary = el('p', 'upload-summary');
     summary.setAttribute('role', 'status');
     const information = el('p', 'upload-information');
+    const resultFormat = el('select');
+    for (const [value, label] of Object.entries(formats)) resultFormat.append(option(value, label));
+    const resultFormatField = el('label', 'upload-result-format');
+    resultFormatField.append(el('span', '', 'Formát výstupu'), resultFormat);
     const results = el('ul', 'upload-results');
     const feedback = el('p', 'upload-feedback');
     feedback.setAttribute('role', 'status');
-    content.append(summary, information, results, feedback);
+    content.append(summary, information, resultFormatField, results, feedback);
     const actions = el('div', 'upload-actions');
     const copyAll = button('Kopírovat vše', 'upload', 'copy');
     const copyLabel = copyAll.lastElementChild;
@@ -53,22 +57,28 @@
     let activeFormat = 'url';
     let pickerOrigin;
     let batchOrigin;
+    let outcome;
+    let submitted = 0;
     function reset() {
+      outcome = null;
       links = [];
       heading.textContent = 'Nahrávání';
       summary.textContent = '';
       information.replaceChildren();
       feedback.textContent = '';
       results.replaceChildren();
+      resultFormatField.hidden = true;
       copyAll.hidden = true;
       back.disabled = true;
     }
 
     async function copy(urls) {
+      const format = activeFormat;
       try {
-        const separator = ['image', 'link'].includes(activeFormat) ? '<br><br>\r\n' : '\r\n';
+        const separator = ['image', 'link'].includes(format) ? '<br><br>\r\n' : '\r\n';
         await navigator.clipboard.writeText(urls.join(separator));
-        feedback.textContent = activeFormat === 'url'
+        if (format !== activeFormat) return;
+        feedback.textContent = format === 'url'
           ? (urls.length === 1 ? 'Odkaz zkopírován.' : 'Odkazy zkopírovány.')
           : 'Výstup zkopírován.';
       } catch {
@@ -76,8 +86,14 @@
       }
     }
 
-    function renderResults(result, submitted) {
-      const { receipts, alert, uncertain } = result;
+    function renderResults() {
+      const { receipts, alert, uncertain } = outcome;
+      results.replaceChildren();
+      resultFormatField.hidden = !receipts.length;
+      resultFormat.value = activeFormat;
+      for (const choice of resultFormat.options) {
+        choice.disabled = choice.value !== activeFormat && !receipts.some(receipt => receipt.outputs[choice.value]);
+      }
       links = receipts.map(receipt => receipt.outputs[activeFormat]).filter(Boolean);
       if (receipts.length) {
         summary.textContent = `Potvrzeno ${receipts.length} z ${submitted} souborů.`;
@@ -114,6 +130,11 @@
       input.click();
     }
     trigger.addEventListener('click', () => choose(trigger, true));
+    resultFormat.addEventListener('change', () => {
+      activeFormat = resultFormat.value;
+      feedback.textContent = '';
+      renderResults();
+    });
     copyAll.addEventListener('click', () => copy(links));
     back.addEventListener('click', () => {
       if (batchOrigin.returnToGallery) showGallery();
@@ -153,7 +174,9 @@
         });
         if (result) {
           if (result.receipts.length || result.uncertain) origin.onSubmitted?.();
-          renderResults(result, files.length);
+          outcome = result;
+          submitted = files.length;
+          renderResults();
           if (result.receipts.length || result.uncertain) refreshGallery();
         }
       } finally {

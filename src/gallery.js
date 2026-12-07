@@ -70,8 +70,9 @@
       });
       this.deleteButton = button('Smazat', 'danger', 'delete');
       this.deleteButton.addEventListener('click', () => this.deleteSelected());
-      const clear = button('Zrušit výběr', 'clear'); clear.addEventListener('click', () => this.clear());
+      const clear = button('Zrušit výběr', 'clear', 'close'); clear.addEventListener('click', () => this.clear());
       this.actionButtons.append(this.viewButton, this.copyButton, this.moveButton, download, this.deleteButton, clear);
+      for (const control of this.actionButtons.children) control.title = control.textContent;
       this.panel = el('section', 'action-panel'); this.panel.hidden = true;
       this.bar.append(this.count, this.actionButtons, this.rangePrompt, this.panel);
       const gallery = el('section');

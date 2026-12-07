@@ -468,3 +468,19 @@ README stay deferred. Do not automatically begin another feature.
   fixture. No live upload or Pixel test of this build was performed.
 - Test ZIP `artifacts/opule-0.1.10.zip`. Crop and captions remain separate
   follow-up work after Pixel feedback on staging.
+
+## Landscape tray, mini loupe and upload formats, 0.1.11
+
+- Inspected the three newest Pixel screenshots in Pictures/Screenshots.
+  They showed the landscape tray wrapping with just one selection, the
+  oversized loupe on the five-column grid, and confirmed upload results
+  without a format selector. Screenshots and receipt URLs remain outside Git.
+- The landscape tray now fits all six actions and the count in one row.
+  Mini loupe artwork is 18px with a 12px icon and the prior mobile hit bounds.
+  Result format overrides use existing native output and expire at close.
+- Build and 32 Node tests passed. Chromium fixture checks covered the tray
+  with 50 selected at 752×314, 568×235 and 844×390, mini tile taps at
+  320px and 375px, and temporary format switching with batch/individual
+  clipboard output and partial receipts. Results switching sent no new POST.
+  Portrait and desktop Copy/Move and touch range regressions passed.
+- Test ZIP `artifacts/opule-0.1.11.zip`. Verify this build on the physical Pixel.
