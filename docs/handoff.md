@@ -378,3 +378,25 @@ README stay deferred. Do not automatically begin another feature.
 - Test build `artifacts/opule-0.1.6.zip` is available on Beechan. Physical Pixel
   testing of this build is pending. Theme, native settings controls and upload
   remain open roadmap items. The public download is 0.1.3.
+
+## OPU account page size, 0.1.7
+
+- The owner approved keeping OPULE preferences visually distinctive and wiring
+  the first native account setting. Settings now groups the local thumbnail
+  size under OPULE and the native page size under Účet OPU, with an explicit
+  Uložit na OPU action and a link to the original settings.
+- The adapter reads the documented native form and options, validates its
+  target and submitter, and reloads it before a write. It preserves the
+  form's other data and honors its encoding. Changed baselines and invalid
+  forms skip the POST. Confirmed saves refresh gallery pagination and preserve
+  selection. An ambiguous response is never automatically retried.
+- Build and 25 Node checks passed. Chromium with the local native fixture
+  verified 10/20/50 options, explicit multipart submission preserving other
+  fields, redirect and readback, gallery refresh, stale settings, a committed
+  save with a lost response, a malformed form, and 320px/390px portrait,
+  landscape, and desktop layout.
+- Authenticated upstream recheck was unavailable during implementation. An
+  anonymous read confirmed the settings route redirects to login. Neither a
+  live settings POST nor physical Pixel testing was performed for this build.
+  The next account checks are confirmation on a signed-in browser and any
+  later settings slices separately authorized by the owner.

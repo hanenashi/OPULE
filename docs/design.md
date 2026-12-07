@@ -113,3 +113,13 @@ default. Changes apply as soon as they are chosen. The setting lives in
 extension-local browser storage and a save failure leaves the choice active
 for the current page with a message. Switching tabs keeps existing selection
 and category. Native OPU settings remain accessible through Původní OPU.
+
+## OPU account page size, 0.1.7
+
+Use an indigo-accented OPULE section for the locally stored thumbnail size and
+a separate Účet OPU section for the account's Počet souborů na stránku (10, 20
+or 50). The account control reads the current value and requires Uložit na
+OPU. Before submission, fetch the native form again and preserve the other
+controls. A changed baseline stops the save and shows the current value.
+Confirm the page size by reading it back, then refresh gallery pagination
+while keeping selected files. A direct link opens the original OPU settings.

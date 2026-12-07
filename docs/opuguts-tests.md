@@ -120,3 +120,16 @@ gallery item in the two bounded checks. It is separate from the 18 saved receipt
 OS drag/mobile checks, natural expiry, actual browser restart and server-processing
 timeouts remain explicitly pending. All cases have concrete procedures; pending cases are
 not claimed to have passed. OPULE implementation and README remain deferred.
+
+## OPULE account page size integration, 2026-12-07 JST
+
+- Synthetic Chromium test: read 10/20/50 from the fixture form, made a change
+  only on explicit save, and verified the other form values, redirect/readback,
+  and gallery pagination. Rejected a changed baseline and a foreign form action.
+  A simulated lost response after the fixture saved the value resulted in no
+  automatic retry. A later explicit save first read and confirmed the saved value.
+- Live follow-up: inspect the signed-in native settings form and compare method,
+  action, options and encoding. A real write needs the owner's chosen setting or
+  a disposable test account. Read back the saved page size and verify the other
+  settings only as redacted structure or in the browser. No live account
+  setting write was made in this pass.

@@ -81,6 +81,76 @@
     if (!response.ok) throw new Error(`OPU není dostupné (${response.status}).`);
     return parse(new DOMParser().parseFromString(await response.text(), 'text/html'), response.url);
   }
+  const pageSizes = new Map([['0', 10], ['1', 20], ['2', 50]]);
+  const pageSizeName = 'pocet_prispevku';
+  const settingsURL = () => new URL('/?page=settings', location.href);
+  const settingsError = 'Nastavení OPU se nepodařilo načíst. Otevřete původní nastavení OPU.';
+
+  async function readSettings() {
+    const target = settingsURL();
+    const response = await fetch(target, {
+      credentials: 'same-origin', cache: 'no-store', signal: AbortSignal.timeout(12000)
+    });
+    const finalURL = new URL(response.url);
+    if (finalURL.origin === target.origin && finalURL.searchParams.get('page') === 'prihlaseni') {
+      throw new AuthError('Přihlaste se na OPU.');
+    }
+    if (!response.ok || finalURL.href !== target.href) throw new Error(settingsError);
+    const doc = new DOMParser().parseFromString(await response.text(), 'text/html');
+    const field = doc.querySelector(`select[name="${pageSizeName}"]`);
+    const form = field?.form;
+    const submit = form?.elements.namedItem('tl_settings');
+    if (!field && doc.querySelector('input[name="email"]') && doc.querySelector('input[name="heslo"]')) {
+      throw new AuthError('Přihlaste se na OPU.');
+    }
+    if (!field || field.multiple || field.matches(':disabled') || !form || submit?.type !== 'submit' ||
+        submit.matches(':disabled') || form.method !== 'post' ||
+        new URL(form.getAttribute('action') || target.href, target).href !== target.href ||
+        submit.hasAttribute('formaction') || submit.hasAttribute('formmethod') || submit.hasAttribute('formenctype') ||
+        !['application/x-www-form-urlencoded', 'multipart/form-data'].includes(form.enctype)) {
+      throw new Error(settingsError);
+    }
+    const options = Array.from(field.options)
+      .filter(option => pageSizes.has(option.value) && !option.matches(':disabled'))
+      .map(option => ({ value: option.value, count: pageSizes.get(option.value) }));
+    if (!options.some(option => option.value === field.value)) throw new Error(settingsError);
+    return { form, submit, field, pageSize: { value: field.value, options } };
+  }
+
+  async function readPageSize() {
+    return (await readSettings()).pageSize;
+  }
+
+  async function savePageSize(value, baseline) {
+    if (!pageSizes.has(value) || !pageSizes.has(baseline)) throw new Error('Neplatný počet souborů.');
+    const { form, submit, field, pageSize } = await readSettings();
+    if (pageSize.value === value) return { pageSize, conflict: false };
+    if (pageSize.value !== baseline || !pageSize.options.some(option => option.value === value)) {
+      return { pageSize, conflict: true };
+    }
+    field.value = value;
+    for (const input of form.querySelectorAll('input[type="password"], input[type="file"], input[name="heslopuv"], input[name="heslo"], input[name="heslo2"]')) {
+      if (input.value || input.files?.length) throw new Error(settingsError);
+    }
+    const data = new FormData(form, submit);
+    if (data.getAll(pageSizeName).length !== 1 || data.get(pageSizeName) !== value) throw new Error(settingsError);
+    const body = form.enctype === 'multipart/form-data' ? data :
+      new URLSearchParams(Array.from(data, ([key, entry]) => [key, typeof entry === 'string' ? entry : entry.name]));
+    const unconfirmed = 'Uložení nelze potvrdit. Před dalším pokusem zkontrolujte nastavení OPU.';
+    try {
+      const response = await fetch(settingsURL(), {
+        method: 'POST', credentials: 'same-origin', redirect: 'manual', body,
+        signal: AbortSignal.timeout(12000)
+      });
+      if (!response.ok && response.type !== 'opaqueredirect') throw new Error(unconfirmed);
+      const confirmed = await readPageSize();
+      if (confirmed.value !== value) throw new Error(unconfirmed);
+      return { pageSize: confirmed, conflict: false };
+    } catch (error) {
+      if (error instanceof AuthError) throw error;
+      throw new Error(unconfirmed);
+    }
+  }
   async function move(items, category, hidden = []) {
     if (!items.length || !/^\d+$/.test(category)) throw new Error('Vyberte soubory a kategorii.');
     const data = new FormData();
@@ -140,5 +210,5 @@
       throw new Error(`Výsledek mazání nelze potvrdit. ${error.name === 'AbortError' ? 'Požadavek trval příliš dlouho.' : error.message} Před opakováním zkontrolujte původní OPU.`);
     } finally { clearTimeout(timer); }
   }
-  O.native = Object.freeze({ AuthError, fileURL, galleryURL, parse, read, move, download, remove });
+  O.native = Object.freeze({ AuthError, fileURL, galleryURL, parse, read, move, download, remove, readPageSize, savePageSize });
 })();

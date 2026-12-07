@@ -75,7 +75,7 @@
       const gallery = el('section');
       gallery.id = 'opule-gallery';
       gallery.append(toolbar, this.grid, this.status, moreRow, this.bar);
-      const settings = O.createSettings(this.grid);
+      const { section: settings, loadAccount } = O.createSettings(this.grid, () => this.load(false));
       galleryTab.setAttribute('aria-controls', gallery.id);
       settingsTab.setAttribute('aria-controls', settings.id);
       const showSettings = active => {
@@ -87,6 +87,7 @@
           this.cancelTouchHold();
           this.setRangeStart(null);
           this.closePanel();
+          loadAccount();
         }
       };
       galleryTab.addEventListener('click', () => showSettings(false));

@@ -120,7 +120,7 @@ button.nav-item[aria-current] {
   padding: 24px;
 }
 
-.density-setting {
+.settings-field {
   display: flex;
   align-items: center;
   justify-content: space-between;
@@ -128,7 +128,7 @@ button.nav-item[aria-current] {
   margin-top: 16px;
 }
 
-.density-setting select {
+.settings-field select {
   min-height: 44px;
   min-width: 140px;
   padding: 6px 12px;
@@ -137,7 +137,7 @@ button.nav-item[aria-current] {
   background: white;
 }
 
-.settings-status {
+.settings-status.error {
   color: #9e2737;
 }
 
@@ -168,5 +168,57 @@ button.nav-item[aria-current] {
 
   .settings {
     padding: 16px 12px;
+  }
+}
+
+.settings-group {
+  margin-top: 16px;
+  padding: 16px;
+  border: 1px solid #d8dbe6;
+  border-radius: 8px;
+}
+
+.settings-local {
+  border-inline-start: 3px solid #3226a9;
+  background: #f8f9fc;
+}
+
+.settings-group-title {
+  margin: 0;
+  font-size: 16px;
+}
+
+.settings-local .settings-group-title {
+  color: #3226a9;
+}
+
+.settings-actions {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 8px 12px;
+  margin-top: 12px;
+}
+
+.settings-actions .account-save {
+  background: #3226a9;
+  color: white;
+}
+
+.settings-actions .account-save:hover:not(:disabled) {
+  background: #261c85;
+}
+
+.settings-actions a {
+  display: inline-flex;
+  align-items: center;
+  min-height: 44px;
+}
+
+@media (max-width: 400px) {
+  .settings-field {
+    align-items: stretch;
+    flex-direction: column;
+    gap: 6px;
   }
 }

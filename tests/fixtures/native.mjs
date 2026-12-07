@@ -10,16 +10,33 @@ export function thumbnail(index) {
   const [a, b, c] = colors[index % colors.length];
   return `<svg xmlns="http://www.w3.org/2000/svg" width="400" height="400" viewBox="0 0 400 400"><defs><linearGradient id="g" x2="1" y2="1"><stop stop-color="${a}"/><stop offset="1" stop-color="${b}"/></linearGradient></defs><rect width="400" height="400" fill="url(#g)"/><circle cx="${85 + index % 4 * 55}" cy="${75 + index % 3 * 25}" r="45" fill="${c}"/><path d="M-30 330 90 ${160 + index % 5 * 22} 220 310 340 ${130 + index % 6 * 20} 440 340V440H-30Z" fill="${a}" opacity=".8"/><path d="M-20 360 130 240 260 350 420 240V430H-20Z" fill="${c}" opacity=".55"/></svg>`;
 }
-export function documentFor(target, origin) {
+export const pageSizes = { 0: 10, 1: 20, 2: 50 };
+export function documentFor(target, origin, pageSize = '1') {
   const page = target.searchParams.get('page');
   const header = `<nav><a href="/">Okoun Picture Uploader</a><a href="?page=settings">nastavení</a></nav>`;
   if (page === 'prihlaseni' || target.searchParams.get('kategorie') === '9') {
     return `<!doctype html><html data-opule-fixture lang="cs"><title>OPU fixture login</title><body>${header}<form><input name="email"><input name="heslo" type="password"></form><script src="/content.js"></script></body></html>`;
   }
+  if (page === 'settings') {
+    const options = Object.entries(pageSizes).map(([value, count]) =>
+      `<option value="${value}"${value === pageSize ? ' selected' : ''}>${count}</option>`).join('');
+    return `<!doctype html><html data-opule-fixture lang="cs"><meta name="viewport" content="width=device-width,initial-scale=1"><title>OPU fixture settings</title><body>${header}<h1>Nastavení OPU</h1>
+      <form action="?page=settings" method="post" enctype="multipart/form-data">
+        <input type="hidden" name="fixture_token" value="settings-form">
+        <label>Počet souborů<select name="pocet_prispevku">${options}</select></label>
+        <input name="max_vel_obr" value="300">
+        <textarea name="tag_html">fixture template</textarea>
+        <input name="kat_nazev[1]" value="Příroda">
+        <input type="checkbox" name="kategorie_pouzivat" value="1" checked>
+        <input type="password" name="heslopuv"><input type="password" name="heslo"><input type="password" name="heslo2">
+        <input type="file" name="ikona[0]">
+        <button name="tl_settings" value="settings">Uložit změny</button>
+      </form></body></html>`;
+  }
   if (!page) return `<!doctype html><html data-opule-fixture lang="cs"><meta name="viewport" content="width=device-width,initial-scale=1"><title>OPULE fixture</title><body>${header}<form id="xpc" action="opupload.php" method="post"><label>Native upload <input id="obrazek" name="obrazek[]" type="file" multiple></label></form><script src="/content.js"></script></body></html>`;
   const category = target.searchParams.get('kategorie') || '';
   const list = category ? items.filter(item => item.category === category) : items;
-  const n = Math.max(1, Number(target.searchParams.get('recordStart')) || 1), size = 28;
+  const n = Math.max(1, Number(target.searchParams.get('recordStart')) || 1), size = pageSizes[pageSize];
   const visible = list.slice((n - 1) * size, n * size);
   const categories = '<option value="1">Příroda</option><option value="2">Ilustrace</option><option value="0">Nezařazené</option>';
   const cards = visible.map(item => {

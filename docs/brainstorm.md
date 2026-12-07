@@ -1,6 +1,6 @@
 # OPULE brainstorming
 
-Updated: 2026-12-07 JST. Baseline: OPULE 0.1.6 (thumbnail size in Settings).
+Updated: 2026-12-07 JST. Baseline: OPULE 0.1.7 (local and native account settings).
 
 ## Purpose and status
 
@@ -32,6 +32,9 @@ Owner direction: add Nastavení beside Galerie in the top navigation. Provide bo
 
 The first settings slice implements S01, S03 and S07 for thumbnail size.
 See [the 0.1.6 design](design.md#thumbnail-size-in-settings-016).
+Version 0.1.7 implements the first part of S02. The native page-size control
+has an explicit save under Účet OPU and the local thumbnail-size control stays
+in the distinct OPULE section. See [design](design.md#opu-account-page-size-017).
 
 - S01: Dedicated Nastavení tab, accessible on desktop and mobile.
 - S02: Separate native OPU settings from OPULE preferences. Read the real native values and submit changes through existing native forms, after checking the current OPU dictionary and auditing any gaps. Do not invent defaults, mirror credentials, or silently write server settings. Preserve access to Původní OPU.
