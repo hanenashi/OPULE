@@ -57,6 +57,8 @@ archive by SHA-256. [Deployment run](https://github.com/hanenashi/OPULE/actions/
 
 The Android addendum links directly to `prirucka/#instalace-kiwi` from the home
 page and README. It gives the ZIP import steps for an existing Kiwi installation.
+The addendum links to Kiwi's final official Android release, 137.0.7337.0,
+and notes that browser-engine updates have ended.
 
 ## Verification, 2026-12-07 JST
 
