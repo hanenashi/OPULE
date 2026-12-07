@@ -22,6 +22,7 @@ export const defaultAccount = {
   }
 };
 export const uploadDefaults = { sizep: '2', outputf: 'jpeg', kategorie: '1', tl_odeslat: 'Nahrát' };
+export const uploadCategories = { 0: 'Nezařazené', 1: 'Příroda', 2: 'Ilustrace' };
 export function documentFor(target, origin, account = defaultAccount, upload = { receipts: [], alert: '' }) {
   const page = target.searchParams.get('page');
   const { pageSize, templates } = account;
@@ -51,6 +52,8 @@ export function documentFor(target, origin, account = defaultAccount, upload = {
   }
   const alert = upload.alert ? `<p class="custom-alert">${escape(upload.alert)}</p>` : '';
   if (!page) return `<!doctype html><html data-opule-fixture lang="cs"><meta name="viewport" content="width=device-width,initial-scale=1"><title>OPULE fixture</title><body>${header}${alert}
+    <nav aria-label="Kategorie uploadu">${Object.entries(uploadCategories).map(([value, label]) =>
+      `<button class="js-kategorie-upload" data-kategorie="${value}">${label}</button>`).join('')}</nav>
     <form id="xpc" action="/opupload.php" method="post" enctype="multipart/form-data">
       <label>Native upload <input id="obrazek" name="obrazek[]" type="file" multiple></label>
       <input type="radio" name="sizep" value="0"><input type="radio" name="sizep" value="${uploadDefaults.sizep}" checked>
@@ -62,6 +65,8 @@ export function documentFor(target, origin, account = defaultAccount, upload = {
     const receipts = upload.receipts.map((item, index) => {
       const href = origin + url(item);
       return `<div><input type="text" id="html_${index}" value="${escape(templates.tag_url.replaceAll('{url}', href))}">
+        <input type="text" id="htmlcode_${index}" value="${escape(templates.tag_html.replaceAll('{url}', href))}">
+        <input type="text" id="mrd_${index}" value="${escape(templates.tag_mrd.replaceAll('{url}', href))}">
         <input type="text" id="link_${index}" value="${escape(templates.tag_href.replaceAll('{url}', href))}">
         <input type="text" id="delete_${index}" value="${origin}/?page=delete&amp;delete=fixture-delete-capability">
       </div>`;

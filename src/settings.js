@@ -30,6 +30,8 @@
     throw new Error('OPULE storage unavailable');
   }
 
+  O.preferences = Object.freeze({ read: readPreference, write: writePreference });
+
   function labeledControl(title, control, className = 'settings-field') {
     const label = el('label', className);
     label.append(el('span', '', title), control);

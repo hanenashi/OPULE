@@ -5,7 +5,7 @@
   const fileField = 'obrazek[]';
   const accept = '.jpg,.jpeg,.gif,.png,.webp,.svg,.avif,.zip,.mp4';
 
-  async function prepare(files) {
+  async function readForm() {
     const home = new URL('/', location.href);
     const processor = new URL('/opupload.php', home);
     const response = await fetch(home.href, {
@@ -34,9 +34,17 @@
         ['sizep', 'outputf', 'kategorie', 'tl_odeslat'].some(name => body.getAll(name).length !== 1)) {
       throw new Error('Výchozí nastavení nahrávání OPU se nepodařilo rozpoznat.');
     }
-    body.delete(fileField);
-    for (const file of files) body.append(fileField, file);
-    return { processor, body };
+    const categoryControls = doc.querySelectorAll('nav[aria-label="Kategorie uploadu"] .js-kategorie-upload[data-kategorie]');
+    const categories = new Map();
+    for (const control of categoryControls) {
+      const value = control.dataset.kategorie, label = control.textContent.trim();
+      if (/^\d*$/.test(value) && label) categories.set(value, label);
+    }
+    return { processor, body, categories };
+  }
+
+  async function readCategories() {
+    return Array.from((await readForm()).categories, ([value, label]) => ({ value, label }));
   }
 
   function linkFromMarkup(markup, base) {
@@ -55,7 +63,7 @@
     }
     const records = new Map();
     for (const input of doc.querySelectorAll('input[id]')) {
-      const match = /^(html|link)_(\d+)$/.exec(input.id);
+      const match = /^(html|htmlcode|mrd|link)_(\d+)$/.exec(input.id);
       if (!match || input.type !== 'text') continue;
       const [, kind, id] = match;
       if (!records.has(id)) records.set(id, {});
@@ -63,15 +71,21 @@
     }
     if (records.size > submitted) return { receipts: [], alert: '', uncertain: true };
     const receipts = [];
-    for (const { html, link } of records.values()) {
+    for (const { html, htmlcode, mrd, link } of records.values()) {
       const url = fileURL(html, base) || linkFromMarkup(link, base);
-      if (url) receipts.push(url);
+      if (url) receipts.push({ url, outputs: { url, image: htmlcode, markdown: mrd, link } });
     }
     return { receipts, alert, uncertain: receipts.length < submitted };
   }
 
-  async function upload(files) {
-    const { processor, body } = await prepare(files);
+  async function upload(files, category = null) {
+    const { processor, body, categories } = await readForm();
+    if (category !== null) {
+      if (!categories.has(category)) throw new Error('Vybraná kategorie už na OPU není dostupná.');
+      body.set('kategorie', category);
+    }
+    body.delete(fileField);
+    for (const file of files) body.append(fileField, file);
     try {
       const response = await fetch(processor.href, {
         method: 'POST', mode: 'same-origin', credentials: 'same-origin', body,
@@ -87,5 +101,5 @@
     return { receipts: [], alert: '', uncertain: true };
   }
 
-  O.nativeUpload = Object.freeze({ accept, upload });
+  O.nativeUpload = Object.freeze({ accept, upload, readCategories });
 })();

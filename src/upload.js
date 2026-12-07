@@ -1,8 +1,26 @@
 (function () {
   'use strict';
-  const O = globalThis.Opule, { el, button } = O.ui;
+  const O = globalThis.Opule, { el, button, option } = O.ui;
+  const formats = { url: 'URL', markdown: 'Markdown', image: 'Obrázek (HTML)', link: 'Odkaz (HTML)' };
+  const formatKey = 'opule-upload-format';
 
-  O.createQuickUpload = function (root, trigger, { refreshGallery, showGallery }) {
+  O.createUpload = function (root, trigger, { refreshGallery, showGallery }) {
+    const formatField = el('select');
+    for (const [value, label] of Object.entries(formats)) formatField.append(option(value, label));
+    const formatStatus = el('p', 'settings-status error'); formatStatus.setAttribute('role', 'status');
+    let formatRevision = 0;
+    const readFormat = O.preferences.read(formatKey).then(value => {
+      if (!formatRevision && Object.hasOwn(formats, value)) formatField.value = value;
+    }).catch(() => {});
+    let pendingWrite = Promise.resolve();
+    formatField.addEventListener('change', () => {
+      const revision = ++formatRevision;
+      const current = formatField.value;
+      formatStatus.textContent = '';
+      pendingWrite = pendingWrite.then(() => O.preferences.write(formatKey, current)).catch(() => {
+        if (revision === formatRevision) formatStatus.textContent = 'Formát se pro příště neuložil.';
+      });
+    });
     const input = el('input');
     input.type = 'file';
     input.multiple = true;
@@ -23,13 +41,18 @@
     content.append(summary, information, results, feedback);
     const actions = el('div', 'upload-actions');
     const copyAll = button('Kopírovat vše', 'upload', 'copy');
+    const copyLabel = copyAll.lastElementChild;
     const back = button('Zpět do galerie', 'clear');
+    const backLabel = back.lastElementChild;
     actions.append(copyAll, back);
     dialog.append(heading, content, actions);
     root.append(input, dialog);
 
     let busy = false;
     let links = [];
+    let activeFormat = 'url';
+    let pickerOrigin;
+    let batchOrigin;
     function reset() {
       links = [];
       heading.textContent = 'Nahrávání';
@@ -43,8 +66,11 @@
 
     async function copy(urls) {
       try {
-        await navigator.clipboard.writeText(urls.join('\r\n'));
-        feedback.textContent = urls.length === 1 ? 'Odkaz zkopírován.' : 'Odkazy zkopírovány.';
+        const separator = ['image', 'link'].includes(activeFormat) ? '<br><br>\r\n' : '\r\n';
+        await navigator.clipboard.writeText(urls.join(separator));
+        feedback.textContent = activeFormat === 'url'
+          ? (urls.length === 1 ? 'Odkaz zkopírován.' : 'Odkazy zkopírovány.')
+          : 'Výstup zkopírován.';
       } catch {
         feedback.textContent = 'Odkazy se nepodařilo zkopírovat.';
       }
@@ -52,7 +78,7 @@
 
     function renderResults(result, submitted) {
       const { receipts, alert, uncertain } = result;
-      links = receipts;
+      links = receipts.map(receipt => receipt.outputs[activeFormat]).filter(Boolean);
       if (receipts.length) {
         summary.textContent = `Potvrzeno ${receipts.length} z ${submitted} souborů.`;
       } else {
@@ -60,37 +86,62 @@
       }
       const notes = [alert];
       if (uncertain) notes.push('Před dalším pokusem zkontrolujte galerii.');
+      if (links.length < receipts.length) notes.push('Pro některé soubory OPU neposkytlo zvolený formát.');
       information.textContent = notes.filter(Boolean).join(' ');
-      for (const url of receipts) {
+      for (const { url, outputs } of receipts) {
         const row = el('li');
         const link = el('a', 'upload-result-link', url);
         link.href = url;
         link.target = '_blank';
         link.rel = 'noopener noreferrer';
-        const copyOne = button('Kopírovat odkaz', 'clear', 'copy');
-        copyOne.addEventListener('click', () => copy([url]));
-        row.append(link, copyOne);
+        const value = outputs[activeFormat];
+        row.append(link);
+        if (activeFormat !== 'url' && value) row.append(el('pre', 'upload-output', value));
+        if (value) {
+          const copyOne = button(activeFormat === 'url' ? 'Kopírovat odkaz' : 'Kopírovat výstup', 'clear', 'copy');
+          copyOne.addEventListener('click', () => copy([value]));
+          row.append(copyOne);
+        }
         results.append(row);
       }
-      copyAll.hidden = !receipts.length;
+      copyAll.hidden = !links.length;
+      copyLabel.textContent = links.length < receipts.length ? 'Kopírovat dostupné' : 'Kopírovat vše';
     }
 
-    trigger.addEventListener('click', () => { if (!busy) input.click(); });
+    function choose(opener, returnToGallery = false) {
+      if (busy) return;
+      pickerOrigin = { opener, returnToGallery };
+      input.click();
+    }
+    trigger.addEventListener('click', () => choose(trigger, true));
     copyAll.addEventListener('click', () => copy(links));
-    back.addEventListener('click', () => { showGallery(); dialog.close(); });
-    dialog.addEventListener('close', () => trigger.focus({ preventScroll: true }));
+    back.addEventListener('click', () => {
+      if (batchOrigin.returnToGallery) showGallery();
+      dialog.close();
+    });
+    dialog.addEventListener('close', () => {
+      const { opener } = batchOrigin;
+      (opener.disabled ? trigger : opener).focus({ preventScroll: true });
+    });
     dialog.addEventListener('cancel', event => { if (busy) event.preventDefault(); });
-    input.addEventListener('change', async () => {
+    input.addEventListener('change', () => {
       const files = Array.from(input.files);
       input.value = '';
+      submit(files, pickerOrigin || { opener: trigger, returnToGallery: true });
+    });
+    async function submit(files, origin) {
       if (busy || !files.length) return;
+      batchOrigin = origin;
       busy = trigger.disabled = true;
       reset();
+      backLabel.textContent = origin.returnToGallery ? 'Zpět do galerie' : 'Zpět k nahrávání';
       summary.textContent = 'Odesílám vybrané soubory…';
       dialog.showModal();
       heading.focus();
       try {
-        const result = await O.nativeUpload.upload(files).catch(error => {
+        await readFormat;
+        activeFormat = formatField.value;
+        const result = await O.nativeUpload.upload(files, origin.category).catch(error => {
           summary.textContent = 'Soubory se neodeslaly.';
           if (error instanceof O.native.AuthError) {
             const login = el('a', '', 'Přihlásit se na OPU');
@@ -101,6 +152,7 @@
           }
         });
         if (result) {
+          if (result.receipts.length || result.uncertain) origin.onSubmitted?.();
           renderResults(result, files.length);
           if (result.receipts.length || result.uncertain) refreshGallery();
         }
@@ -109,6 +161,7 @@
         busy = trigger.disabled = false;
         back.disabled = false;
       }
-    });
+    }
+    return { formatField, formatStatus, choose, submit };
   };
 })();

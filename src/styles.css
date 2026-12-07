@@ -441,3 +441,121 @@ button.upload:hover:not(:disabled) {
     padding-inline: 14px;
   }
 }
+
+.app:has(.upload-workspace:not([hidden])) {
+  padding-bottom: 0;
+}
+
+.upload-workspace {
+  max-width: 720px;
+  padding: 24px;
+}
+
+.upload-modes, .upload-workspace-actions {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 8px;
+}
+
+.upload-modes {
+  margin-top: 16px;
+}
+
+.upload-modes button[aria-pressed="true"] {
+  background: var(--primary);
+  border-color: var(--primary);
+  color: white;
+}
+
+.upload-workspace-panel {
+  margin-top: 12px;
+  padding: 16px;
+  background: var(--soft);
+  border: 1px solid var(--line);
+  border-radius: 8px;
+}
+
+.upload-workspace-panel .settings-field {
+  margin: 0 0 12px;
+}
+
+.upload-workspace-panel select {
+  max-width: 100%;
+}
+
+.upload-queue {
+  display: grid;
+  gap: 8px;
+  list-style: none;
+  margin: 12px 0;
+  padding: 0;
+}
+
+.upload-queue li {
+  display: grid;
+  grid-template-columns: auto 40px minmax(0, 1fr) auto;
+  align-items: center;
+  gap: 8px;
+  padding: 6px;
+  border: 1px solid var(--line);
+  border-radius: 6px;
+  background: var(--surface);
+}
+
+.upload-queue .dragging {
+  border-color: var(--accent);
+  background: var(--panel);
+}
+
+.queue-handle {
+  touch-action: none;
+  cursor: grab;
+  padding: 6px;
+  min-width: 44px;
+  font-size: 20px;
+  user-select: none;
+}
+
+.queue-thumb {
+  display: grid;
+  place-items: center;
+  aspect-ratio: 1;
+  background: var(--preview);
+  color: var(--muted);
+  border-radius: 4px;
+  overflow: hidden;
+  font-size: 10px;
+}
+
+.queue-thumb img {
+  width: 100%;
+  height: 100%;
+  object-fit: contain;
+}
+
+.queue-name {
+  overflow-wrap: anywhere;
+}
+
+.queue-remove {
+  padding-inline: 8px;
+}
+
+.upload-output {
+  width: 100%;
+  margin: 0;
+  padding: 8px;
+  border-radius: 4px;
+  background: var(--soft);
+  white-space: pre-wrap;
+  overflow-wrap: anywhere;
+}
+
+@media (max-width: 600px) {
+  .upload-workspace {
+    padding: 16px 12px;
+  }
+  .upload-workspace-panel {
+    padding: 12px;
+  }
+}

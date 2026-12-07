@@ -446,3 +446,25 @@ README stay deferred. Do not automatically begin another feature.
 - Live upload through OPULE and physical Pixel use of this build are pending.
   The test ZIP is `artifacts/opule-0.1.9.zip`. The public download stays 0.1.3.
   The Nahrávání workspace, advanced edits and OPULE upload defaults remain open.
+
+## Upload workspace, 0.1.10
+
+- Owner reported quick upload worked on Pixel and approved a Nahrávání
+  workspace with a simple mode and an edit-first queue, using OPUh as a
+  reference only. No OPUh code or dependencies were imported.
+- Both quick pickers and the staged upload share one upload engine, one
+  browser-local output preference, and the same confirmed-results dialog.
+  The edit draft has a visible thumbnail, drag handle and Remove action
+  per file, plus one native category for the batch. It survives tab and mode
+  switches and separate quick uploads. Keyboard arrows also reorder files.
+- Signed-in Pixel Kiwi read-only inspection confirmed that native category
+  buttons provide labels and IDs outside the file form. The adapter reads
+  those choices and validates the chosen ID again before sending the batch.
+- Build and 32 Node tests passed. Chromium verified shared output and
+  persistence, plain-text HTML preview, touch and keyboard reordering,
+  native category and multipart file order, draft isolation, prepare error
+  recovery, responsive layouts and quick-upload regressions. The packaged
+  extension also passed the upload redirect and receipt flow in the HTTPS
+  fixture. No live upload or Pixel test of this build was performed.
+- Test ZIP `artifacts/opule-0.1.10.zip`. Crop and captions remain separate
+  follow-up work after Pixel feedback on staging.

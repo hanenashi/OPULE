@@ -14,8 +14,9 @@
       this.app = el('main', 'app');
       const header = el('header', 'header'), brand = el('span', 'brand', 'OPULE');
       const navigation = el('nav', 'navigation'); navigation.setAttribute('aria-label', 'OPULE');
-      const galleryTab = button('Galerie', 'nav-item'), settingsTab = button('Nastavení', 'nav-item');
-      navigation.append(galleryTab, settingsTab);
+      const galleryTab = button('Galerie', 'nav-item'), uploadTab = button('Nahrávání', 'nav-item');
+      const settingsTab = button('Nastavení', 'nav-item');
+      navigation.append(galleryTab, uploadTab, settingsTab);
       const actions = el('div', 'header-actions');
       const original = button('Původní OPU', 'plain');
       original.addEventListener('click', () => {
@@ -75,6 +76,7 @@
       this.bar.append(this.count, this.actionButtons, this.rangePrompt, this.panel);
       const gallery = el('section');
       gallery.id = 'opule-gallery';
+      this.galleryView = gallery;
       gallery.append(toolbar, this.grid, this.status, moreRow, this.bar);
       const { section: settings, loadAccount } = O.createSettings(this.grid, root.host, templatesChanged => {
         if (templatesChanged) {
@@ -82,29 +84,33 @@
         }
         this.load(false);
       });
-      galleryTab.setAttribute('aria-controls', gallery.id);
-      settingsTab.setAttribute('aria-controls', settings.id);
-      const showSettings = active => {
-        gallery.hidden = active;
-        settings.hidden = !active;
-        (active ? galleryTab : settingsTab).removeAttribute('aria-current');
-        (active ? settingsTab : galleryTab).setAttribute('aria-current', 'page');
-        if (active) {
+      const uploader = O.createUpload(root, upload, {
+        refreshGallery: () => this.load(false),
+        showGallery: () => showView(gallery)
+      });
+      const workspace = O.createUploadWorkspace(uploader);
+      const views = [[galleryTab, gallery], [uploadTab, workspace.section], [settingsTab, settings]];
+      const showView = active => {
+        for (const [tab, view] of views) {
+          view.hidden = view !== active;
+          if (view.hidden) tab.removeAttribute('aria-current');
+          else tab.setAttribute('aria-current', 'page');
+        }
+        if (active !== gallery) {
           this.cancelTouchHold();
           this.setRangeStart(null);
           this.closePanel();
-          loadAccount();
         }
+        if (active === settings) loadAccount();
+        if (active === workspace.section) workspace.activate();
       };
-      galleryTab.addEventListener('click', () => showSettings(false));
-      settingsTab.addEventListener('click', () => showSettings(true));
-      showSettings(false);
-      this.app.append(header, gallery, settings);
+      for (const [tab, view] of views) {
+        tab.setAttribute('aria-controls', view.id);
+        tab.addEventListener('click', () => showView(view));
+      }
+      showView(gallery);
+      this.app.append(header, gallery, workspace.section, settings);
       root.append(style, this.app); this.viewer = new O.Viewer(root);
-      O.createQuickUpload(root, upload, {
-        refreshGallery: () => this.load(false),
-        showGallery: () => showSettings(false)
-      });
       this.bindSelection();
       this.renderCategories();
       if (initial) this.accept(initial, false); else this.load(false);
@@ -296,7 +302,7 @@
         if (event.detail === 0 || this.pointerType === 'touch' || this.pointerType === 'pen') this.select(this.byId.get(target.dataset.select), event);
       });
       this.root.addEventListener('keydown', event => {
-        if (this.root.querySelector('.settings:not([hidden])')) return;
+        if (this.galleryView.hidden) return;
         if (this.root.querySelector('dialog[open]')) return;
         if (event.key === 'Escape' && !this.panel.hidden) {
           this.closePanel(true);

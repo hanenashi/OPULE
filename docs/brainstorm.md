@@ -1,6 +1,6 @@
 # OPULE brainstorming
 
-Updated: 2026-12-07 JST. Baseline: OPULE 0.1.9 (quick upload).
+Updated: 2026-12-07 JST. Baseline: OPULE 0.1.10 (upload workspace).
 
 ## Purpose and status
 
@@ -51,9 +51,10 @@ native output-template controls. See [design](design.md#appearance-and-output-te
 
 Owner direction: dedicated Nahrávání tab with two modes, simple choose-and-get-links and advanced tweak-before-getting-links. The existing top-right Nahrát button should itself act as quick upload. This supersedes the earlier suggestion that it merely navigates to the upload tab.
 
-The first upload slice implements U02 using native defaults, with the native
-adapter and confirmed-link results for that flow. The dedicated workspace and
-advanced tools remain pending. See [design](design.md#quick-upload-019).
+The first upload slice implemented U02. Version 0.1.10 adds the dedicated
+workspace, a shared saved output format, and the basic edit queue for
+reorder, remove and a native batch category. Crop and per-file captions
+remain pending. OPUh serves as a reference. See [design](design.md#upload-workspace-0110).
 
 Navigation:
 - U01: Galerie / Nahrávání / Nastavení tabs; keep the native escape route.

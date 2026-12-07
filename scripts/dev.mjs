@@ -2,7 +2,7 @@ import http from 'node:http';
 import { readFile } from 'node:fs/promises';
 import { fileURLToPath } from 'node:url';
 import { join } from 'node:path';
-import { documentFor, items, url, thumbnail, pageSizes, defaultAccount, uploadDefaults } from '../tests/fixtures/native.mjs';
+import { documentFor, items, url, thumbnail, pageSizes, defaultAccount, uploadDefaults, uploadCategories } from '../tests/fixtures/native.mjs';
 
 const root = fileURLToPath(new URL('../', import.meta.url)), port = Number(process.env.OPULE_DEV_PORT || 4173);
 const actions = [];
@@ -55,8 +55,10 @@ const server = http.createServer(async (request, response) => {
           method: 'POST', headers: { 'Content-Type': request.headers['content-type'] }, body
         }).formData();
         const files = submitted.getAll('obrazek[]');
+        const category = submitted.get('kategorie');
         if (!files.length || files.some(file => !(file instanceof File) || !file.name) ||
-            Object.entries(uploadDefaults).some(([name, value]) => submitted.get(name) !== value)) {
+            !Object.hasOwn(uploadCategories, category) ||
+            Object.entries(uploadDefaults).some(([name, value]) => name !== 'kategorie' && submitted.get(name) !== value)) {
           return send(400, 'text/plain', 'Unexpected fixture upload');
         }
         const receipts = [];
@@ -64,12 +66,12 @@ const server = http.createServer(async (request, response) => {
           if (file.name.startsWith('reject-')) continue;
           const id = nextUploadId++;
           const kind = file.name.endsWith('.zip') ? 'file' : file.name.endsWith('.mp4') ? 'video' : 'image';
-          receipts.push({ id: String(id), fixtureIndex: id, name: `received-${id}`, category: uploadDefaults.kategorie, kind });
+          receipts.push({ id: String(id), fixtureIndex: id, name: `received-${id}`, category, kind });
         }
         const alert = receipts.length < files.length ? 'OPU odmítlo soubor v testovací dávce.' : '';
         items.unshift(...receipts);
         upload = { receipts, alert };
-        actions.push({ type: 'upload', submitted: files.map(file => file.name), confirmed: receipts.length });
+        actions.push({ type: 'upload', submitted: files.map(file => file.name), confirmed: receipts.length, category });
         return send(303, 'text/plain', '', { Location: receipts.length ? '/?page=done' : '/?fixture_upload_error=1' });
       }
       if (target.searchParams.get('page') === 'settings') {

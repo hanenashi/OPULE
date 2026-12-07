@@ -151,3 +151,19 @@ error may appear beside confirmed links when part of the batch succeeds. A
 missing response gives an uncertain outcome and points to the gallery. The
 extension never assigns a receipt to a selected filename by position or
 automatically retries. The gallery refreshes while keeping the current selection.
+
+## Upload workspace, 0.1.10
+
+Nahrávání has two modes. Rychlé nahrání exposes one locally saved output
+format (URL, Markdown, HTML image or HTML link). Both its chooser and the
+header's Nahrát use that format in the same results dialog. Native formatted
+outputs are displayed as plain text with the direct file link kept separately.
+
+S úpravami shows a staging queue with thumbnails, a drag handle, and Odebrat
+on each row. Dragging animates the reorder. Up/Down on the focused handle
+also moves a file. Touch on the rest of the row scrolls normally. Choose
+an OPU category for the batch, or use the native default, and submit explicitly.
+Quick upload and switching tabs or modes leave the staged files in place.
+If preparation fails or OPU explicitly rejects the whole batch, keep the draft.
+A confirmed or uncertain submission clears it so a second click cannot
+inadvertently send the same batch again. Crop and captions remain later work.

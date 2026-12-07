@@ -21,7 +21,10 @@ function setup({ action = '/opupload.php', failure = false, signedIn = true, rec
     URL, AbortSignal, location: { href: `${origin}/?page=userpanel` },
     DOMParser: class {
       parseFromString(page) {
-        return page === 'upload' ? { querySelector: () => form } : {
+        return page === 'upload' ? {
+          querySelector: () => form,
+          querySelectorAll: () => [{ dataset: { kategorie: '2' }, textContent: 'Synthetic category' }]
+        } : {
           querySelector: () => alert ? { textContent: alert } : null,
           querySelectorAll: () => receipts.map((value, index) => ({ id: `html_${index}`, type: 'text', value }))
             .concat({ id: 'delete_0', type: 'text', value: `${origin}/?page=delete&delete=synthetic` })
@@ -36,6 +39,7 @@ function setup({ action = '/opupload.php', failure = false, signedIn = true, rec
       }
       get(name) { return this.getAll(name)[0]; }
       getAll(name) { return super.get(name) ?? []; }
+      set(name, value) { return super.set(name, Array.isArray(value) ? value : [value]); }
       append(name, value) { this.set(name, [...this.getAll(name), value]); }
     },
     async fetch(url, options) {
@@ -53,7 +57,7 @@ test('quick upload uses native defaults and returns only usable receipt links', 
   const first = origin + '/p/fixtures/first.svg';
   const { upload, calls, defaults } = setup({ receipts: [first, origin + '/?page=delete&delete=synthetic'] });
   const result = await upload(files);
-  assert.deepEqual(Array.from(result.receipts), [first]);
+  assert.deepEqual(Array.from(result.receipts, receipt => receipt.url), [first]);
   assert.equal(result.uncertain, true);
   assert.equal(calls.length, 2);
   const { url, options } = calls[1];
@@ -68,7 +72,7 @@ test('quick upload preserves partial receipts alongside a native error', async (
   const first = origin + '/p/fixtures/first.svg';
   const { upload } = setup({ receipts: [first], alert: 'Synthetic refusal' });
   const result = await upload(files);
-  assert.deepEqual(Array.from(result.receipts), [first]);
+  assert.deepEqual(Array.from(result.receipts, receipt => receipt.url), [first]);
   assert.equal(result.alert, 'Synthetic refusal');
   assert.equal(result.uncertain, true);
 });
@@ -88,4 +92,12 @@ test('a foreign upload target or anonymous form prevents a POST', async () => {
     assert.equal(calls.length, 1);
     assert.equal(calls[0].options.method, undefined);
   }
+});
+
+test('an edit batch uses only a category still offered by OPU', async () => {
+  const { upload, calls } = setup();
+  await upload(files, '2');
+  assert.equal(calls[1].options.body.get('kategorie'), '2');
+  await assert.rejects(upload(files, '7'), /kategorie/);
+  assert.equal(calls.filter(call => call.options.method === 'POST').length, 1);
 });

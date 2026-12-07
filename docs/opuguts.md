@@ -146,6 +146,11 @@ serializes one selected `sizep`, one selected `outputf`, one numeric or empty
 multiplicity and accept list still match the audit. No live upload was made
 during this recheck.
 
+A later read-only Kiwi check found seven labeled native upload category
+controls outside the file form. Their `data-kategorie` values passed the
+numeric-or-empty check. The form still carries the single hidden category
+value for the whole batch.
+
 The native site already implements clipboard handling, image previews and ZIP/MP4
 placeholders. Authenticated inline functions include `prejmenujZeSchranky`,
 `souboryZeSchranky`, `formatFileSize`, `createCarouselItem`, `updateFileInput`, and
