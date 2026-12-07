@@ -91,9 +91,113 @@ Keep simple mode simple even as advanced editing grows. Review OPUh and OPUc Ult
 
 - Tags/search/custom collections: previously discussed, still undecided. Consider local metadata first and optional synchronization later; tag semantics, relationship to native categories, persistence, indexing, storage and sync need separate discussion. OPUg is a reference, not a decision to adopt its storage.
 - Two-finger range shortcut: possible later follow-up to the existing 0.1.4 one-handed hold/release/scroll/tap interaction. Do not replace the current interaction without feedback.
-- Physical Pixel verification of 0.1.4 is pending in the baseline handoff; public download remains 0.1.3 there. These are status notes, not requests to publish.
+- The public Chromium download is now 0.1.18. The latest build's physical Pixel verification remains pending in the handoff; older version-specific testing notes are historical.
 - iOS/Safari remains deferred. Avoid expanding into backend, account changes or other unrelated work.
+
+## 05 — Wider distribution: Firefox and standalone Android
+
+Owner direction (2026-12-08 JST): the existing 0.1.18 Chromium extension is
+essentially finished for now. Move discussion toward broader distribution,
+including Firefox and a standalone Android app. The owner chose **GeckoView**
+for the Android app and explicitly identified Kiwoun's proven APK wrapper as
+the reuse starting point. This is a documentation-stage decision, not yet
+authorization to implement or publish another build.
+
+### Shared source and Firefox (F01–F07)
+
+Keep one OPULE codebase and the existing native OPU adapter, gallery, editing,
+upload engine, themes, and settings. Preserve 0.1.18 as the public Chromium
+baseline. Produce separate browser-specific artifacts from a common build
+rather than fork application source. A 0.2.0 cross-browser milestone is a
+proposal, not a fixed version commitment.
+
+- F01: Audit Firefox WebExtension compatibility: storage/runtime APIs, Shadow
+  DOM, touch selection, clipboard/user activation, Blob ZIP downloads,
+  authenticated same-origin requests and native form submission, Canvas
+  encoders and bitmap decoding, extension iframe resources and messaging.
+- F02: Add a Firefox-specific manifest/build target with a stable OPULE Gecko
+  ID, appropriate resource declarations and verified desktop/Android support.
+  Preserve Chromium packaging and run regressions; add compatibility shims only
+  where demonstrated necessary.
+- F03: Test installed desktop Firefox with synthetic fixtures before authorized
+  live OPU tests.
+- F04: Test actual Firefox for Android on the Pixel, using web-ext/ADB where
+  appropriate. Do not equate desktop mobile emulation with device validation.
+- F05: Prepare Czech AMO listing, screenshots and accurate privacy disclosures:
+  OPULE has no telemetry or own server; local settings/processing remain local,
+  and user-directed uploads/account actions communicate with OPU. Verify
+  current Mozilla manifest data declarations, signing and review requirements.
+- F06: Consider Mozilla Add-ons (AMO) for ordinary installation and automatic
+  updates on supported desktop and Android Firefox. Signed self-distribution
+  is an alternative. Actual submission and publication require owner approval.
+- F07: Update the public website/manual with verified Firefox installation
+  instructions only once a distributable build is approved.
+
+References: [Firefox cross-browser guide](https://developer.mozilla.org/en-US/docs/Mozilla/Add-ons/WebExtensions/Build_a_cross_browser_extension),
+[Firefox Android development](https://extensionworkshop.com/documentation/develop/developing-extensions-for-firefox-for-android/),
+[AMO developer hub](https://addons.mozilla.org/developers/).
+
+### Standalone Android: GeckoView (A01–A06)
+
+Owner chose GeckoView rather than an Android System WebView port or a full
+Kotlin/Compose rewrite. Reuse the Firefox-compatible extension in an
+app-owned Gecko profile, with a thin Android shell. Firefox itself need not be
+installed. Keep OPULE's existing UI and behavior as the shared implementation.
+
+Kiwoun reference inspected at revision
+`0d98e925e8d6fa1b933ecc476559fd32256be8ee`:
+[Android documentation](https://github.com/hanenashi/kiwoun/blob/0d98e925e8d6fa1b933ecc476559fd32256be8ee/docs/android.md),
+[Gradle build](https://github.com/hanenashi/kiwoun/blob/0d98e925e8d6fa1b933ecc476559fd32256be8ee/android/app/build.gradle),
+[MainActivity](https://github.com/hanenashi/kiwoun/blob/0d98e925e8d6fa1b933ecc476559fd32256be8ee/android/app/src/main/java/dev/hanenashi/kiwoun/MainActivity.java).
+
+- A01: Adapt the proven Kiwoun Gradle/Activity shell, GeckoRuntime/GeckoSession
+  initialization, `ensureBuiltIn()` registration before first navigation,
+  native prompt delegates, document picker (including multiple files),
+  Back/history and external link handling. Proposed application ID:
+  `dev.hanenashi.opule`; start with ARM64 tester APK and existing devil artwork.
+  Verify SDK/JDK/GeckoView versions, licenses and build tools rather than
+  blindly copying pins. Keep Kiwoun and OPULE profiles, credentials, signing
+  keys and application/extension IDs separate.
+- Package the complete generated Firefox extension, not just manifest-listed
+  scripts/CSS as Kiwoun's current bundle does. OPULE also needs icons,
+  Cropper.js, its license, extension-owned crop frame HTML/JS/CSS and all
+  declared resources. Use one canonical build output.
+- A02: Verify native OPU login with separate persistent cookies/preferences,
+  gallery, native escape/return, Android Back, background/resume, rotation,
+  cold restart and in-place upgrade. Adapt Kiwoun's encrypted saved-login
+  pattern only if desired after normal login works; do not import credentials
+  or copy Okoun-specific login selectors. Use native HTTPS OPU origin checks
+  and explicit user gestures; no broad privileged bridge.
+- A03: Validate native chooser cancellation and multi-file inputs, quick and
+  staged upload, crop iframe, format/resize/alpha/animation handling, clipboard,
+  results and actual ZIP saving through Android's storage flow. Include
+  full-resolution Pentax K-1 intake memory tests and process/lifecycle edge
+  cases. Preserve the no-automatic-retry rule for uncertain upload outcomes.
+  Kiwoun's first preview specifically excluded downloads; do not claim that
+  its wrapper solves OPULE downloads or that every picker/login flow was
+  device-verified. Re-test on the actual Pixel.
+- A04: After the wrapper is stable, prioritize Android Share to OPULE
+  (ACTION_SEND / ACTION_SEND_MULTIPLE). Candidate flow: accept user-selected
+  content URIs, offer quick upload or stage for editing; validate MIME and
+  access, handle temporary URI grants and large files, and require a clear
+  upload action. Never automatically upload unexpected incoming content.
+- A05: Consider a home-screen quick-upload shortcut, camera capture, native
+  sharing of confirmed links, and upload progress/notifications. Background
+  uploads and process-death recovery are separate design questions, not MVP.
+- A06: Start with a locally installed tester APK using a consistent debug
+  signing key. Later establish a stable release key, signed versioned APKs,
+  upgrade/update strategy and website distribution. Kiwoun's first ARM64
+  APK was about 101 MiB, so expect a similar order of magnitude, not a measured
+  OPULE size. Google Play is optional; verify current requirements and seek OPU
+  operator permission before a Play wrapper submission. Do not publish or
+  claim compatibility before the relevant approval and tests.
+
+Suggested sequencing: shared Firefox compatibility audit/build and basic
+desktop verification, then the Kiwoun-based GeckoView shell and Pixel tests.
+Firefox Android/AMO work can proceed as a separate distribution track; it
+need not block the standalone APK. No new gallery features, tags, backend,
+sync or Safari work in the initial portability slice.
 
 ## Next discussion
 
-Accumulate further owner feedback here. Decide settings scope, thumbnail controls/theme defaults, and exact simple/advanced upload behavior before promoting individual slices to implementation.
+Accumulate everyday feedback against the stable Chromium baseline. The next proposed development cycle is Firefox compatibility and a GeckoView Android wrapper reusing Kiwoun. Await explicit authorization for a bounded implementation slice.
