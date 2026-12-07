@@ -3,6 +3,13 @@
   const O = globalThis.Opule, { el, button, option } = O.ui;
   const defaultCategory = 'default';
 
+  function queueAction(label, name, glyph, className) {
+    const action = button(label, `plain queue-action ${className}`, glyph);
+    action.setAttribute('aria-label', name);
+    action.title = label;
+    return action;
+  }
+
   O.createUploadWorkspace = function (upload, root) {
     const editCrop = O.createCropEditor(root);
     const { defaults, inspect, prepare } = O.imageOutput;
@@ -35,17 +42,34 @@
     input.multiple = true;
     input.accept = O.nativeUpload.accept;
     input.hidden = true;
-    const add = button('Přidat soubory');
+    const add = button('Přidat');
+    add.setAttribute('aria-label', 'Přidat soubory');
     add.addEventListener('click', () => input.click());
-    const submit = button('Nahrát připravené', 'upload');
+    const submit = button('Nahrát', 'upload');
+    submit.setAttribute('aria-label', 'Nahrát připravené');
+    const clear = queueAction('Vyprázdnit frontu', 'Vyprázdnit frontu', 'delete', 'queue-clear');
     const controls = el('div', 'upload-workspace-actions');
-    controls.append(add, submit);
+    controls.append(add, submit, clear);
     const list = el('ol', 'upload-queue');
     list.setAttribute('aria-label', 'Soubory k nahrání');
     const status = el('p', 'settings-status');
     status.setAttribute('role', 'status');
     edit.append(categoryField, categoryStatus, input, list, controls, status);
     section.append(heading, modes, simple, edit);
+
+    const clearDialog = el('dialog', 'output-dialog queue-clear-dialog');
+    const clearTitle = el('h2', '', 'Vyprázdnit frontu?');
+    clearTitle.id = 'opule-queue-clear-title';
+    const clearDescription = el('p', 'output-body', 'Připravené soubory a jejich úpravy se odeberou z fronty.');
+    clearDescription.id = 'opule-queue-clear-description';
+    clearDialog.setAttribute('aria-labelledby', clearTitle.id);
+    clearDialog.setAttribute('aria-describedby', clearDescription.id);
+    const clearActions = el('div', 'output-actions');
+    const keepDraft = button('Zrušit', 'clear');
+    const discardDraft = button('Vyprázdnit frontu', 'danger');
+    clearActions.append(keepDraft, discardDraft);
+    clearDialog.append(clearTitle, clearDescription, clearActions);
+    root.append(clearDialog);
 
     const entries = [];
     let inspections = Promise.resolve();
@@ -74,6 +98,7 @@
     let categoriesLoaded = false;
     function updateQueue() {
       submit.disabled = !entries.length;
+      clear.hidden = !entries.length;
       status.textContent = entries.length ? `${entries.length} ve frontě` : 'Fronta je prázdná.';
     }
     async function loadCategories() {
@@ -104,10 +129,26 @@
     setMode(false);
 
     function remove(entry) {
-      entries.splice(entries.indexOf(entry), 1);
+      const index = entries.indexOf(entry);
+      if (index === -1) return;
+      entries.splice(index, 1);
       entry.row.remove();
       if (entry.preview) URL.revokeObjectURL(entry.preview);
     }
+
+    clear.addEventListener('click', () => {
+      clearDialog.showModal();
+      keepDraft.focus();
+    });
+    keepDraft.addEventListener('click', () => clearDialog.close());
+    discardDraft.addEventListener('click', () => {
+      for (const entry of [...entries]) remove(entry);
+      updateQueue();
+      clearDialog.close();
+    });
+    clearDialog.addEventListener('close', () => {
+      (entries.length ? clear : add).focus({ preventScroll: true });
+    });
 
     function addFile(file) {
       const row = el('li');
@@ -135,22 +176,19 @@
       const name = el('span', 'queue-name', file.name);
       const details = el('span', 'queue-details', `Načítám… · ${formatNumber.format(file.size)} B`);
       description.append(name, details);
-      const removeButton = button('Odebrat', 'plain queue-remove');
-      removeButton.setAttribute('aria-label', `Odebrat ${file.name}`);
+      const removeButton = queueAction('Odebrat z fronty', `Odebrat ${file.name}`, 'close', 'queue-remove');
       removeButton.addEventListener('click', () => {
         const index = entries.indexOf(entry);
         remove(entry);
         updateQueue();
-        (entries[index]?.row.querySelector('.queue-remove') || add).focus();
+        const next = entries[index] || entries[index - 1];
+        (next?.row.querySelector('.queue-remove') || add).focus();
       });
       bindOrder(handle, row);
       const fileActions = el('div', 'queue-row-actions');
-      const crop = button('Oříznout', 'plain queue-crop');
-      crop.setAttribute('aria-label', `Oříznout ${file.name}`);
-      const output = button('Výstup', 'plain queue-output');
-      output.setAttribute('aria-label', `Rozměry a formát ${file.name}`);
-      const reset = button('Obnovit originál', 'plain queue-reset');
-      reset.setAttribute('aria-label', `Obnovit originál ${file.name}`);
+      const crop = queueAction('Oříznout', `Oříznout ${file.name}`, 'crop', 'queue-crop');
+      const output = queueAction('Rozměry a formát', `Rozměry a formát ${file.name}`, 'sliders', 'queue-output');
+      const reset = queueAction('Obnovit originál', `Obnovit originál ${file.name}`, 'restore', 'queue-reset');
       crop.hidden = output.hidden = reset.hidden = true;
       crop.addEventListener('click', () => {
         editCrop(file, entry.crop, crop, async (region, isActive) => {

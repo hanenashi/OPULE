@@ -244,3 +244,17 @@ the earlier animated samples with that pair. Keeping it for a mixed queue also
 protects unsupported files that would be transformed by a native resize. Quick
 upload continues using the current native form values. See the [native test
 matrix](opuguts-tests.md#media-preservation-and-conversion).
+
+## Compact staged queue, 0.1.16
+
+Each staged row has a labeled × button that removes it immediately. Crop,
+output settings, reset and remove use 44 px icon buttons. Wider layouts keep
+these beside the filename. Narrow layouts fit all available icons on one line
+under the details, and simple files keep removal beside the filename.
+
+The queue footer fits Přidat, Nahrát and Vyprázdnit frontu on one line. The
+trash icon appears while the queue has files. Clearing the whole draft asks for
+confirmation because it also discards staged edits. Cancel and Escape preserve
+the draft. Confirm clears the queue, releases its previews, disables submission,
+and returns keyboard focus to Přidat. Both removal actions only affect local
+staging.

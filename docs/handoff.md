@@ -1,6 +1,6 @@
 # OPULE handoff
 
-Updated: 2026-12-07 JST. Phase: extension development, current test build 0.1.15.
+Updated: 2026-12-07 JST. Phase: extension development, current test build 0.1.16.
 
 ## Owner decisions
 
@@ -568,3 +568,20 @@ README stay deferred. Do not automatically begin another feature.
   Installed v0.1.15 testing on physical Pixel is pending. The next owner check
   is the compact output editor and a mixed staged upload on Pixel. Tags, captions
   and synchronization remain deferred. Test ZIP `artifacts/opule-0.1.15.zip`.
+
+## Compact staged queue, 0.1.16
+
+- The owner reported that 0.1.15 worked on Pixel and requested per-file
+  removal, clear all and compact controls. The existing row removal is now
+  a labeled × icon. The new queue trash button confirms before discarding the
+  local draft. Clearing releases previews and restores focus to the add button.
+- Crop, output, reset and remove fit on one line with 44 px targets, underneath
+  the file details on narrow layouts. Přidat, Nahrát and the queue trash fit on
+  one line in the footer. Icons use the existing light and black-orange themes.
+- Chromium Playwright fixtures passed at 320×680, 390×820, 800×320 and 1200×900.
+  Verified individual removal, cancel, Escape, clear, re-adding the original,
+  focus, no overflow and no POST requests from queue removal. Reviewed light
+  and dark screenshots. Staging and image-output browser regressions, all 37
+  Node tests and the workflow checker passed. The Browser plugin was unavailable.
+- Test ZIP `artifacts/opule-0.1.16.zip`. Physical Pixel testing for this build
+  is pending. Public website publication remains a separate step.
