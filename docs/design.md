@@ -187,3 +187,15 @@ Other files show a type label. When a batch has multiple receipts, the
 result handles support dragging and Up/Down. Bulk copy follows the displayed
 order in every format. Changing the format keeps the order for that result
 dialog and uses the native outputs already read for the batch.
+
+## Staged image cropping, 0.1.13
+
+Oříznout opens the JPEG or PNG in a full-screen editor on phones and a
+dialog on larger viewports. The crop can be moved or resized before applying.
+The queue then previews and submits the cropped version in the same slot.
+Reopening the editor starts from the original image and the saved selection.
+Cancel preserves the current draft. Obnovit originál resets the thumbnail
+and sends the original file if it is later uploaded.
+
+The Cropper.js frame uses a private message channel to exchange the local
+image and crop result with the extension. The editor loads bundled assets.

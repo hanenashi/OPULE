@@ -3,7 +3,8 @@
   const O = globalThis.Opule, { el, button, option } = O.ui;
   const defaultCategory = 'default';
 
-  O.createUploadWorkspace = function (upload) {
+  O.createUploadWorkspace = function (upload, root) {
+    const editCrop = O.createCropEditor(root);
     const section = el('section', 'upload-workspace');
     section.id = 'opule-upload';
     const heading = el('h1', 'heading', 'Nahrávání');
@@ -96,13 +97,17 @@
       handle.setAttribute('aria-label', `Přesunout ${file.name}`);
       const entry = { file, row };
       const thumb = el('div', 'queue-thumb');
-      if (file.type.startsWith('image/')) {
-        entry.preview = URL.createObjectURL(file);
+      function updatePreview(imageFile) {
+        if (entry.preview) URL.revokeObjectURL(entry.preview);
+        entry.preview = URL.createObjectURL(imageFile);
         const image = el('img');
         image.src = entry.preview;
         image.alt = '';
         image.draggable = false;
-        thumb.append(image);
+        thumb.replaceChildren(image);
+      }
+      if (file.type.startsWith('image/') || O.cropType(file)) {
+        updatePreview(file);
       } else {
         thumb.textContent = file.name.split('.').pop().slice(0, 4).toUpperCase();
       }
@@ -116,7 +121,30 @@
         (entries[index]?.row.querySelector('.queue-remove') || add).focus();
       });
       bindOrder(handle, row);
-      row.append(handle, thumb, name, removeButton);
+      const fileActions = el('div', 'queue-row-actions');
+      if (O.cropType(file)) {
+        const crop = button('Oříznout', 'plain queue-crop');
+        crop.setAttribute('aria-label', `Oříznout ${file.name}`);
+        const reset = button('Obnovit originál', 'plain queue-crop');
+        reset.setAttribute('aria-label', `Obnovit originál ${file.name}`);
+        reset.hidden = true;
+        crop.addEventListener('click', () => {
+          editCrop(file, entry.crop?.region, crop, result => {
+            entry.crop = result;
+            updatePreview(result.file);
+            reset.hidden = false;
+          });
+        });
+        reset.addEventListener('click', () => {
+          entry.crop = null;
+          updatePreview(file);
+          reset.hidden = true;
+          crop.focus();
+        });
+        fileActions.append(crop, reset);
+      }
+      fileActions.append(removeButton);
+      row.append(handle, thumb, name, fileActions);
       entries.push(entry);
       list.append(row);
     }
@@ -128,7 +156,7 @@
     });
     submit.addEventListener('click', () => {
       const submitted = [...entries];
-      upload.submit(submitted.map(entry => entry.file), {
+      upload.submit(submitted.map(entry => entry.crop?.file || entry.file), {
         opener: add,
         category: category.value === defaultCategory ? null : category.value,
         onSubmitted: () => {

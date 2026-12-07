@@ -6,7 +6,7 @@ import { execFileSync } from 'node:child_process';
 const root = fileURLToPath(new URL('../', import.meta.url));
 const destination = resolve(root, 'artifacts/extension');
 await mkdir(destination, { recursive: true });
-const names = ['native.js', 'native-upload.js', 'selection.js', 'ui.js', 'queue-order.js', 'viewer.js', 'confirm-delete.js', 'settings.js', 'upload.js', 'upload-workspace.js', 'gallery.js', 'branding.js', 'main.js'];
+const names = ['native.js', 'native-upload.js', 'selection.js', 'ui.js', 'queue-order.js', 'viewer.js', 'confirm-delete.js', 'settings.js', 'upload.js', 'crop.js', 'upload-workspace.js', 'gallery.js', 'branding.js', 'main.js'];
 const files = await Promise.all(names.map(name => readFile(join(root, 'src', name), 'utf8')));
 const css = await readFile(join(root, 'src/styles.css'), 'utf8');
 files.splice(1, 0, `globalThis.Opule.css = ${JSON.stringify(css)};`);
@@ -14,6 +14,18 @@ await writeFile(join(destination, 'content.js'), files.join('\n\n'));
 await copyFile(join(root, 'manifest.json'), join(destination, 'manifest.json'));
 const manifest = JSON.parse(await readFile(join(root, 'manifest.json'), 'utf8'));
 await mkdir(join(destination, 'icons'), { recursive: true });
+await mkdir(join(destination, 'licenses'), { recursive: true });
+await mkdir(join(destination, 'crop'), { recursive: true });
+const cropAssets = {
+  'crop/index.html': 'src/crop-frame.html',
+  'crop/editor.js': 'src/crop-frame.js',
+  'crop/editor.css': 'src/crop-frame.css',
+  'crop/cropper.min.js': 'vendor/cropperjs/cropper.min.js'
+};
+for (const [asset, source] of Object.entries(cropAssets)) {
+  await copyFile(join(root, source), join(destination, asset));
+}
+await copyFile(join(root, 'vendor/cropperjs/LICENSE'), join(destination, 'licenses/cropperjs.txt'));
 const icons = ['extension-16.png', 'extension-32.png', 'extension-48.png', 'extension-128.png', 'favicon-16.png', 'favicon-32.png', 'favicon-48.png'];
 for (const name of icons) {
   await copyFile(join(root, 'assets/icons/exported', name), join(destination, 'icons', name));
@@ -25,5 +37,5 @@ for (const name of ['extension.png', 'favicon.png']) {
 }
 const zip = resolve(root, `artifacts/opule-${manifest.version}.zip`);
 execFileSync(process.platform === 'win32' ? 'python' : 'python3', ['-c',
-  'import sys,zipfile,pathlib; root=pathlib.Path(sys.argv[1]); z=zipfile.ZipFile(sys.argv[2],"w",zipfile.ZIP_DEFLATED); [z.write(root/n,n) for n in sys.argv[3:]]; z.close()', destination, zip, 'manifest.json', 'content.js', ...icons.map(name => `icons/${name}`)]);
+  'import sys,zipfile,pathlib; root=pathlib.Path(sys.argv[1]); z=zipfile.ZipFile(sys.argv[2],"w",zipfile.ZIP_DEFLATED); [z.write(root/n,n) for n in sys.argv[3:]]; z.close()', destination, zip, 'manifest.json', 'content.js', 'licenses/cropperjs.txt', ...Object.keys(cropAssets), ...icons.map(name => `icons/${name}`)]);
 console.log(`Built ${destination}\nPackaged ${zip}`);

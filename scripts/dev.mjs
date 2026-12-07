@@ -27,6 +27,12 @@ const server = http.createServer(async (request, response) => {
   try {
     if (target.pathname === '/__state') return send(200, 'application/json', JSON.stringify({ actions }));
     if (target.pathname === '/content.js') return send(200, 'text/javascript; charset=utf-8', await readFile(join(root, 'artifacts/extension/content.js')));
+    const cropAsset = /^\/crop\/(index\.html|editor\.css|editor\.js|cropper\.min\.js)$/.exec(target.pathname);
+    if (cropAsset) {
+      const mime = { html: 'text/html', css: 'text/css', js: 'text/javascript' };
+      return send(200, mime[cropAsset[1].split('.').pop()] + '; charset=utf-8',
+        await readFile(join(root, 'artifacts/extension/crop', cropAsset[1])));
+    }
     if (/^\/icons\/(favicon-(16|32|48)|extension-(16|32|48|128))\.png$/.test(target.pathname)) {
       return send(200, 'image/png', await readFile(join(root, 'artifacts/extension', target.pathname.slice(1))));
     }

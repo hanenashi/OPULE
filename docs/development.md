@@ -25,8 +25,14 @@ Build outputs (ignored by Git):
 
 - `artifacts/extension/`: unpacked extension containing manifest.json/content.js
   and seven size-specific PNGs under icons/.
-- `artifacts/opule-<version>.zip`: manifest, bundled content script and seven icon PNGs,
-  with no credentials or fixtures.
+- `artifacts/opule-<version>.zip`: manifest, bundled content script, seven icon PNGs
+  and the crop editor with its license, with no credentials or fixtures.
+
+The crop editor runs Cropper.js 2.3.1 (MIT) in an extension-owned frame.
+The project vendors the unmodified browser distribution and license under
+`vendor/cropperjs` so builds need no registry access. The npm tarball
+`cropperjs-2.3.1.tgz` was verified against registry integrity
+`sha512-bgy+iHRFjsBxBCriXkTuFuHRJGSGZISuqDGhDQG7gLK0F7qOzhH06bdXzGf4b0bZSQ+mApakybiW9xvKnS9dbg==`.
 
 To try the actual extension in desktop Chromium, open its Extensions page, enable
 Developer mode, choose Load unpacked and select `artifacts/extension`. Reload a

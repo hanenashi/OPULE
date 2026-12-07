@@ -89,7 +89,7 @@
         refreshGallery: () => this.load(false),
         showGallery: () => showView(gallery)
       });
-      const workspace = O.createUploadWorkspace(uploader);
+      const workspace = O.createUploadWorkspace(uploader, root);
       const views = [[galleryTab, gallery], [uploadTab, workspace.section], [settingsTab, settings]];
       const showView = active => {
         for (const [tab, view] of views) {

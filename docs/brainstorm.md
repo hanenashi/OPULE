@@ -1,6 +1,6 @@
 # OPULE brainstorming
 
-Updated: 2026-12-07 JST. Baseline: OPULE 0.1.12 (upload result thumbnails and ordering).
+Updated: 2026-12-07 JST. Baseline: OPULE 0.1.13 (staged image cropping).
 
 ## Purpose and status
 
@@ -58,8 +58,9 @@ Owner direction: dedicated Nahrávání tab with two modes, simple choose-and-ge
 
 The first upload slice implemented U02. Version 0.1.10 adds the dedicated
 workspace, a shared saved output format, and the basic edit queue for
-reorder, remove and a native batch category. Crop and per-file captions
-remain pending. OPUh serves as a reference. See [design](design.md#upload-workspace-0110).
+reorder, remove and a native batch category. JPEG and PNG cropping ships in
+0.1.13. Per-file captions remain pending. OPUh serves as a reference.
+See [design](design.md#staged-image-cropping-0113).
 
 Navigation:
 - U01: Galerie / Nahrávání / Nastavení tabs; keep the native escape route.

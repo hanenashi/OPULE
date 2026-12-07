@@ -1,0 +1,45 @@
+html, body {
+  width: 100%;
+  height: 100%;
+  margin: 0;
+  overflow: hidden;
+}
+
+body {
+  display: grid;
+  place-items: center;
+}
+
+.crop-surface cropper-canvas {
+  width: 100%;
+  height: 100%;
+}
+
+cropper-selection {
+  --theme-color: white;
+}
+
+cropper-handle[action$="-resize"] {
+  --theme-color: white;
+}
+
+cropper-handle:is([action="ne-resize"], [action="nw-resize"], [action="se-resize"], [action="sw-resize"]) {
+  width: 32px;
+  height: 32px;
+}
+
+cropper-handle:is([action="ne-resize"], [action="nw-resize"]) {
+  top: -16px;
+}
+
+cropper-handle:is([action="se-resize"], [action="sw-resize"]) {
+  bottom: -16px;
+}
+
+cropper-handle:is([action="ne-resize"], [action="se-resize"]) {
+  right: -16px;
+}
+
+cropper-handle:is([action="nw-resize"], [action="sw-resize"]) {
+  left: -16px;
+}

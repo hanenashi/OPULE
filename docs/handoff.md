@@ -498,3 +498,20 @@ README stay deferred. Do not automatically begin another feature.
   order, single-result UI and a 320px layout. The staging queue and its
   submitted order passed regression checks. Physical Pixel testing remains
   pending. Test ZIP `artifacts/opule-0.1.12.zip`.
+
+## JPEG and PNG cropping, 0.1.13
+
+- Owner reported the result queue worked on Pixel and authorized cropping
+  as the next slice. Oříznout opens the crop editor from a staged image.
+  Applying replaces the staged preview and upload file. Cancel preserves
+  the last crop and Obnovit originál restores the original file.
+- Uses bundled Cropper.js 2.3.1 with its MIT license. The crop canvas runs
+  in an extension-owned frame because the installed content script cannot
+  operate Cropper.js custom elements directly. The original stays in the
+  queue, and crop coordinates survive reopening and viewport rotation.
+- Build and 32 Node tests passed. Chromium fixtures verified touch corner
+  resizing, rotation, reopening, Escape, invalid image handling and PNG
+  transparency. The installed Chromium extension sent the cropped JPEG
+  dimensions and identical reset PNG bytes to the HTTPS fixture. Staging
+  and result ordering regressions passed. Physical Pixel testing is pending.
+- Test ZIP `artifacts/opule-0.1.13.zip`. Captions remain a follow-up.
