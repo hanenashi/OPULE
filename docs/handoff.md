@@ -423,3 +423,26 @@ README stay deferred. Do not automatically begin another feature.
   regressions passed. Physical Pixel and authenticated
   OPU template saves are pending. No live account settings were changed.
 - Quick upload remains a separate roadmap slice.
+
+## Quick upload, 0.1.9
+
+- Owner reported 0.1.8 worked on Pixel and approved the quick-upload slice.
+  The top-right Nahrát opens the multiple-file picker. A canceled picker
+  leaves the view and selection as they were. Selected files are sent once
+  using the current defaults from the authenticated native form.
+- The result dialog shows confirmed links, individual and batch copy, and
+  the native alert if supplied. A lost response or missing receipts leaves
+  those files unconfirmed. No automatic retry occurs. Gallery refresh
+  preserves selected files.
+- A read-only check in the signed-in Pixel Kiwi tab confirmed the uploader
+  action, encoding, multiple file field, submitter and unique native
+  defaults. The check did not navigate the tab or submit files.
+- Build, 31 Node checks, and Chromium fixture verification passed. Cases
+  included the chooser, mixed receipts, explicit rejection, partial
+  success, a committed upload with a dropped response, anonymous form
+  rejection, clipboard output, and portrait/landscape/desktop layout.
+  The installed extension also passed the multipart/HTTPS-redirect flow
+  against a loopback fixture. Copy/Move and touch-range regressions passed.
+- Live upload through OPULE and physical Pixel use of this build are pending.
+  The test ZIP is `artifacts/opule-0.1.9.zip`. The public download stays 0.1.3.
+  The Nahrávání workspace, advanced edits and OPULE upload defaults remain open.

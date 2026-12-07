@@ -23,7 +23,7 @@
         this.setRangeStart(null);
         nativeMode();
       });
-      const upload = el('a', 'upload', 'Nahrát'); upload.href = new URL('/?opule=upload', location.href).href;
+      const upload = button('Nahrát', 'upload');
       actions.append(original, upload); header.append(brand, navigation, actions);
       const toolbar = el('div', 'toolbar');
       this.categorySelect = el('select', 'category'); this.categorySelect.setAttribute('aria-label', 'Kategorie');
@@ -101,6 +101,10 @@
       showSettings(false);
       this.app.append(header, gallery, settings);
       root.append(style, this.app); this.viewer = new O.Viewer(root);
+      O.createQuickUpload(root, upload, {
+        refreshGallery: () => this.load(false),
+        showGallery: () => showSettings(false)
+      });
       this.bindSelection();
       this.renderCategories();
       if (initial) this.accept(initial, false); else this.load(false);

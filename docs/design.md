@@ -138,3 +138,16 @@ value changed since it was loaded, the draft stays in place and an explicit
 reload is required. The extension copies the server-rendered output fields.
 After an edit, selected files retain their order, and stale selections must
 be loaded again before their outputs can be copied.
+
+## Quick upload, 0.1.9
+
+Nahrát opens the multiple-file chooser immediately. Canceling the chooser keeps
+the current view and selection. A nonempty selection goes through the signed-in
+native form with its current resize, format and category values. The extension
+submits the batch once and reads the native response for usable file links.
+
+Results show the confirmed count, individual links and Kopírovat vše. An OPU
+error may appear beside confirmed links when part of the batch succeeds. A
+missing response gives an uncertain outcome and points to the gallery. The
+extension never assigns a receipt to a selected filename by position or
+automatically retries. The gallery refreshes while keeping the current selection.

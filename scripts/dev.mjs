@@ -2,11 +2,13 @@ import http from 'node:http';
 import { readFile } from 'node:fs/promises';
 import { fileURLToPath } from 'node:url';
 import { join } from 'node:path';
-import { documentFor, items, url, thumbnail, pageSizes, defaultAccount } from '../tests/fixtures/native.mjs';
+import { documentFor, items, url, thumbnail, pageSizes, defaultAccount, uploadDefaults } from '../tests/fixtures/native.mjs';
 
 const root = fileURLToPath(new URL('../', import.meta.url)), port = Number(process.env.OPULE_DEV_PORT || 4173);
 const actions = [];
 let account = defaultAccount;
+let upload = { receipts: [], alert: '' };
+let nextUploadId = 2000;
 const crc32 = bytes => { let c = 0xffffffff; for (const b of bytes) { c ^= b; for (let i = 0; i < 8; i++) c = (c >>> 1) ^ (c & 1 ? 0xedb88320 : 0); } return (c ^ 0xffffffff) >>> 0; };
 function zip(files) {
   let offset = 0; const local = [], central = [];
@@ -39,7 +41,37 @@ const server = http.createServer(async (request, response) => {
       return send(200, 'application/zip', zip([{ name: 'TEST.txt', bytes: 'Fictional OPULE fixture' }]));
     }
     if (request.method === 'POST') {
-      let body = ''; for await (const chunk of request) { body += chunk; if (body.length > 20000) return send(413, 'text/plain', 'Too large'); }
+      const chunks = [];
+      let size = 0;
+      const limit = target.pathname === '/opupload.php' ? 1000000 : 20000;
+      for await (const chunk of request) {
+        size += chunk.length;
+        if (size > limit) return send(413, 'text/plain', 'Too large');
+        chunks.push(chunk);
+      }
+      const body = Buffer.concat(chunks);
+      if (target.pathname === '/opupload.php') {
+        const submitted = await new Request(target, {
+          method: 'POST', headers: { 'Content-Type': request.headers['content-type'] }, body
+        }).formData();
+        const files = submitted.getAll('obrazek[]');
+        if (!files.length || files.some(file => !(file instanceof File) || !file.name) ||
+            Object.entries(uploadDefaults).some(([name, value]) => submitted.get(name) !== value)) {
+          return send(400, 'text/plain', 'Unexpected fixture upload');
+        }
+        const receipts = [];
+        for (const file of files) {
+          if (file.name.startsWith('reject-')) continue;
+          const id = nextUploadId++;
+          const kind = file.name.endsWith('.zip') ? 'file' : file.name.endsWith('.mp4') ? 'video' : 'image';
+          receipts.push({ id: String(id), fixtureIndex: id, name: `received-${id}`, category: uploadDefaults.kategorie, kind });
+        }
+        const alert = receipts.length < files.length ? 'OPU odmítlo soubor v testovací dávce.' : '';
+        items.unshift(...receipts);
+        upload = { receipts, alert };
+        actions.push({ type: 'upload', submitted: files.map(file => file.name), confirmed: receipts.length });
+        return send(303, 'text/plain', '', { Location: receipts.length ? '/?page=done' : '/?fixture_upload_error=1' });
+      }
       if (target.searchParams.get('page') === 'settings') {
         const submitted = await new Request(target, {
           method: 'POST', headers: { 'Content-Type': request.headers['content-type'] }, body
@@ -62,8 +94,8 @@ const server = http.createServer(async (request, response) => {
       }
       let fields;
       if ((request.headers['content-type'] || '').includes('multipart/form-data')) {
-        fields = new URLSearchParams(); for (const match of body.matchAll(/name="([^"]+)"\r\n\r\n([\s\S]*?)\r\n--/g)) fields.append(match[1], match[2]);
-      } else fields = new URLSearchParams(body);
+        fields = new URLSearchParams(); for (const match of body.toString().matchAll(/name="([^"]+)"\r\n\r\n([\s\S]*?)\r\n--/g)) fields.append(match[1], match[2]);
+      } else fields = new URLSearchParams(body.toString());
       const selected = fields.getAll('item[]').map(id => items.find(item => item.id === id));
       if (!selected.length || selected.some(item => !item)) return send(400, 'text/plain', 'Invalid fixture IDs');
       if (fields.has('tl_download')) {
@@ -81,7 +113,8 @@ const server = http.createServer(async (request, response) => {
         actions.push({ type: 'move', ids: selected.map(item => item.id), category });
       } else return send(400, 'text/plain', 'Unsupported fixture action');
     }
-    send(200, 'text/html; charset=utf-8', documentFor(target, origin, account));
+    const showUpload = target.searchParams.get('page') === 'done' || target.searchParams.has('fixture_upload_error');
+    send(200, 'text/html; charset=utf-8', documentFor(target, origin, account, showUpload ? upload : undefined));
   } catch (error) { console.error('Fixture server:', error.message); send(500, 'text/plain', 'Fixture server error'); }
 });
 server.listen(port, '127.0.0.1', () => console.log(`Synthetic OPU harness: http://127.0.0.1:${port}/?page=userpanel`));

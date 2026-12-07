@@ -144,3 +144,17 @@ not claimed to have passed. OPULE implementation and README remain deferred.
 - Authenticated follow-up remains open for actual control shapes and native
   placeholders, formatting of outputs for different file types, and an
   explicitly authorized account template save and readback.
+
+## OPULE quick upload, 2026-12-07 JST
+
+- Signed-in Pixel Kiwi read-only recheck confirmed the actual file form
+  and unique default fields. No live upload was submitted in this pass.
+- The local Chromium fixture exercised chooser cancellation, signed-out
+  preflight, valid mixed files, partial success with an alert, complete
+  rejection, and a lost response after a fixture file was saved. It verified
+  one POST per attempted batch, confirmed-only clipboard links and preserved
+  selection. The installed extension also handled a same-origin HTTPS
+  response redirect to the fixture receipt page.
+- Live follow-up: choose a small synthetic file through OPULE on a signed-in
+  browser, verify the returned link and corresponding gallery item, and
+  record any native differences. No live filename or receipt is recorded here.

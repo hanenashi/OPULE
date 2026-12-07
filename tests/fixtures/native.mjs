@@ -21,7 +21,8 @@ export const defaultAccount = {
     tag_href: '<a href="{url}">test</a>'
   }
 };
-export function documentFor(target, origin, account = defaultAccount) {
+export const uploadDefaults = { sizep: '2', outputf: 'jpeg', kategorie: '1', tl_odeslat: 'Nahrát' };
+export function documentFor(target, origin, account = defaultAccount, upload = { receipts: [], alert: '' }) {
   const page = target.searchParams.get('page');
   const { pageSize, templates } = account;
   const header = `<nav><a href="/">Okoun Picture Uploader</a><a href="?page=settings">nastavení</a></nav>`;
@@ -48,7 +49,25 @@ export function documentFor(target, origin, account = defaultAccount) {
         <button name="tl_settings" value="settings">Uložit změny</button>
       </form></body></html>`;
   }
-  if (!page) return `<!doctype html><html data-opule-fixture lang="cs"><meta name="viewport" content="width=device-width,initial-scale=1"><title>OPULE fixture</title><body>${header}<form id="xpc" action="opupload.php" method="post"><label>Native upload <input id="obrazek" name="obrazek[]" type="file" multiple></label></form><script src="/content.js"></script></body></html>`;
+  const alert = upload.alert ? `<p class="custom-alert">${escape(upload.alert)}</p>` : '';
+  if (!page) return `<!doctype html><html data-opule-fixture lang="cs"><meta name="viewport" content="width=device-width,initial-scale=1"><title>OPULE fixture</title><body>${header}${alert}
+    <form id="xpc" action="/opupload.php" method="post" enctype="multipart/form-data">
+      <label>Native upload <input id="obrazek" name="obrazek[]" type="file" multiple></label>
+      <input type="radio" name="sizep" value="0"><input type="radio" name="sizep" value="${uploadDefaults.sizep}" checked>
+      <input type="radio" name="outputf" value="auto"><input type="radio" name="outputf" value="${uploadDefaults.outputf}" checked>
+      <input type="hidden" name="kategorie" value="${uploadDefaults.kategorie}">
+      <input type="submit" id="tl_odeslat" name="tl_odeslat" value="${uploadDefaults.tl_odeslat}">
+    </form><script src="/content.js"></script></body></html>`;
+  if (page === 'done') {
+    const receipts = upload.receipts.map((item, index) => {
+      const href = origin + url(item);
+      return `<div><input type="text" id="html_${index}" value="${escape(templates.tag_url.replaceAll('{url}', href))}">
+        <input type="text" id="link_${index}" value="${escape(templates.tag_href.replaceAll('{url}', href))}">
+        <input type="text" id="delete_${index}" value="${origin}/?page=delete&amp;delete=fixture-delete-capability">
+      </div>`;
+    }).join('');
+    return `<!doctype html><html lang="cs"><title>OPU fixture results</title><body>${header}${alert}${receipts}</body></html>`;
+  }
   const category = target.searchParams.get('kategorie') || '';
   const list = category ? items.filter(item => item.category === category) : items;
   const n = Math.max(1, Number(target.searchParams.get('recordStart')) || 1), size = pageSizes[pageSize];

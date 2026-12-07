@@ -35,16 +35,19 @@ from the fixture validation below; it has not been performed automatically.
 Disable other layout-changing OPU extensions/userscripts during that trial.
 Android installation and real touch behavior still require device testing.
 
-Upload currently opens native OPU with `?opule=upload`; a back link returns to the
-gallery. Původní OPU switches the original retained page back on without deleting
-its nodes/forms. `?opule=off` bypasses OPULE for a page. Settings, login and upload
-result routes retain native rendering. Version 0.1.1 adds confirmed selection deletion.
+Nahrát opens the quick file chooser and shows confirmed file links after
+submission. `?opule=upload` still opens the native uploader with a return link.
+Původní OPU switches the original retained page back on without deleting its
+nodes/forms. `?opule=off` bypasses OPULE for a page. Direct native settings,
+login and upload result routes retain native rendering.
 
 ## Source boundaries
 
 | Module | Responsibility |
 | --- | --- |
 | src/native.js | Validated native DOM parsing, gallery GETs, move/download POSTs. |
+| src/native-upload.js | Native file form preparation, multipart upload and receipt parsing. |
+| src/upload.js | File chooser and upload results UI. |
 | src/selection.js | Ordered, idempotent selection and range/hidden-item state. |
 | src/ui.js | Code-owned text, controls and small SVG icons. |
 | src/viewer.js | Explicit image/video/file viewer and focus restoration. |

@@ -1,0 +1,91 @@
+import test from 'node:test';
+import assert from 'node:assert/strict';
+import vm from 'node:vm';
+import { readFileSync } from 'node:fs';
+
+const origin = 'https://opu.peklo.biz';
+const sources = ['native.js', 'native-upload.js'].map(name =>
+  readFileSync(new URL(`../src/${name}`, import.meta.url), 'utf8'));
+const files = ['first file', 'second file'];
+
+function setup({ action = '/opupload.php', failure = false, signedIn = true, receipts = [], alert = '' } = {}) {
+  const calls = [];
+  const defaults = { sizep: '2', outputf: 'jpeg', kategorie: '1', tl_odeslat: 'Nahrát' };
+  const input = { name: signedIn ? 'obrazek[]' : 'obrazek[0]', multiple: signedIn, matches: () => false };
+  const submit = { matches: () => false, hasAttribute: () => false };
+  const form = {
+    method: 'post', enctype: 'multipart/form-data', getAttribute: () => action,
+    querySelector: selector => selector.startsWith('input#obrazek') ? input : submit
+  };
+  const context = vm.createContext({
+    URL, AbortSignal, location: { href: `${origin}/?page=userpanel` },
+    DOMParser: class {
+      parseFromString(page) {
+        return page === 'upload' ? { querySelector: () => form } : {
+          querySelector: () => alert ? { textContent: alert } : null,
+          querySelectorAll: () => receipts.map((value, index) => ({ id: `html_${index}`, type: 'text', value }))
+            .concat({ id: 'delete_0', type: 'text', value: `${origin}/?page=delete&delete=synthetic` })
+        };
+      }
+    },
+    FormData: class extends Map {
+      constructor(form, submitter) {
+        super(Object.entries(defaults).map(([name, value]) => [name, [value]]));
+        assert.equal(submitter, submit);
+        this.set('obrazek[]', ['empty native file']);
+      }
+      get(name) { return this.getAll(name)[0]; }
+      getAll(name) { return super.get(name) ?? []; }
+      append(name, value) { this.set(name, [...this.getAll(name), value]); }
+    },
+    async fetch(url, options) {
+      calls.push({ url, options });
+      if (options.method !== 'POST') return { ok: true, url: origin + '/', text: async () => 'upload' };
+      if (failure) throw new Error('Synthetic lost response');
+      return { ok: true, url: origin + '/?page=done', text: async () => 'results' };
+    }
+  });
+  for (const source of sources) vm.runInContext(source, context);
+  return { upload: context.Opule.nativeUpload.upload, calls, defaults };
+}
+
+test('quick upload uses native defaults and returns only usable receipt links', async () => {
+  const first = origin + '/p/fixtures/first.svg';
+  const { upload, calls, defaults } = setup({ receipts: [first, origin + '/?page=delete&delete=synthetic'] });
+  const result = await upload(files);
+  assert.deepEqual(Array.from(result.receipts), [first]);
+  assert.equal(result.uncertain, true);
+  assert.equal(calls.length, 2);
+  const { url, options } = calls[1];
+  assert.equal(url, origin + '/opupload.php');
+  assert.equal(options.method, 'POST');
+  assert.equal(options.mode, 'same-origin');
+  assert.deepEqual(options.body.getAll('obrazek[]'), files);
+  for (const [name, value] of Object.entries(defaults)) assert.equal(options.body.get(name), value);
+});
+
+test('quick upload preserves partial receipts alongside a native error', async () => {
+  const first = origin + '/p/fixtures/first.svg';
+  const { upload } = setup({ receipts: [first], alert: 'Synthetic refusal' });
+  const result = await upload(files);
+  assert.deepEqual(Array.from(result.receipts), [first]);
+  assert.equal(result.alert, 'Synthetic refusal');
+  assert.equal(result.uncertain, true);
+});
+
+test('a lost upload response never retries the POST', async () => {
+  const { upload, calls } = setup({ failure: true });
+  const result = await upload(files);
+  assert.equal(result.uncertain, true);
+  assert.equal(result.receipts.length, 0);
+  assert.equal(calls.filter(call => call.options.method === 'POST').length, 1);
+});
+
+test('a foreign upload target or anonymous form prevents a POST', async () => {
+  for (const options of [{ action: 'https://example.invalid/' }, { signedIn: false }]) {
+    const { upload, calls } = setup(options);
+    await assert.rejects(upload(files));
+    assert.equal(calls.length, 1);
+    assert.equal(calls[0].options.method, undefined);
+  }
+});

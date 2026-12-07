@@ -140,6 +140,12 @@ PNG ingestion, JPEG output, SVG, ZIP and MP4 were baseline tested. The deeper pa
 also tested static WebP/AVIF, animated GIF/WebP, transparency and corrupt input.
 Limits, large batches and other encoder/format combinations remain unverified.
 
+A read-only signed-in Kiwi check on 2026-12-07 JST confirmed that the form
+serializes one selected `sizep`, one selected `outputf`, one numeric or empty
+`kategorie` field, and one `tl_odeslat` input submitter. The action, method,
+multiplicity and accept list still match the audit. No live upload was made
+during this recheck.
+
 The native site already implements clipboard handling, image previews and ZIP/MP4
 placeholders. Authenticated inline functions include `prejmenujZeSchranky`,
 `souboryZeSchranky`, `formatFileSize`, `createCarouselItem`, `updateFileInput`, and
