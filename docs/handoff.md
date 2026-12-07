@@ -658,3 +658,29 @@ README stay deferred. Do not automatically begin another feature.
   `npm run build:www` and linked the versioned archive from the homepage, README
   and illustrated manual. Kept the existing 0.1.3 URL available.
 - All 40 Node tests, the workflow checker and ZIP integrity verification passed.
+
+## Wider distribution planning, 2026-12-08 JST
+
+- The owner considers the current OPULE Chromium extension essentially finished
+  for now and wants to explore wider distribution. Version 0.1.18 remains the
+  stable public baseline. The latest Pages deployment for commit `1a8d718`
+  succeeded ([run 47874317154](https://github.com/hanenashi/OPULE/actions/runs/47874317154)).
+- Owner decision: explore Firefox and a standalone Android app; choose GeckoView
+  for the latter and reuse the existing Kiwoun APK wrapper as the starting point.
+  Keep one shared application source and separate browser/app build targets.
+- Source inspection: Kiwoun revision `0d98e925e8d6fa1b933ecc476559fd32256be8ee`
+  provides a Gradle/ARM64 shell, GeckoRuntime and GeckoSession initialization,
+  bundled WebExtension registration through ensureBuiltIn, native prompts,
+  multiple-file picker and navigation. Its documented first device preview
+  was about 101 MiB; downloads were excluded. OPULE also needs the complete
+  crop editor/resource bundle, and its own profile and origin-specific logic.
+  No source code has been imported.
+- Proposed roadmap and acceptance checks: [brainstorm.md](brainstorm.md#05--wider-distribution-firefox-and-standalone-android).
+  First prove shared Firefox compatibility, then adapt the Kiwoun shell and
+  test on Pixel. Native Share to OPULE, shortcuts and release distribution
+  are potential follow-ups. AMO publication and APK release require separate
+  approval; Google Play remains optional.
+- Documentation-only update. No Firefox or GeckoView build or device test
+  performed; no new compatibility claims. No feature implementation, version
+  bump or publication authorized by this discussion. Await a bounded owner
+  instruction before starting work. Preserve the working Chromium build.
