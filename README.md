@@ -14,7 +14,7 @@ Výběr přímo přes náhledy, tažení myší a rozsahy přes Shift. Vybrané 
 
 ## Stažení a instalace
 
-[Stáhnout OPULE 0.1.3](https://hanenashi.github.io/OPULE/downloads/opule-0.1.3.zip) a postupovat podle [návodu k instalaci](https://hanenashi.github.io/OPULE/#instalace).
+[Stáhnout OPULE 0.1.18](https://hanenashi.github.io/OPULE/downloads/opule-0.1.18.zip) a postupovat podle [návodu k instalaci](https://hanenashi.github.io/OPULE/#instalace).
 
 Ruční instalace do Chrome nebo Edge na počítači. Majitel projektu vyzkoušel rozšíření také v Kiwi na Pixelu. Safari zatím není podporované. [Postup instalace v Kiwi na Androidu](https://hanenashi.github.io/OPULE/prirucka/#instalace-kiwi)
 

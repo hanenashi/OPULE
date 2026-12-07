@@ -22,9 +22,10 @@ The setup follows [GitHub's custom Pages workflow instructions](https://docs.git
 
 Run `npm run build:www` after changing the extension version/source. It rebuilds
 the extension, copies the current ZIP into www/downloads, refreshes icon copies,
-and updates the version labels/download URL in index.html. Review and commit the
-changed website files, then rerun the manual Pages workflow. The current download
-is **0.1.3**, 60,491 bytes. No GitHub Release is required: the ZIP is served from
+and updates the version labels/download URL in index.html. Update the README
+download link and review the manual's version-specific download link. Review and
+commit the changed website files, then rerun the manual Pages workflow. The current
+download is **0.1.18**. No GitHub Release is required because the ZIP is served from
 the same site. Keep versioned download URLs stable for existing visitors.
 
 For local preview: `python -m http.server 4177 --bind 127.0.0.1 --directory www`.
@@ -35,7 +36,7 @@ All local URLs are relative, so the /OPULE/ project subpath is supported.
 The Czech manual lives in `www/prirucka` and covers the 0.1.18 test build in
 five chapters. The home page
 and README link to it. It has 27 tasks and 33 clickable WebP screenshots in
-`www/assets/prirucka`. The separately versioned public download is still 0.1.3.
+`www/assets/prirucka`. The manual also links directly to the 0.1.18 ZIP.
 [Open the manual](https://hanenashi.github.io/OPULE/prirucka/)
 
 To refresh screenshots, build the documented extension with `npm run build`

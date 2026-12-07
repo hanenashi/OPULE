@@ -651,3 +651,10 @@ README stay deferred. Do not automatically begin another feature.
 - Owner requested Kiwi installation steps. The manual now includes the Android
   ZIP import path, linked from the homepage and README. Steps are based on Kiwi
   release documentation. The public extension ZIP is unchanged.
+
+## Public OPULE 0.1.18 download, 2026-12-08 JST
+
+- The owner approved publishing the latest extension ZIP. Built 0.1.18 with
+  `npm run build:www` and linked the versioned archive from the homepage, README
+  and illustrated manual. Kept the existing 0.1.3 URL available.
+- All 40 Node tests, the workflow checker and ZIP integrity verification passed.
