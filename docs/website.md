@@ -32,10 +32,11 @@ All local URLs are relative, so the /OPULE/ project subpath is supported.
 
 ## Illustrated manual, 2026-12-08 JST
 
-The [Czech manual](https://hanenashi.github.io/OPULE/prirucka/) lives in
-`www/prirucka` and covers the 0.1.18 test build in five chapters. The home page
+The Czech manual lives in `www/prirucka` and covers the 0.1.18 test build in
+five chapters. The home page
 and README link to it. It has 27 tasks and 33 clickable WebP screenshots in
 `www/assets/prirucka`. The separately versioned public download is still 0.1.3.
+[Open the manual](https://hanenashi.github.io/OPULE/prirucka/)
 
 To refresh screenshots, build the documented extension with `npm run build`
 and start `npm run dev`. Open the synthetic gallery at
@@ -49,6 +50,10 @@ Verified the site under a local /OPULE/ subpath at 320px and 390px portrait,
 844px landscape and 1280px desktop. Checked chapter links, notes, screenshot
 links, all image decodes and dimensions, and horizontal fit. Reviewed the
 screenshots as a group and visually checked the responsive manual.
+
+Published via the manual GitHub Pages workflow. The live homepage link and all
+33 WebP URLs returned successfully, and the live 0.1.3 ZIP matched the checked-in
+archive by SHA-256. [Deployment run](https://github.com/hanenashi/OPULE/actions/runs/47855744728)
 
 ## Verification, 2026-12-07 JST
 

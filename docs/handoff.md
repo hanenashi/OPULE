@@ -645,3 +645,6 @@ README stay deferred. Do not automatically begin another feature.
 - Browser verification under the /OPULE/ subpath covered 320px and 390px
   portrait, 844px landscape and 1280px desktop. All chapter links and full-size
   screenshot links resolved. Every screenshot decoded with its declared size.
+- Published with the existing manual Pages workflow. Verified the live guide,
+  the homepage link, all 33 screenshots, and the unchanged public ZIP checksum.
+  [Deployment run](https://github.com/hanenashi/OPULE/actions/runs/47855744728)
