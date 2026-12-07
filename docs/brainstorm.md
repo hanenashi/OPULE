@@ -1,0 +1,61 @@
+# OPULE brainstorming
+
+Updated: 2026-12-07 JST. Baseline: OPULE 0.1.4 (one-handed touch range selection).
+
+## Purpose and status
+
+This is a living idea backlog, separate from the implemented design, handoff and authorized work. Keep accumulating ideas here before coding. Owner requests/decisions are distinguished from assistant proposals; agreement on a product direction is not authorization to implement it. When a slice is explicitly authorized, carry its concrete acceptance criteria into the relevant design/handoff documents and record actual verification there. Do not change the current implementation scope merely because an idea is listed here.
+
+References: [design](design.md), [handoff](handoff.md), [native OPU dictionary](opuguts.md), [native tests](opuguts-tests.md), [workflow](workflow.md).
+
+## 01 — Mobile GUI fixes (M01–M05)
+
+Owner feedback from physical Pixel gallery use: useful overall, but the Copy and Move subpanels need responsive fixes. In the supplied portrait screenshots, the Copy format select is compressed to essentially "U", the Move category select shows only its dropdown arrow, and the floating subpanel appears unnecessarily high above the bottom toolbar.
+
+Proposed:
+- M01: Give the copy-format select usable full width on narrow screens; selected format should be readable.
+- M02: Give the destination category select the same treatment; accommodate longer Czech category names.
+- M03: Keep action labels concise and touch targets comfortable (existing 44px target baseline). Avoid horizontal overflow or truncated inputs.
+- M04: Use a compact two-row subpanel with the select on its own row and confirm/close controls below. Attach it directly to the bottom selection toolbar; preferred assistant variant is temporarily replacing the six-button action bar rather than stacking another floating bar above it. Exact arrangement is still open.
+- M05: Preserve the working desktop layout and current selection when opening/canceling subpanels. Check both portrait and landscape, including long values.
+
+## 02 — Settings tab (S01–S08)
+
+Owner direction: add Nastavení beside Galerie in the top navigation. Provide both clean, wired native OPU settings and readily accessible OPULE preferences. Initial priorities: thumbnail size/layout and theme.
+
+- S01: Dedicated Nastavení tab, accessible on desktop and mobile.
+- S02: Separate native OPU settings from OPULE preferences. Read the real native values and submit changes through existing native forms, after checking the current OPU dictionary and auditing any gaps. Do not invent defaults, mirror credentials, or silently write server settings. Preserve access to Původní OPU.
+- S03: Adjustable thumbnail density/size. Candidate mobile presets: 2, 3, 4 or 5 columns (large, medium, small, mini); desktop density should be responsive rather than hard-coded to the phone presets. Exact controls and defaults are proposals.
+- S04: Square grid versus a layout respecting original aspect ratios; investigate how to keep selection gestures predictable. Exact justified/masonry/other layout is undecided.
+- S05: Cropped thumbnails versus whole-image fit where applicable. Viewer should continue showing the complete original image. This is an assistant proposal, not yet a fixed requirement.
+- S06: Light, dark and follow-system themes. Apply consistently across gallery, toolbar, viewer, settings and upload surfaces.
+- S07: Persist OPULE-only preferences locally in the browser, apply immediately, and do not send them to OPU. Exact storage implementation is open.
+- S08: Consider separate desktop/mobile density preferences and a small live preview. Native account/login, upload/output formats and category management are candidate settings sections, subject to actual native form mapping.
+
+## 03 — Upload tab and quick upload (U01–U09)
+
+Owner direction: dedicated Nahrávání tab with two modes, simple choose-and-get-links and advanced tweak-before-getting-links. The existing top-right Nahrát button should itself act as quick upload. This supersedes the earlier suggestion that it merely navigates to the upload tab.
+
+Navigation:
+- U01: Galerie / Nahrávání / Nastavení tabs; keep the native escape route.
+- U02: Top-right Nahrát button opens the file chooser directly, then uploads using saved defaults and shows links. No detour through the upload workspace, editing screen or extra confirmation for ordinary uploads. Canceling the chooser does nothing.
+- U03: Rychlé nahrání mode in the workspace: select files and upload to get links with minimal friction; no mandatory editing.
+- U04: S úpravami mode: stage files and optionally prepare them before uploading. Candidate tools (not yet individually approved): crop, rotate, resize, output format/compression, category selection, individual/batch adjustments.
+- U05: Shared staging where useful, with thumbnails, removal, reordering, drag/drop and clipboard paste as candidate inputs. Switching workspace modes should preserve staged files; quick upload should not unexpectedly submit or discard a separate draft.
+- U06: One common upload engine for both modes and the quick button, wired to the existing native OPU service. Inspect the current native upload contract and prior audit results; don't blindly copy older extensions.
+- U07: Shared results view: successful thumbnails/links, individual and copy-all actions, native URL/IMG/Markdown/anchor formats as supported, return to gallery or upload again. Clearly distinguish failed and uncertain uploads from confirmed receipts. Never automatically retry uncertain outcomes (native audit proved a lost response can still save a file).
+- U08: Remember appropriate upload defaults and optionally the preferred workspace mode. Exact controls, file input types and link-copy behavior remain open.
+- U09: Configure quick-upload defaults under Nastavení OPULE. Candidate defaults include output size/format and destination category; determine which should use native OPU defaults vs OPULE overrides. No additional clicks in the everyday quick flow.
+
+Keep simple mode simple even as advanced editing grows. Review OPUh and OPUc Ultimate as references for staging and preparation, not automatic dependencies. Use native OPU behavior as the authority; preserve current account/session and existing files.
+
+## 04 — Earlier open ideas and boundaries
+
+- Tags/search/custom collections: previously discussed, still undecided. Consider local metadata first and optional synchronization later; tag semantics, relationship to native categories, persistence, indexing, storage and sync need separate discussion. OPUg is a reference, not a decision to adopt its storage.
+- Two-finger range shortcut: possible later follow-up to the existing 0.1.4 one-handed hold/release/scroll/tap interaction. Do not replace the current interaction without feedback.
+- Physical Pixel verification of 0.1.4 is pending in the baseline handoff; public download remains 0.1.3 there. These are status notes, not requests to publish.
+- iOS/Safari remains deferred. Avoid expanding into backend, account changes or other unrelated work.
+
+## Next discussion
+
+Accumulate further owner feedback here. Decide mobile subpanel arrangement, settings scope, thumbnail controls/theme defaults, and exact simple/advanced upload behavior before promoting individual slices to implementation. No new coding authorization is implied by this document.
