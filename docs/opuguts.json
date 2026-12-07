@@ -178,6 +178,16 @@
     "lostResponseMayFollowSavedUpload": true,
     "truncatedRequestObservation": "one half-body request; no new gallery links at about 2 and 7 seconds; not a universal guarantee",
     "beyondLastPageStatus": 404,
+    "uploadedFileSizeReadback": {
+      "observedDateJST": "2026-12-08",
+      "inputPNGBytes": 3844,
+      "nativeOptions": { "sizep": "2", "outputf": "jpeg" },
+      "publicHEADStatus": 200,
+      "contentType": "image/jpeg",
+      "contentEncoding": null,
+      "contentLength": 26336,
+      "downloadedBytes": 26336
+    },
     "keepSizeAutoReadback": {
       "observedDateJST": "2026-12-07",
       "sizep": "0",

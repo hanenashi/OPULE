@@ -49,6 +49,26 @@
     return Array.from((await readForm()).categories, ([value, label]) => ({ value, label }));
   }
 
+  async function readSize(raw, signal) {
+    const url = fileURL(raw, location.href);
+    if (!url) return null;
+    try {
+      const response = await fetch(url, {
+        method: 'HEAD', mode: 'same-origin', credentials: 'omit', redirect: 'error',
+        signal: AbortSignal.any([signal, AbortSignal.timeout(8000)])
+      });
+      const type = response.headers.get('Content-Type')?.split(';', 1)[0].trim().toLowerCase();
+      const encoding = response.headers.get('Content-Encoding');
+      const length = response.headers.get('Content-Length');
+      if (response.status !== 200 || !type || !/^(image\/[^/]+|video\/[^/]+|application\/(?:zip|x-zip-compressed|octet-stream))$/.test(type) ||
+          (encoding && encoding.toLowerCase() !== 'identity') || !/^\d+$/.test(length ?? '')) return null;
+      const bytes = Number(length);
+      return Number.isSafeInteger(bytes) ? bytes : null;
+    } catch {
+      return null;
+    }
+  }
+
   function linkFromMarkup(markup, base) {
     if (!markup) return null;
     const fragment = document.createElement('template');
@@ -108,5 +128,5 @@
     return { receipts: [], alert: '', uncertain: true };
   }
 
-  O.nativeUpload = Object.freeze({ accept, upload, readCategories });
+  O.nativeUpload = Object.freeze({ accept, upload, readCategories, readSize });
 })();

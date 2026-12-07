@@ -1,6 +1,6 @@
 (function () {
   'use strict';
-  const O = globalThis.Opule, { el, button, option } = O.ui;
+  const O = globalThis.Opule, { el, button, option, formatFileSize } = O.ui;
   const formats = { url: 'URL', markdown: 'Markdown', image: 'Obrázek (HTML)', link: 'Odkaz (HTML)' };
   const formatKey = 'opule-upload-format';
 
@@ -59,6 +59,9 @@
     let batchOrigin;
     let outcome;
     let submitted = 0;
+    let sizeController;
+    let sizes;
+    let sizeChecks;
     const bindOrder = O.createQueueOrder(results, (from, to) => {
       const [receipt] = outcome.receipts.splice(from, 1);
       outcome.receipts.splice(to, 0, receipt);
@@ -68,6 +71,10 @@
 
     function reset() {
       outcome = null;
+      sizeController?.abort();
+      sizeController = new AbortController();
+      sizes = new Map();
+      sizeChecks = Array.from({ length: 4 }, () => Promise.resolve());
       heading.textContent = 'Nahrávání';
       summary.textContent = '';
       information.replaceChildren();
@@ -76,6 +83,17 @@
       resultFormatField.hidden = true;
       copyAll.hidden = true;
       back.disabled = true;
+    }
+
+    function readSize(url) {
+      if (!sizes.has(url)) {
+        const { signal } = sizeController;
+        const slot = sizes.size % sizeChecks.length;
+        const request = sizeChecks[slot].then(() => signal.aborted ? null : O.nativeUpload.readSize(url, signal));
+        sizeChecks[slot] = request;
+        sizes.set(url, request);
+      }
+      return sizes.get(url);
     }
 
     async function copy(urls) {
@@ -131,12 +149,19 @@
         } else {
           thumb.textContent = extension.slice(0, 4).toUpperCase();
         }
-        const link = el('a', 'upload-result-link', url);
+        const details = el('div', 'upload-result-details');
+        const link = el('a', 'upload-result-link', name);
         link.href = url;
+        link.title = url;
         link.target = '_blank';
         link.rel = 'noopener noreferrer';
+        const size = el('span', 'upload-result-size');
+        readSize(url).then(bytes => {
+          size.textContent = bytes === null ? 'Velikost nezjištěna' : formatFileSize(bytes);
+        });
+        details.append(link, size);
         const value = outputs[activeFormat];
-        row.append(handle, thumb, link);
+        row.append(handle, thumb, details);
         if (activeFormat !== 'url' && value) row.append(el('pre', 'upload-output', value));
         if (value) {
           const copyOne = button(activeFormat === 'url' ? 'Kopírovat odkaz' : 'Kopírovat výstup', 'clear', 'copy');
@@ -166,6 +191,8 @@
       dialog.close();
     });
     dialog.addEventListener('close', () => {
+      if (dialog.open) return;
+      sizeController?.abort();
       const { opener } = batchOrigin;
       (opener.disabled ? trigger : opener).focus({ preventScroll: true });
     });

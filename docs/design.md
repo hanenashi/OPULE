@@ -281,3 +281,17 @@ Its reset action restores that smaller copy, and the device original is never
 modified. To stage full resolution, turn the option off and add the original
 again. Quick upload keeps its existing behavior. Browser decoder memory usage
 can still vary with the image and device.
+
+## Readable staged and shared sizes, 0.1.18
+
+The staging queue shows local file sizes in decimal MB at one megabyte or
+more and KB below it. Czech number formatting keeps up to two decimal places.
+The advanced and quick result rows show the same units under the linked
+filename. Results read `Content-Length` from a same-origin HEAD request to
+the confirmed media URL, since native processing may change the size.
+
+Each distinct receipt URL gets at most one metadata request per dialog.
+Requests run in the background and stop when the dialog closes. Reordering or
+changing copy format keeps the size attached to the same file. If OPU's
+response lacks a usable length, the row says Velikost nezjištěna. Copying a
+confirmed link remains available throughout.

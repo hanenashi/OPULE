@@ -4,11 +4,11 @@ import vm from 'node:vm';
 import { readFileSync } from 'node:fs';
 
 const origin = 'https://opu.peklo.biz';
-const sources = ['native.js', 'native-upload.js'].map(name =>
+const sources = ['native.js', 'native-upload.js', 'ui.js'].map(name =>
   readFileSync(new URL(`../src/${name}`, import.meta.url), 'utf8'));
 const files = ['first file', 'second file'];
 
-function setup({ action = '/opupload.php', failure = false, signedIn = true, receipts = [], alert = '', preserveAvailable = true } = {}) {
+function setup({ action = '/opupload.php', failure = false, signedIn = true, receipts = [], alert = '', preserveAvailable = true, head } = {}) {
   const calls = [];
   const defaults = { sizep: '2', outputf: 'jpeg', kategorie: '1', tl_odeslat: 'Nahrát' };
   const input = { name: signedIn ? 'obrazek[]' : 'obrazek[0]', multiple: signedIn, matches: () => false };
@@ -48,13 +48,14 @@ function setup({ action = '/opupload.php', failure = false, signedIn = true, rec
     },
     async fetch(url, options) {
       calls.push({ url, options });
+      if (options.method === 'HEAD') return head;
       if (options.method !== 'POST') return { ok: true, url: origin + '/', text: async () => 'upload' };
       if (failure) throw new Error('Synthetic lost response');
       return { ok: true, url: origin + '/?page=done', text: async () => 'results' };
     }
   });
   for (const source of sources) vm.runInContext(source, context);
-  return { upload: context.Opule.nativeUpload.upload, calls, defaults };
+  return { ...context.Opule.nativeUpload, formatFileSize: context.Opule.ui.formatFileSize, calls, defaults };
 }
 
 test('quick upload uses native defaults and returns only usable receipt links', async () => {
@@ -116,4 +117,36 @@ test('staged uploads require native keep and auto while quick uploads keep their
   const unavailable = setup({ preserveAvailable: false });
   await assert.rejects(unavailable.upload(files, null, true), /zachování/);
   assert.equal(unavailable.calls.length, 1);
+});
+
+test('shared file sizes are concise and use Czech decimal formatting', () => {
+  const { formatFileSize } = setup();
+  assert.equal(formatFileSize(0), '0\u00a0KB');
+  assert.equal(formatFileSize(9), '<0,01\u00a0KB');
+  assert.equal(formatFileSize(26_336), '26,34\u00a0KB');
+  assert.equal(formatFileSize(1_270_000), '1,27\u00a0MB');
+});
+
+test('receipt size is checked with a HEAD request only and rejects unusable sizes', async () => {
+  const signal = new AbortController().signal;
+  const valid = new Headers({ 'Content-Type': 'image/jpeg', 'Content-Length': '26336' });
+  const { readSize, calls } = setup({ head: { status: 200, headers: valid } });
+  const media = origin + '/p/fixtures/received.jpg';
+  assert.equal(await readSize(media, signal), 26336);
+  assert.equal(await readSize('https://other.invalid/p/received.jpg', signal), null);
+  assert.equal(await readSize(origin + '/?page=done', signal), null);
+  assert.equal(calls.length, 1);
+  assert.equal(calls[0].options.method, 'HEAD');
+  assert.equal(calls[0].options.redirect, 'error');
+  assert.equal(calls[0].options.credentials, 'omit');
+  for (const head of [
+    { status: 404, headers: valid },
+    { status: 200, headers: new Headers({ 'Content-Type': 'image/jpeg' }) },
+    { status: 200, headers: new Headers({ 'Content-Type': 'text/html', 'Content-Length': '500' }) },
+    { status: 200, headers: new Headers({ 'Content-Type': 'image/svg+xml', 'Content-Encoding': 'gzip', 'Content-Length': '500' }) }
+  ]) {
+    const reader = setup({ head });
+    assert.equal(await reader.readSize(media, signal), null);
+    assert.equal(reader.calls.length, 1);
+  }
 });

@@ -71,6 +71,7 @@ read-only DOM inspection is not permission to inject a fabricated FileList/event
 | MEDIA-08 | Transparent PNG with hidden red RGB, native JPEG conversion. | HTTP verified: JPEG 800x600. A fully transparent red source pixel became approximately red (254,0,0); do not promise a white transparency fill. |
 | MEDIA-09 | More encoders, EXIF/orientation, AVIF resizing, forced PNG and large dimensions. | STAGED follow-up; not necessary to claim general behavior from the small samples above. No stress/limit probing performed. |
 | MEDIA-10 | 2026-12-07: use the signed-in native uploader on Pixel with Keep size (`sizep=0`) and Auto (`outputf=auto`), then fetch all three receipts and decode the downloads. | HTTP 200 for Canvas-prepared JPEG 83×57, PNG 103×69 and WebP 121×81. All three MIME types, decoded dimensions and SHA-256 values matched their local inputs. This was a native test of the preservation pair. |
+| MEDIA-11 | 2026-12-08: upload a synthetic 3,844-byte PNG with native 640 px/JPEG, then compare unauthenticated HEAD metadata with bytes from GET. | Media receipt returned HEAD 200, `image/jpeg`, 26,336-byte `Content-Length` and no content encoding. GET returned the same number of bytes and the JPEG signature. |
 
 Verify returned bytes and decoded format/dimensions/frame count, not only filename
 extensions or preview badges. JPEG has no alpha; inspect pixels against a known

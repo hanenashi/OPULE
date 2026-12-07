@@ -1,6 +1,6 @@
 (function () {
   'use strict';
-  const O = globalThis.Opule, { el, button, option } = O.ui;
+  const O = globalThis.Opule, { el, button, option, formatFileSize } = O.ui;
   const defaultCategory = 'default';
 
   function queueAction(label, name, glyph, className) {
@@ -76,7 +76,6 @@
     const entries = [];
     let inspections = Promise.resolve();
     let adding = false;
-    const formatNumber = new Intl.NumberFormat('cs-CZ');
     const editOutput = O.createOutputEditor(root, async (reference, settings, all, signal) => {
       await inspections;
       const targets = all ? entries.filter(entry => entry.image?.compatible) : [reference];
@@ -180,7 +179,7 @@
       }
       const description = el('div', 'queue-description');
       const name = el('span', 'queue-name', file.name);
-      const details = el('span', 'queue-details', `Načítám… · ${formatNumber.format(file.size)} B`);
+      const details = el('span', 'queue-details', `Načítám… · ${formatFileSize(file.size)}`);
       description.append(name, details);
       const removeButton = queueAction('Odebrat z fronty', `Odebrat ${file.name}`, 'close', 'queue-remove');
       removeButton.addEventListener('click', () => {
@@ -219,11 +218,11 @@
         const current = rendered?.file || file;
         if (image.compatible) {
           const result = rendered || image;
-          details.textContent = `${result.width} × ${result.height} px · ${result.format.toUpperCase()} · ${formatNumber.format(current.size)} B`;
+          details.textContent = `${result.width} × ${result.height} px · ${result.format.toUpperCase()} · ${formatFileSize(current.size)}`;
           if (reduced) details.append(' · Zmenšeno při přidání');
           updatePreview(current);
         } else {
-          details.textContent = `${image.label} · ${formatNumber.format(file.size)} B`;
+          details.textContent = `${image.label} · ${formatFileSize(file.size)}`;
         }
         crop.hidden = output.hidden = !image.compatible;
         reset.hidden = !entry.crop && entry.settings === defaults;

@@ -1,6 +1,6 @@
 # OPULE brainstorming
 
-Updated: 2026-12-08 JST. Baseline: OPULE 0.1.17 (optional resizing before staging).
+Updated: 2026-12-08 JST. Baseline: OPULE 0.1.18 (readable staged and shared file sizes).
 
 ## Purpose and status
 
@@ -74,6 +74,7 @@ Navigation:
 - After testing 0.1.16, the owner recalled Kiwi crashes with full-resolution Pentax K-1 JPEGs in OPUc Ultimate. Version 0.1.17 adds an optional longest-edge limit before staging, adjustable in both Nastavení and S úpravami. OPUc Ultimate's intake resizing is the workflow reference.
 - U06: One common upload engine for both modes and the quick button, wired to the existing native OPU service. Inspect the current native upload contract and prior audit results; don't blindly copy older extensions.
 - U07: Shared results view: successful thumbnails/links, individual and copy-all actions, native URL/IMG/Markdown/anchor formats as supported, return to gallery or upload again. Clearly distinguish failed and uncertain uploads from confirmed receipts. Never automatically retry uncertain outcomes (native audit proved a lost response can still save a file).
+- For v0.1.18, the owner requested KB/MB display in the queue and the shared file size for quick uploads. Results read the size of the confirmed OPU file so shortening or re-encoding on OPU is reflected before copying the link.
 - U08: Remember appropriate upload defaults and optionally the preferred workspace mode. Exact controls, file input types and link-copy behavior remain open.
 - U09: Configure quick-upload defaults under Nastavení OPULE. Candidate defaults include output size/format and destination category; determine which should use native OPU defaults vs OPULE overrides. No additional clicks in the everyday quick flow.
 

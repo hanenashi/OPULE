@@ -1,6 +1,6 @@
 # OPULE handoff
 
-Updated: 2026-12-08 JST. Phase: extension development, current test build 0.1.17.
+Updated: 2026-12-08 JST. Phase: extension development, current test build 0.1.18.
 
 ## Owner decisions
 
@@ -611,3 +611,24 @@ README stay deferred. Do not automatically begin another feature.
   large-JPEG physical Pixel check is pending. The JPEG decoder may still
   allocate internal source memory, and PNG/WebP use a full source bitmap
   before encoding. Test ZIP `artifacts/opule-0.1.17.zip`.
+
+## Readable staged and shared file sizes, 0.1.18
+
+- The owner requested MB/KB in the queue and file sizes for quick upload.
+  The staged row describes the local file that would be sent. Quick and
+  advanced results show the confirmed OPU file's size below its linked
+  filename. Both use Czech formatting in decimal MB/KB.
+- Read-only same-origin HEAD requests use the confirmed receipt URLs. Sizes
+  stay with files when reordering or changing copy format, with no duplicate
+  requests or delay to copying. Missing or unreliable sizes show a short
+  unavailable label.
+- Live native 640/JPEG upload converted a synthetic 3,844-byte PNG to a
+  26,336-byte JPEG. The public HEAD length matched a GET of the receipt.
+  The synthetic photo remains on OPU. An installed Chromium fixture also
+  verified that the result label matches the media body size.
+- Chromium tested 320 px portrait in dark mode, 844 px landscape and 1200 px
+  desktop, including both quick-upload entry points, KB/MB labels, unknown
+  length, format switching, reordering and horizontal fit. Quick-upload,
+  result-order, workspace and clear-queue regressions and all 40 Node tests
+  passed. Test ZIP `artifacts/opule-0.1.18.zip`. Physical Pixel verification
+  remains pending for this build.

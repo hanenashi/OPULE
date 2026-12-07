@@ -433,9 +433,20 @@ button.upload:hover:not(:disabled) {
   justify-self: start;
 }
 
-.upload-result-link {
+.upload-result-details {
+  display: grid;
   min-width: 0;
-  overflow-wrap: anywhere;
+}
+
+.upload-result-link {
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+.upload-result-size {
+  color: var(--muted);
+  font-size: 12px;
 }
 
 .upload-actions {

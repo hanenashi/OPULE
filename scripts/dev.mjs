@@ -24,6 +24,7 @@ function zip(files) {
 const server = http.createServer(async (request, response) => {
   const origin = `http://127.0.0.1:${port}`, target = new URL(request.url, origin);
   const send = (status, type, body, headers = {}) => { response.writeHead(status, { 'Content-Type': type, 'Cache-Control': 'no-store', ...headers }); response.end(body); };
+  const sendMedia = (type, body) => send(200, type, body, { 'Content-Length': Buffer.byteLength(body) });
   try {
     if (target.pathname === '/__state') return send(200, 'application/json', JSON.stringify({ actions }));
     if (target.pathname === '/content.js') return send(200, 'text/javascript; charset=utf-8', await readFile(join(root, 'artifacts/extension/content.js')));
@@ -39,12 +40,12 @@ const server = http.createServer(async (request, response) => {
     if (target.pathname.startsWith('/p/fixtures/')) {
       const name = target.pathname.split('/').pop(); const index = items.findIndex(item => name.startsWith(item.name + '.'));
       if (index < 0) return send(404, 'text/plain', 'Missing fixture');
-      if (name.endsWith('.svg')) return send(200, 'image/svg+xml', thumbnail(items[index].fixtureIndex));
+      if (name.endsWith('.svg')) return sendMedia('image/svg+xml', thumbnail(items[index].fixtureIndex));
       if (name.endsWith('.mp4')) {
-        try { return send(200, 'video/mp4', await readFile(join(root, '.local/staged-opuguts-fixtures/video.mp4'))); }
+        try { return sendMedia('video/mp4', await readFile(join(root, '.local/staged-opuguts-fixtures/video.mp4'))); }
         catch { return send(404, 'text/plain', 'Optional synthetic video fixture not generated'); }
       }
-      return send(200, 'application/zip', zip([{ name: 'TEST.txt', bytes: 'Fictional OPULE fixture' }]));
+      return sendMedia('application/zip', zip([{ name: 'TEST.txt', bytes: 'Fictional OPULE fixture' }]));
     }
     if (request.method === 'POST') {
       const chunks = [];

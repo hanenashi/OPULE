@@ -185,6 +185,12 @@ Two-image Markdown copying was browser verified. Test-result images used
 `img.done`; the MP4 used `video.done[controls]`. ZIP did not have an image/video
 element in the result media summary. Never require an image preview for success.
 
+On 2026-12-08 JST, OPU converted a synthetic 3,844-byte PNG using native
+640 px/JPEG settings. The confirmed public file's `HEAD` returned HTTP 200,
+`image/jpeg`, `Content-Length: 26336`, and no content encoding. A GET of that
+same receipt returned exactly 26,336 bytes. This verifies the size of the
+shared file and illustrates why the selected input's size can differ.
+
 Reuploading the public FAQ HTML as an image was rejected: browser returned to `/`,
 kept the uploader, displayed `.custom-alert`, and produced no result inputs.
 The message indicated a disallowed file type. The native script wires

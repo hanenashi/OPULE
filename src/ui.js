@@ -32,5 +32,11 @@
     node.append(el('span', '', text)); return node;
   }
   function option(value, text) { const node = el('option', '', text); node.value = value; return node; }
-  O.ui = Object.freeze({ el, icon, button, option });
+  const sizeNumber = new Intl.NumberFormat('cs-CZ', { maximumFractionDigits: 2 });
+  function formatFileSize(bytes) {
+    const unit = bytes >= 1_000_000 ? 'MB' : 'KB';
+    const value = bytes / (unit === 'MB' ? 1_000_000 : 1_000);
+    return `${value > 0 && value < .01 ? '<0,01' : sizeNumber.format(value)}\u00a0${unit}`;
+  }
+  O.ui = Object.freeze({ el, icon, button, option, formatFileSize });
 })();
