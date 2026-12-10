@@ -702,3 +702,6 @@ README stay deferred. Do not automatically begin another feature.
   was unavailable over wireless ADB. Signed-in gallery, crop, upload, clipboard
   and multi-file device checks remain open. Native downloads and color prompts
   are not part of this first preview. See [Android build and scope](android.md).
+- Follow-up on Pixel 10a (Android 17): ADB installed `0.1.18-android.1` and
+  verified the launcher activity. The owner reported that the upload queue,
+  cropping and resizing worked. Broader device coverage is still open.

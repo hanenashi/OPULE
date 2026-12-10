@@ -31,10 +31,9 @@ or backgrounds the app.
 [Kiwoun Android reference](https://github.com/hanenashi/kiwoun/blob/0d98e925e8d6fa1b933ecc476559fd32256be8ee/docs/android.md)
 · [Mozilla’s built-in WebExtension documentation](https://source.firefox.dev/docs/mobile/android/geckoview/consumer/web-extensions.html)
 
-This preview has no native download saver or color picker. Full signed-in
-gallery and upload testing on the Pixel, clipboard behavior, and recovery
-after process death are still open. The Chrome/Edge extension is built by the
-existing command and has a separate public ZIP.
+This preview has no native download saver or color picker. Broad gallery and
+upload coverage, clipboard behavior, and recovery after process death are
+still open. The Chrome/Edge extension has a separate public ZIP.
 
 ## First verification, 2026-12-10 JST
 
@@ -48,3 +47,7 @@ sign-in page, and returned to the uploader with Android Back. The file chooser
 accepted a synthetic PNG from Downloads, the cached copy matched by SHA-256,
 and an app background/resume round trip kept the unsent selection. The Pixel’s
 wireless debugging transport did not connect. No upload was submitted.
+
+After wireless debugging reconnected, ADB installed and verified
+`0.1.18-android.1` on the Pixel 10a running Android 17. The owner then reported
+that the upload queue, cropping, and resizing worked on that device.
