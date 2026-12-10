@@ -705,3 +705,17 @@ README stay deferred. Do not automatically begin another feature.
 - Follow-up on Pixel 10a (Android 17): ADB installed `0.1.18-android.1` and
   verified the launcher activity. The owner reported that the upload queue,
   cropping and resizing worked. Broader device coverage is still open.
+
+## Android System WebView experiment, 2026-12-10 JST
+
+- The owner requested a smaller APK using the installed Android System
+  WebView. Added the separate `:webview` app, `dev.hanenashi.opule.webview`,
+  with the shared OPULE bundle and its own OPU WebView profile. GeckoView
+  remains available for comparison. The debug APK is 2.7 MiB and contains
+  no native engine libraries. See [WebView build and scope](android.md#android-system-webview-preview).
+- Emulator tests confirmed WebView preferences, queuing a 36 MP photo, the
+  packaged crop editor, resizing to a 640 × 427 WebP, and a synthetic batch
+  upload with an unchanged second PNG. The native Android picker also
+  returned a readable PNG through the signed-out live OPU page. App signing,
+  Android lint, both APK builds and 40 Node tests passed. Pixel, signed-in live testing,
+  clipboard and native download saving remain open in this preview.

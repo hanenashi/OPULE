@@ -2,8 +2,8 @@
   'use strict';
   const O = globalThis.Opule;
   const { el, button } = O.ui;
-  const assetURL = path => document.documentElement.hasAttribute('data-opule-fixture')
-    ? new URL(`/${path}`, location.href).href : chrome.runtime.getURL(path);
+  const assetURL = path => O.assetURL?.(path) || (document.documentElement.hasAttribute('data-opule-fixture')
+    ? new URL(`/${path}`, location.href).href : chrome.runtime.getURL(path));
 
   O.createAbout = function () {
     const tab = button('OPULE', 'brand-tab');

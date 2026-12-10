@@ -1,0 +1,51 @@
+import groovy.json.JsonSlurper
+
+plugins {
+    id 'com.android.application' version '9.2.1'
+}
+
+def source = rootProject.projectDir.parentFile
+def extensionManifest = new File(source, 'manifest.json')
+def extension = new JsonSlurper().parse(extensionManifest)
+def generatedAssets = layout.buildDirectory.dir('generated/opuleAssets')
+
+android {
+    namespace = 'dev.hanenashi.opule.webview'
+    compileSdk = 36
+    defaultConfig {
+        applicationId = 'dev.hanenashi.opule.webview'
+        minSdk = 26
+        targetSdk = 36
+        versionCode = 1
+        versionName = extension.version + '-webview.1'
+    }
+    compileOptions {
+        sourceCompatibility = JavaVersion.VERSION_17
+        targetCompatibility = JavaVersion.VERSION_17
+    }
+    sourceSets.main {
+        assets.srcDir(generatedAssets.get().asFile)
+        res.srcDir('../app/src/main/res')
+    }
+}
+
+def bundleOpule = tasks.register('bundleOpule', Exec) {
+    workingDir(source)
+    inputs.file(extensionManifest)
+    inputs.file(new File(source, 'scripts/build.mjs'))
+    inputs.dir(new File(source, 'src'))
+    inputs.dir(new File(source, 'assets/icons/exported'))
+    inputs.dir(new File(source, 'vendor/cropperjs'))
+    outputs.dir(generatedAssets)
+    doFirst {
+        delete(generatedAssets.get().asFile)
+        commandLine('node', 'scripts/build.mjs', '--webview',
+                generatedAssets.get().dir('opule').asFile.absolutePath)
+    }
+}
+tasks.named('preBuild') { dependsOn(bundleOpule) }
+
+dependencies {
+    implementation 'androidx.activity:activity:1.13.0'
+    implementation 'androidx.webkit:webkit:1.17.0'
+}

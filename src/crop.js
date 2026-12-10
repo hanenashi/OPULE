@@ -40,7 +40,8 @@
     return (file, region, opener, commit) => {
       if (active) return;
       const fixture = location.hostname === '127.0.0.1' && document.documentElement.hasAttribute('data-opule-fixture');
-      const url = new URL(fixture ? `/${editorPath}` : chrome.runtime.getURL(editorPath), location.href);
+      const asset = O.assetURL?.(editorPath) || (fixture ? `/${editorPath}` : chrome.runtime.getURL(editorPath));
+      const url = new URL(asset, location.href);
       const frame = el('iframe');
       frame.title = 'Oblast ořezu';
       const session = { opener };

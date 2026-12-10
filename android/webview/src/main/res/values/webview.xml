@@ -1,0 +1,4 @@
+<resources>
+    <string name="webview_app_name">OPULE WebView</string>
+    <string name="webview_download_unavailable">Ukládání souborů v náhledu WebView zatím není dostupné.</string>
+</resources>

@@ -51,3 +51,31 @@ wireless debugging transport did not connect. No upload was submitted.
 After wireless debugging reconnected, ADB installed and verified
 `0.1.18-android.1` on the Pixel 10a running Android 17. The owner then reported
 that the upload queue, cropping, and resizing worked on that device.
+
+## Android System WebView preview
+
+Build the side-by-side preview with an Android SDK that includes platform 36:
+
+```sh
+./android/gradlew -p android :webview:assembleDebug :webview:lintDebug
+```
+
+`android/webview/build/outputs/apk/debug/webview-debug.apk` is the debug APK.
+It is named **OPULE WebView** on the launcher (`dev.hanenashi.opule.webview`) and
+uses its own OPU sign-in and app storage. It uses Android's installed WebView,
+so the package carries no native browser-engine libraries. The first APK is
+2.7 MiB, compared with 101 MiB for the GeckoView build.
+
+The wrapper loads the live OPU origin and runs the shared OPULE bundle on that
+origin. The packaged crop frame and icons are served from the app asset origin.
+WebView preferences use the app's OPU-origin local storage. Android's picker
+provides the selected document URIs. The wrapper has no JavaScript-to-native
+bridge. The preview has no download saver. [Android local web content](https://developer.android.com/develop/ui/views/layout/webapps/load-local-content)
+
+Android 15 emulator testing used its installed WebView and local synthetic
+OPU responses. The test exercised stored settings, a 36 MP JPEG in the upload
+queue, the bundled crop editor, and resize/conversion to a 640 × 427 WebP.
+The synthetic upload confirmed both files and the second PNG matched the input
+bytes. On live signed-out OPU, the Android chooser opened, cancelled, and
+returned a readable PNG to the file input. No live upload was submitted.
+Signed-in live OPU and physical Pixel testing are still open.

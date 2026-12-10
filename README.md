@@ -32,4 +32,4 @@ Rozbalené rozšíření vznikne v `artifacts/extension`, ZIP v `artifacts`. Lok
 
 Podrobnosti: [vývoj a ověření](docs/development.md), [web a publikování](docs/website.md). Chyby a nápady patří do [issues](https://github.com/hanenashi/OPULE/issues).
 
-GeckoView APK je experimentální sestavení pro Android. [Postup sestavení a stav ověření](docs/android.md)
+Pro Android připravujeme experimentální APK ve variantách GeckoView a Android System WebView. [Postup sestavení a stav ověření](docs/android.md)

@@ -10,20 +10,21 @@
     tag_href: 'Odkazy (HTML)'
   };
 
-  function fixtureStorage() {
-    return location.hostname === '127.0.0.1' && document.documentElement.hasAttribute('data-opule-fixture');
+  function pageStorage() {
+    return (O.webView && location.origin === 'https://opu.peklo.biz') ||
+      (location.hostname === '127.0.0.1' && document.documentElement.hasAttribute('data-opule-fixture'));
   }
 
   async function readPreference(key) {
     const storage = globalThis.chrome?.storage?.local;
     if (storage) return (await storage.get(key))[key];
-    if (fixtureStorage()) return localStorage.getItem(key);
+    if (pageStorage()) return localStorage.getItem(key);
   }
 
   async function writePreference(key, value) {
     const storage = globalThis.chrome?.storage?.local;
     if (storage) return storage.set({ [key]: value });
-    if (fixtureStorage()) {
+    if (pageStorage()) {
       localStorage.setItem(key, value);
       return;
     }
