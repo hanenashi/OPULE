@@ -1,0 +1,53 @@
+import groovy.json.JsonSlurper
+
+plugins {
+    id 'com.android.application' version '9.2.1'
+}
+
+def source = rootProject.projectDir.parentFile
+def extensionManifest = new File(source, 'manifest.json')
+def extension = new JsonSlurper().parse(extensionManifest)
+def generatedAssets = layout.buildDirectory.dir('generated/opuleAssets')
+def bundledExtension = generatedAssets.map { it.dir('web_extensions/opule') }
+def geckoAbi = providers.gradleProperty('opuleAbi').getOrElse('arm64-v8a')
+if (!(geckoAbi in ['arm64-v8a', 'x86_64'])) throw new GradleException('Unsupported OPULE Android ABI: ' + geckoAbi)
+
+android {
+    namespace = 'dev.hanenashi.opule'
+    compileSdk { version = release(37) { minorApiLevel = 2 } }
+    defaultConfig {
+        applicationId = 'dev.hanenashi.opule'
+        minSdk = 26
+        targetSdk = 36
+        versionCode = 1
+        versionName = extension.version + '-android.1'
+        ndk { abiFilters += geckoAbi }
+    }
+    compileOptions {
+        sourceCompatibility = JavaVersion.VERSION_17
+        targetCompatibility = JavaVersion.VERSION_17
+    }
+    packaging.jniLibs.useLegacyPackaging = true
+    sourceSets.main.assets.srcDir(generatedAssets.get().asFile)
+}
+
+def bundleOpule = tasks.register('bundleOpule', Exec) {
+    workingDir(source)
+    inputs.file(extensionManifest)
+    inputs.file(new File(source, 'scripts/build.mjs'))
+    inputs.dir(new File(source, 'src'))
+    inputs.dir(new File(source, 'assets/icons/exported'))
+    inputs.dir(new File(source, 'vendor/cropperjs'))
+    outputs.dir(generatedAssets)
+    doFirst {
+        delete(generatedAssets.get().asFile)
+        commandLine('node', 'scripts/build.mjs', '--gecko', bundledExtension.get().asFile.absolutePath)
+    }
+}
+
+tasks.named('preBuild') { dependsOn(bundleOpule) }
+
+dependencies {
+    implementation 'androidx.activity:activity:1.13.0'
+    implementation "org.mozilla.geckoview:geckoview-${geckoAbi}:161.0.20261118180411"
+}

@@ -1,0 +1,50 @@
+# OPULE Android preview
+
+The APK opens OPU in GeckoView with OPULE bundled. It has its own Gecko profile,
+so sign in using OPU’s normal form. The preview does not import accounts or
+cookies from Kiwi, Firefox or Kiwoun.
+
+## Build
+
+Use Node.js, JDK 17 or newer, and the Android SDK with platform 37.2. Set
+`ANDROID_HOME` to the SDK directory and run from the repository root:
+
+```sh
+./android/gradlew -p android :app:assembleDebug :app:lintDebug
+```
+
+The output is `android/app/build/outputs/apk/debug/app-debug.apk`. By default it
+is an ARM64 debug APK for Android 8 or later. Use `-PopuleAbi=x86_64` to build for
+an x86-64 Android emulator. In-place upgrades require the same debug key and
+application ID (`dev.hanenashi.opule`).
+
+## Design and scope
+
+The Gradle wrapper and Activity follow Kiwoun’s single-activity GeckoView shell.
+Gradle runs the shared OPULE build in Gecko mode and packages the whole extension,
+including the crop editor, icons and Cropper.js license. GeckoView registers
+`opule@hanenashi.dev` before loading the OPU homepage. The app opens elsewhere
+only when Android handles an explicit web link. Android’s document picker
+handles file inputs. It streams selected documents into app-private cache files
+because GeckoView’s prompt API resolves files by path. Back follows web history
+or backgrounds the app.
+[Kiwoun Android reference](https://github.com/hanenashi/kiwoun/blob/0d98e925e8d6fa1b933ecc476559fd32256be8ee/docs/android.md)
+· [Mozilla’s built-in WebExtension documentation](https://source.firefox.dev/docs/mobile/android/geckoview/consumer/web-extensions.html)
+
+This preview has no native download saver or color picker. Full signed-in
+gallery and upload testing on the Pixel, clipboard behavior, and recovery
+after process death are still open. The Chrome/Edge extension is built by the
+existing command and has a separate public ZIP.
+
+## First verification, 2026-12-10 JST
+
+The ARM64 preview is 101 MiB. Android lint, APK signature verification and all
+40 browser-extension unit tests passed. All 14 extension files are present.
+The Gecko manifest adds the extension ID. The other 13 files exactly match the
+public Chromium ZIP.
+
+On an Android 15 x86-64 emulator, the app started at live OPU, opened the native
+sign-in page, and returned to the uploader with Android Back. The file chooser
+accepted a synthetic PNG from Downloads, the cached copy matched by SHA-256,
+and an app background/resume round trip kept the unsent selection. The Pixel’s
+wireless debugging transport did not connect. No upload was submitted.

@@ -684,3 +684,21 @@ README stay deferred. Do not automatically begin another feature.
   performed; no new compatibility claims. No feature implementation, version
   bump or publication authorized by this discussion. Await a bounded owner
   instruction before starting work. Preserve the working Chromium build.
+
+## First GeckoView APK preview, 2026-12-10 JST
+
+- The owner authorized an APK experiment using Kiwoun's wrapper. Implemented
+  `android/` with the shared OPULE build, complete WebExtension assets, an
+  independent Gecko profile, the native OPU sign-in and an Android file picker.
+  Android document URIs are streamed to app cache before handing GeckoView
+  a file path. The tested Downloads provider needed this conversion.
+- Built, linted and verified the debug-signed ARM64
+  `artifacts/opule-0.1.18-android.1-arm64.apk` (101 MiB). Checked the package ID,
+  version and ABI, and compared all 14 bundled extension files with the public
+  ZIP. All 40 Node tests and the workflow checker passed.
+- The x86-64 emulator opened live signed-out OPU, tested sign-in navigation and
+  Back, and verified Android picker cancellation, selection of a synthetic PNG,
+  cache checksum and background/resume with the unsent file. The physical Pixel
+  was unavailable over wireless ADB. Signed-in gallery, crop, upload, clipboard
+  and multi-file device checks remain open. Native downloads and color prompts
+  are not part of this first preview. See [Android build and scope](android.md).

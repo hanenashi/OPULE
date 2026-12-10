@@ -4,7 +4,10 @@ import { resolve, join } from 'node:path';
 import { execFileSync } from 'node:child_process';
 
 const root = fileURLToPath(new URL('../', import.meta.url));
-const destination = resolve(root, 'artifacts/extension');
+const [target, output] = process.argv.slice(2);
+if (target && (target !== '--gecko' || !output)) throw new Error('Usage: build.mjs [--gecko output-directory]');
+const gecko = target === '--gecko';
+const destination = gecko ? resolve(output) : resolve(root, 'artifacts/extension');
 await mkdir(destination, { recursive: true });
 const names = ['native.js', 'native-upload.js', 'selection.js', 'ui.js', 'queue-order.js', 'viewer.js', 'confirm-delete.js', 'settings.js', 'upload.js', 'image-output.js', 'intake-settings.js', 'output-editor.js', 'crop.js', 'upload-workspace.js', 'gallery.js', 'branding.js', 'main.js'];
 const files = await Promise.all(names.map(name => readFile(join(root, 'src', name), 'utf8')));
@@ -13,7 +16,12 @@ const manifest = JSON.parse(await readFile(join(root, 'manifest.json'), 'utf8'))
 files.splice(1, 0, `globalThis.Opule.css = ${JSON.stringify(css)};
 globalThis.Opule.version = ${JSON.stringify(manifest.version)};`);
 await writeFile(join(destination, 'content.js'), files.join('\n\n'));
-await copyFile(join(root, 'manifest.json'), join(destination, 'manifest.json'));
+if (gecko) {
+  manifest.browser_specific_settings = { gecko: { id: 'opule@hanenashi.dev' } };
+  await writeFile(join(destination, 'manifest.json'), JSON.stringify(manifest, null, 2) + '\n');
+} else {
+  await copyFile(join(root, 'manifest.json'), join(destination, 'manifest.json'));
+}
 await mkdir(join(destination, 'icons'), { recursive: true });
 await mkdir(join(destination, 'licenses'), { recursive: true });
 await mkdir(join(destination, 'crop'), { recursive: true });
@@ -36,7 +44,10 @@ for (const name of ['extension.png', 'favicon.png']) {
   try { await unlink(join(destination, 'icons', name)); }
   catch (error) { if (error.code !== 'ENOENT') throw error; }
 }
-const zip = resolve(root, `artifacts/opule-${manifest.version}.zip`);
-execFileSync(process.platform === 'win32' ? 'python' : 'python3', ['-c',
-  'import sys,zipfile,pathlib; root=pathlib.Path(sys.argv[1]); z=zipfile.ZipFile(sys.argv[2],"w",zipfile.ZIP_DEFLATED); [z.write(root/n,n) for n in sys.argv[3:]]; z.close()', destination, zip, 'manifest.json', 'content.js', 'licenses/cropperjs.txt', ...Object.keys(cropAssets), ...icons.map(name => `icons/${name}`)]);
-console.log(`Built ${destination}\nPackaged ${zip}`);
+console.log(`Built ${destination}`);
+if (!gecko) {
+  const zip = resolve(root, `artifacts/opule-${manifest.version}.zip`);
+  execFileSync(process.platform === 'win32' ? 'python' : 'python3', ['-c',
+    'import sys,zipfile,pathlib; root=pathlib.Path(sys.argv[1]); z=zipfile.ZipFile(sys.argv[2],"w",zipfile.ZIP_DEFLATED); [z.write(root/n,n) for n in sys.argv[3:]]; z.close()', destination, zip, 'manifest.json', 'content.js', 'licenses/cropperjs.txt', ...Object.keys(cropAssets), ...icons.map(name => `icons/${name}`)]);
+  console.log(`Packaged ${zip}`);
+}

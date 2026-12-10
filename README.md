@@ -31,3 +31,5 @@ npm run dev
 Rozbalené rozšíření vznikne v `artifacts/extension`, ZIP v `artifacts`. Lokální testovací galerie běží na `http://127.0.0.1:4173/?page=userpanel` se syntetickými daty.
 
 Podrobnosti: [vývoj a ověření](docs/development.md), [web a publikování](docs/website.md). Chyby a nápady patří do [issues](https://github.com/hanenashi/OPULE/issues).
+
+GeckoView APK je experimentální sestavení pro Android. [Postup sestavení a stav ověření](docs/android.md)
