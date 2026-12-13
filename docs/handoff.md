@@ -897,3 +897,18 @@ README stay deferred. Do not automatically begin another feature.
   tests performed. The next implementation slice for CLI is N1, using
   existing native module, app ID, signing and Tokebako workflow. Record
   actual verification and owner feedback before advancing.
+
+## Professional native UI reference, 2026-12-14 JST
+
+- Owner liked the generated four-screen concept board and requested that it
+  guide Beechan's native GUI work. Read
+  [docs/design/native-ui-reference.md](design/native-ui-reference.md) alongside
+  N1–N3 before implementation. Prefer custom compact Compose controls over
+  stock pill-shaped Material styling; retain accessibility and existing behavior.
+- The original concept contains imagery derived from the owner's real gallery
+  and documents, so it has not been published in this public repository.
+  If provided locally, inspect it in an ignored directory; the written
+  specification also works independently. Do not treat decorative or unimplemented
+  controls in the concept as new feature authorization.
+- Documentation only. No application code, version or package changes; no
+  new builds or tests. N1 remains the next implementation slice.
