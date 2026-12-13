@@ -226,6 +226,12 @@
       "decodedReceiptThumbnails": 3,
       "receiptMatchedGalleryRemovalConfirmed": true
     },
+    "nativeAndroidGalleryPagingAndTemplates": {
+      "observedDateJST": "2026-12-14",
+      "pageItemCounts": [50, 50],
+      "nativeCursor": "recordStart",
+      "androidSharePreviewPreservedMarkdownSelectionOrder": true
+    },
     "resizedAnimatedGIF": {
       "requestedWidth": 640,
       "actualSize": [

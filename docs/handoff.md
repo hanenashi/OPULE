@@ -842,3 +842,21 @@ README stay deferred. Do not automatically begin another feature.
 - Android build, signing, lint, 10 Pixel instrumentation tests and 42 Node
   tests passed. APNG protection and the JPEG white background were exercised
   locally on the device. See [native Android usage](android.md#transparent-images-and-confirmed-thumbnails-preview5).
+
+## Native OPULEApp gallery workflow, preview.6, 2026-12-14 JST
+
+- Added three gallery passes. **Další stránka** appends the next OPU page
+  without duplicate IDs. A failed page load leaves the loaded items and
+  selection available. Long press and **Vybrat** start numbered selection,
+  with long-press range extension in either direction. Copy and share offer
+  direct URLs and the native Markdown, HTML image and HTML link templates.
+- On Teneichan, the live first and second OPU pages each returned 50 items.
+  Two synthetic uploads were selected in reverse receipt order. The
+  number badges matched that order and both native Markdown entries appeared
+  in that order in Android's share sheet. Exercised URL copy, selection
+  persistence on page two and a second long press to select the two adjacent
+  test files as a range. Back exited selection mode. Removed exactly the two
+  receipt-matched uploads afterward.
+- Android lint, signing, 14 on-device tests and all 42 Node tests passed.
+  See [native gallery use](android.md#gallery-paging-selection-and-sharing-preview6).
+  Paging is explicit. Refresh starts from page one and clears selection.

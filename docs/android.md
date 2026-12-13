@@ -193,3 +193,21 @@ After OPU confirms an upload, **Potvrzené odkazy** matches each receipt URL
 against OPU's first gallery page and uses its thumbnail when available.
 A format placeholder and the link remain visible when a thumbnail is missing.
 Tap a result to open the confirmed file in the browser.
+
+### Gallery paging, selection and sharing, preview.6
+
+In the gallery, **Další stránka** appends the next OPU page and keeps the
+current scroll position and selection. **Obnovit** starts again at the
+first page. If another page cannot load, the earlier items remain available
+and the footer offers a retry.
+
+Tap **Vybrat** or hold a photo to start selecting. Then tap to toggle
+individual files, or hold a second file to select the range from the last
+selected file. Numbered badges show selection order. **Zrušit** and Android
+Back exit selection mode. A normal tap outside selection mode opens the
+original file in the browser.
+
+**Kopírovat** and **Sdílet** offer URL, Markdown, HTML image, and HTML link.
+The text follows selection order. Markdown and HTML use OPU's configured
+templates. Formats are available when every selected file supplies that
+template.

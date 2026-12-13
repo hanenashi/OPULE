@@ -245,3 +245,8 @@ Native implementation plan, owner authorized 2026-12-14 JST:
    original upload and loads confirmed-result thumbnails from the OPU gallery.
 4. Use device feedback to prioritize gallery paging, selection and batch actions.
    ZIP saving, account settings, moves and deletion remain later slices.
+
+Preview.6 introduces the first native gallery workflow. It follows OPU's
+page links, accumulates files for a single ordered selection, and supports
+native clipboard and Android sharing. Category filters and gallery writes
+remain follow-up work.

@@ -340,3 +340,8 @@ The native Android preview.5 batch confirmed byte-preserving Keep/Auto
 uploads for cropped transparent PNG and WebP, and for an unchanged
 two-frame WebP. Result thumbnails came from exact URL matches on the first
 gallery page. See [transparency and receipt evidence](opuguts-tests.md#opuleapp-transparency-and-receipt-thumbnails-2026-12-14-jst).
+
+The native preview.6 Pixel check followed the original recordStart link
+from a 50-item gallery page to a second 50-item response. Native Markdown
+templates from two new test items appeared in the Android share preview
+in selection order. See [native gallery evidence](opuguts-tests.md#opuleapp-native-gallery-2026-12-14-jst).

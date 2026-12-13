@@ -209,3 +209,16 @@ not claimed to have passed. OPULE implementation and README remain deferred.
   entries and a fresh read verified their absence.
 - APNG and animated WebP fixtures covered refusal to edit locally. APNG was
   not part of the live upload batch.
+
+## OPULEApp native gallery, 2026-12-14 JST
+
+- The signed-in Pixel loaded page one and appended page two using the native
+  recordStart cursor. Each response supplied 50 items. Selected two synthetic
+  uploads in reverse receipt order, checked numbered badges, and verified both
+  native Markdown values in that order in the Android share preview. Closed
+  the share sheet without choosing a destination.
+- Exercised URL copy and returned to the two selected files in the appended
+  grid after page two loaded. Selected the two adjacent fixtures by range
+  with long presses, then exited selection with Back. Removed only the two
+  receipt-matched uploads. Tests cover ordered ranges, page deduplication,
+  native format separators, and unavailable templates.

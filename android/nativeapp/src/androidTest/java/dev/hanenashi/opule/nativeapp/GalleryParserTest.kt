@@ -48,6 +48,31 @@ class GalleryParserTest {
         assertEquals(GalleryState.SignInRequired, parse(form, LOGIN_URL))
     }
 
+    @Test
+    fun readsTrustedPaginationAndNativeTemplates() {
+        val html = """
+            <div class="box-wrap"><div class="box">
+              <a class="inbox-wrap" href="/p/test.png"></a><input name="item[]" value="44">
+              <input id="mrd_44" value="[custom markdown]">
+              <input id="htmlcode_44" value="&lt;img custom&gt;">
+              <input id="link_44" value="&lt;a custom&gt;">
+              <input id="delete_44" value="fixture-private">
+            </div></div>
+            <a href="https://other.invalid/?page=userpanel&amp;recordStart=3">Other origin</a>
+            <a href="/?page=userpanel&amp;recordStart=4">Next</a>
+            <a href="/?page=userpanel&amp;recordStart=1">Previous</a>
+        """.trimIndent()
+        val result = parse(html, galleryUrl(2))
+        assertEquals(GalleryState.Ready(listOf(GalleryFile(
+            "44", OPU + "p/test.png", null, "test.png", "png",
+            mapOf(
+                GalleryFormat.MARKDOWN to "[custom markdown]",
+                GalleryFormat.IMAGE to "<img custom>",
+                GalleryFormat.LINK to "<a custom>",
+            ),
+        )), page = 2, nextPage = 4), result)
+    }
+
     private fun parse(html: String, base: String = GALLERY_URL): GalleryState? {
         val instrumentation = InstrumentationRegistry.getInstrumentation()
         val results = ArrayBlockingQueue<GalleryState>(1)

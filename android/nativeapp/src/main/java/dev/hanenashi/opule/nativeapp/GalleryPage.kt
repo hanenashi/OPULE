@@ -18,14 +18,31 @@ internal fun opuFile(raw: String): String? = raw.takeIf {
     isOpu(uri) && uri.encodedPath?.startsWith("/p/") == true
 }
 
-internal data class GalleryFile(val id: String, val url: String, val thumbnail: String?, val name: String, val extension: String)
+internal fun galleryUrl(page: Int): String = if (page == 1) GALLERY_URL else "$GALLERY_URL&recordStart=$page"
+
+internal data class GalleryFile(
+    val id: String,
+    val url: String,
+    val thumbnail: String?,
+    val name: String,
+    val extension: String,
+    val outputs: Map<GalleryFormat, String> = emptyMap(),
+)
 
 internal sealed interface GalleryState {
     data object Loading : GalleryState
     data object SignInRequired : GalleryState
     data object SigningIn : GalleryState
     data class Failed(val message: String) : GalleryState
-    data class Ready(val files: List<GalleryFile>) : GalleryState
+    data class Ready(
+        val files: List<GalleryFile>,
+        val page: Int = 1,
+        val nextPage: Int? = null,
+        val loadingMore: Boolean = false,
+        val pageError: String? = null,
+    ) : GalleryState {
+        fun append(next: Ready): Ready = next.copy(files = (files + next.files).distinctBy { it.id })
+    }
 }
 
 internal class GalleryParser(context: Context) {
@@ -52,9 +69,16 @@ internal class GalleryParser(context: Context) {
                 thumbnail = opuFile(item.optString("thumb")),
                 name = item.getString("name"),
                 extension = item.getString("extension"),
+                outputs = GalleryFormat.entries.mapNotNull { format ->
+                    item.optJSONObject("outputs")?.optString(format.field)?.takeIf(String::isNotBlank)
+                        ?.let { format to it }
+                }.toMap(),
             )
         }
-        return GalleryState.Ready(files.distinctBy { it.id })
+        val pageNumber = page.getInt("page")
+        require(pageNumber > 0)
+        val nextPage = page.optLong("nextPage").takeIf { it > pageNumber && it <= Int.MAX_VALUE }?.toInt()
+        return GalleryState.Ready(files.distinctBy { it.id }, pageNumber, nextPage)
     }
 }
 

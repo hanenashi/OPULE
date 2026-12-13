@@ -24,6 +24,7 @@ internal class OpuSession(context: Context) {
     private val handler = Handler(Looper.getMainLooper())
     private val timeout = Runnable { fail("OPU neodpovědělo včas.") }
     private var request = 0
+    private var requestedPage: Int? = null
     val webView = WebView(context).apply {
         // This WebView keeps OPU's own cookies. There is no JS-to-native bridge.
         @Suppress("SetJavaScriptEnabled")
@@ -43,7 +44,7 @@ internal class OpuSession(context: Context) {
             }
 
             override fun onPageStarted(view: WebView, url: String, favicon: android.graphics.Bitmap?) {
-                if (state == GalleryState.Loading || state == GalleryState.SigningIn) armTimeout()
+                if (requestedPage != null || state == GalleryState.SigningIn) armTimeout()
             }
 
             override fun onPageFinished(view: WebView, url: String) {
@@ -57,13 +58,18 @@ internal class OpuSession(context: Context) {
                         CookieManager.getInstance().flush()
                         refresh()
                     }
-                } else if (state == GalleryState.Loading) {
+                } else {
+                    val requested = requestedPage ?: return
                     when (page) {
                         "prihlaseni" -> finish(GalleryState.SignInRequired)
                         "userpanel" -> {
+                            if (url != galleryUrl(requested)) {
+                                fail("OPU vrátilo neočekávanou stránku.")
+                                return
+                            }
                             val activeRequest = request
                             parser.read(view) {
-                                if (activeRequest == request && state == GalleryState.Loading) finish(it)
+                                if (activeRequest == request && requestedPage == requested) acceptPage(it, requested)
                             }
                         }
                         else -> fail("OPU vrátilo neočekávanou stránku.")
@@ -81,7 +87,15 @@ internal class OpuSession(context: Context) {
         }
     }
 
-    fun refresh() = load(GALLERY_URL, GalleryState.Loading)
+    fun refresh() = load(GALLERY_URL, GalleryState.Loading, galleryPage = 1)
+
+    fun loadMore() {
+        val current = state as? GalleryState.Ready ?: return
+        val next = current.nextPage ?: return
+        if (current.loadingMore) return
+        load(galleryUrl(next), current.copy(loadingMore = true, pageError = null), galleryPage = next)
+    }
+
     fun signIn() = load(LOGIN_URL, GalleryState.SigningIn)
 
     fun stop() {
@@ -92,8 +106,9 @@ internal class OpuSession(context: Context) {
         webView.destroy()
     }
 
-    private fun load(url: String, nextState: GalleryState) {
+    private fun load(url: String, nextState: GalleryState, galleryPage: Int? = null) {
         request++
+        requestedPage = galleryPage
         state = nextState
         armTimeout()
         webView.loadUrl(url)
@@ -104,15 +119,29 @@ internal class OpuSession(context: Context) {
         handler.postDelayed(timeout, 18_000)
     }
 
-    private fun fail(message: String) {
-        if (state == GalleryState.Loading || state == GalleryState.SigningIn) {
-            finish(GalleryState.Failed(message))
-            webView.stopLoading()
+    private fun acceptPage(result: GalleryState, requested: Int) {
+        val current = state as? GalleryState.Ready
+        when (result) {
+            is GalleryState.Ready -> if (result.page != requested) {
+                fail("OPU vrátilo neočekávanou stránku.")
+            } else {
+                finish(current?.append(result) ?: result)
+            }
+            is GalleryState.Failed -> fail(result.message)
+            else -> finish(result)
         }
+    }
+
+    private fun fail(message: String) {
+        if (requestedPage == null && state != GalleryState.SigningIn) return
+        val current = state as? GalleryState.Ready
+        finish(current?.copy(loadingMore = false, pageError = message) ?: GalleryState.Failed(message))
+        webView.stopLoading()
     }
 
     private fun finish(nextState: GalleryState) {
         handler.removeCallbacks(timeout)
+        requestedPage = null
         state = nextState
     }
 }
