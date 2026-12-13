@@ -34,8 +34,8 @@ internal class NativeUploader(private val context: Context) {
         val page = OPU.trimEnd('/') + root
         val files = photos.mapIndexed { index, photo -> (root + index) to photo }.toMap()
         val arguments = JSONArray(files.map { (path, photo) ->
-            JSONObject().put("path", path).put("name", photo.name)
-                .put("mime", photo.mime).put("bytes", photo.bytes)
+            JSONObject().put("path", path).put("name", photo.uploadName)
+                .put("mime", photo.uploadMime).put("bytes", photo.bytes)
         })
         val scripts = listOf("native.js", "native-upload.js", "upload-page.js").joinToString("\n") { file ->
             context.assets.open(file).bufferedReader().use { it.readText() }
@@ -76,7 +76,7 @@ internal class NativeUploader(private val context: Context) {
                 val photo = files[path]
                 if (request.method != "GET" || request.isForMainFrame || photo == null) return blocked()
                 return try {
-                    WebResourceResponse(photo.mime, null, 200, "OK",
+                    WebResourceResponse(photo.uploadMime, null, 200, "OK",
                         mapOf("Cache-Control" to "no-store", "Content-Length" to photo.bytes.toString()),
                         photo.file.inputStream())
                 } catch (_: IOException) {

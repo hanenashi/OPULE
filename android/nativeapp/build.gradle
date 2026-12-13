@@ -10,8 +10,8 @@ android {
         applicationId = 'dev.hanenashi.opule.nativeapp'
         minSdk = 26
         targetSdk = 36
-        versionCode = 3
-        versionName = '0.1.0-preview.3'
+        versionCode = 4
+        versionName = '0.1.0-preview.4'
         testInstrumentationRunner = 'androidx.test.runner.AndroidJUnitRunner'
     }
     buildFeatures {
@@ -46,6 +46,7 @@ tasks.named('preBuild') { dependsOn(sharedAssets, sharedResources) }
 
 dependencies {
     implementation 'androidx.activity:activity-compose:1.13.0'
+    implementation 'androidx.exifinterface:exifinterface:1.4.2'
     implementation 'androidx.lifecycle:lifecycle-runtime-ktx:2.11.0'
     implementation 'androidx.lifecycle:lifecycle-viewmodel-ktx:2.11.0'
     implementation platform('androidx.compose:compose-bom:2026.08.00')

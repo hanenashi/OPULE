@@ -2,11 +2,16 @@ package dev.hanenashi.opule.nativeapp
 
 import android.graphics.Bitmap
 import android.graphics.Color
+import android.graphics.BitmapFactory
+import android.graphics.Canvas
+import android.graphics.Paint
+import androidx.exifinterface.media.ExifInterface
 import androidx.test.ext.junit.runners.AndroidJUnit4
 import androidx.test.platform.app.InstrumentationRegistry
 import org.junit.Assert.assertArrayEquals
 import org.junit.Assert.assertEquals
 import org.junit.Assert.assertThrows
+import org.junit.Assert.assertTrue
 import org.junit.Assert.assertNull
 import org.junit.Assume.assumeTrue
 import org.junit.Test
@@ -31,22 +36,95 @@ class PhotoResizeTest {
         original.writeBytes(jpeg.copyOfRange(0, 2) + applicationMarker + exif + tiff + jpeg.copyOfRange(2, jpeg.size))
         val originalBytes = original.readBytes()
 
-        val small = requireNotNull(prepareJpeg(original, 640))
+        val small = requireNotNull(prepareJpeg(original, JpegEdit(maxEdge = 640)))
         assertEquals(384 to 640, small.width to small.height)
-        val medium = requireNotNull(prepareJpeg(original, 1024))
+        val medium = requireNotNull(prepareJpeg(original, JpegEdit(maxEdge = 1024)))
         assertEquals(614 to 1024, medium.width to medium.height)
         assertArrayEquals(originalBytes, original.readBytes())
-        assertArrayEquals(small.file.readBytes(), requireNotNull(prepareJpeg(original, 640)).file.readBytes())
+        assertArrayEquals(small.file.readBytes(), requireNotNull(prepareJpeg(original, JpegEdit(maxEdge = 640))).file.readBytes())
     }
 
     @Test
     fun leavesSmallJpegsUntouchedAndRejectsNonJpegContent() = inScratch { directory ->
         val original = jpeg(directory, 120, 80)
         val originalBytes = original.readBytes()
-        assertNull(prepareJpeg(original, 640))
+        assertNull(prepareJpeg(original, JpegEdit(maxEdge = 640)))
         assertArrayEquals(originalBytes, original.readBytes())
         val renamed = File(directory, "other.jpg").apply { writeText("not a JPEG") }
-        assertThrows(IOException::class.java) { prepareJpeg(renamed, 640) }
+        assertThrows(IOException::class.java) { prepareJpeg(renamed, JpegEdit(maxEdge = 640)) }
+    }
+
+    @Test
+    fun cropsInDisplayedCoordinatesAfterExifRotationOrReflection() = inScratch { directory ->
+        val bitmap = Bitmap.createBitmap(720, 480, Bitmap.Config.ARGB_8888)
+        val canvas = Canvas(bitmap)
+        canvas.drawColor(Color.BLUE)
+        canvas.drawRect(0f, 0f, 360f, 480f, Paint().apply { color = Color.RED })
+        val source = File(directory, "regions.jpg")
+        try {
+            source.outputStream().use { check(bitmap.compress(Bitmap.CompressFormat.JPEG, 90, it)) }
+        } finally {
+            bitmap.recycle()
+        }
+
+        fun edit(orientation: Int, selection: CropFrame, expected: Pair<Int, Int>, red: Boolean) {
+            ExifInterface(source).apply {
+                setAttribute(ExifInterface.TAG_ORIENTATION, orientation.toString())
+                saveAttributes()
+            }
+            val original = source.readBytes()
+            val result = requireNotNull(prepareJpeg(source, JpegEdit(256, 75, selection)))
+            assertEquals(expected, result.width to result.height)
+            val decoded = BitmapFactory.decodeFile(result.file.path)
+            try {
+                val center = decoded.getPixel(decoded.width / 2, decoded.height / 2)
+                assertEquals(red, Color.red(center) > Color.blue(center))
+                assertArrayEquals(original, source.readBytes())
+            } finally {
+                decoded.recycle()
+            }
+        }
+        edit(ExifInterface.ORIENTATION_ROTATE_90, CropFrame(0f, 0f, 1f, 0.5f), 256 to 192, true)
+        edit(ExifInterface.ORIENTATION_FLIP_HORIZONTAL, CropFrame(0f, 0f, 0.5f, 1f), 192 to 256, false)
+    }
+
+    @Test
+    fun jpegQualityRegeneratesAtTheSelectedSize() = inScratch { directory ->
+        val original = File(directory, "detail.jpg")
+        val random = kotlin.random.Random(17)
+        val bitmap = Bitmap.createBitmap(300, 200, Bitmap.Config.ARGB_8888)
+        val pixels = IntArray(300 * 200) { Color.rgb(random.nextInt(256), random.nextInt(256), random.nextInt(256)) }
+        bitmap.setPixels(pixels, 0, 300, 0, 0, 300, 200)
+        try {
+            original.outputStream().use { check(bitmap.compress(Bitmap.CompressFormat.JPEG, 95, it)) }
+        } finally {
+            bitmap.recycle()
+        }
+
+        val high = requireNotNull(prepareJpeg(original, JpegEdit(quality = 95)))
+        val low = requireNotNull(prepareJpeg(original, JpegEdit(quality = 45)))
+        assertTrue(low.bytes < high.bytes)
+        assertEquals(300 to 200, low.width to low.height)
+        assertArrayEquals(high.file.readBytes(),
+            requireNotNull(prepareJpeg(original, JpegEdit(quality = 95))).file.readBytes())
+    }
+
+    @Test
+    fun exportsPngAndWebpWithMatchingUploadMetadata() = inScratch { directory ->
+        val source = jpeg(directory, 120, 80)
+        val original = source.readBytes()
+        val photo = QueuedPhoto(source, "synthetic.jpeg", "image/jpeg", source.length())
+        for (format in listOf(ImageOutput.PNG, ImageOutput.WEBP)) {
+            val prepared = requireNotNull(prepareJpeg(source, JpegEdit(format = format)))
+            val result = photo.copy(prepared = prepared)
+            val bounds = BitmapFactory.Options().apply { inJustDecodeBounds = true }
+            BitmapFactory.decodeFile(result.file.path, bounds)
+            assertEquals(120 to 80, bounds.outWidth to bounds.outHeight)
+            assertEquals(format.mime, bounds.outMimeType)
+            assertEquals(format.mime, result.uploadMime)
+            assertEquals("synthetic.${format.extension}", result.uploadName)
+            assertArrayEquals(original, source.readBytes())
+        }
     }
 
     private fun jpeg(directory: File, width: Int, height: Int): File {

@@ -185,3 +185,14 @@ not claimed to have passed. OPULE implementation and README remain deferred.
   RGBA and matched the 394-byte input. The JPEG matched the locally encoded
   85,421-byte derivative. Removed both items by exact-match gallery IDs and
   verified their absence on a fresh gallery read.
+
+## OPULEApp cropped and converted batch, 2026-12-14 JST
+
+- On Teneichan, canceled a crop before staging any changes. In a fresh draft,
+  used and moved a square crop on a 7360 × 4912 JPEG and exported it as a
+  1280 × 1280 WebP at quality 70. Exported a second JPEG as an 800 × 600 PNG
+  with the 4:3 crop. Added an unedited 128 × 84 two-frame GIF.
+- One upload returned WebP, PNG and GIF receipts in queue order. Public GETs
+  matched the staged files byte-for-byte. Decoding after download confirmed
+  dimensions and both GIF frames. The explicit gallery delete used just the
+  three receipt-matched items, and a fresh read confirmed their absence.

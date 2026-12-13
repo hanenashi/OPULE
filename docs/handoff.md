@@ -801,3 +801,23 @@ README stay deferred. Do not automatically begin another feature.
   EXIF rotation and no upscale. Android lint and all 42 Node tests passed.
 - Next is the native crop preview and crop state. Output format controls and
   animation checks can follow.
+
+## Native OPULEApp crop and export, preview.4, 2026-12-14 JST
+
+- Added a native crop editor for JPEG sources. It has a movable frame, drag
+  handles and centered 1:1, 4:3 and 16:9 presets. Region decoding reads the
+  original in its encoded orientation, then applies EXIF orientation,
+  the longest-edge limit and JPEG, PNG or WebP encoding. JPEG and WebP have
+  a quality control. Original restore and draft cancellation are separate.
+- Teneichan canceled a crop with no staged change, then used the square preset
+  and dragged the frame on a 7360 × 4912 JPEG. The app queued a 1280 × 1280
+  WebP at quality 70 and an 800 × 600 PNG from a second JPEG. Both downloads
+  matched the queued exports, and the third item stayed a byte-identical
+  two-frame GIF. Removed exactly the three receipt-matched test items and
+  verified the gallery afterward.
+- Android build, signature verification, lint, eight on-device tests and all
+  42 Node tests passed. Device fixtures cover EXIF rotation and mirroring,
+  quality, MIME, output dimensions and repeated regeneration.
+- Edit sources are JPEGs on Android 9 or newer. Static transparent source
+  editing and animation-aware source handling are still open. See
+  [editor usage](android.md#crop-and-export-preview4).

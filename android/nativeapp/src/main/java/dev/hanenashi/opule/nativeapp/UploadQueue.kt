@@ -25,11 +25,15 @@ internal data class QueuedPhoto(
     val name: String,
     val mime: String,
     val originalBytes: Long,
-    val prepared: PreparedJpeg? = null,
+    val prepared: PreparedImage? = null,
+    val edit: JpegEdit? = null,
 ) {
     val file: File get() = prepared?.file ?: original
     val bytes: Long get() = prepared?.bytes ?: originalBytes
-    val canResize: Boolean get() = jpegResizeAvailable && mime == "image/jpeg"
+    val uploadMime: String get() = prepared?.format?.mime ?: mime
+    val uploadName: String get() = prepared?.format?.takeIf { it.mime != mime }
+        ?.let { name.substringBeforeLast('.') + "." + it.extension } ?: name
+    val canEdit: Boolean get() = jpegResizeAvailable && mime == "image/jpeg"
 
     fun delete() {
         prepared?.file?.delete()

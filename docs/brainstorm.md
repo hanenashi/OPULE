@@ -239,7 +239,9 @@ Native implementation plan, owner authorized 2026-12-14 JST:
    two-file Pixel test verified byte-identical downloads and exact cleanup.
 3. Preview.3 adds JPEG resize before queueing, per-file resize and restore,
    and queue reordering. It was tested with a 36 MP JPEG, an oriented JPEG
-   fixture, and an unchanged transparent PNG. Next add a native crop preview,
-   then work through output formats and animation checks.
+   fixture, and an unchanged transparent PNG. Preview.4 adds the native
+   crop editor, JPEG/PNG/WebP export from JPEG sources, and quality controls.
+   Continue with editing for static transparent images and explicit animation
+   handling for those formats.
 4. Use device feedback to prioritize gallery paging, selection and batch actions.
    ZIP saving, account settings, moves and deletion remain later slices.

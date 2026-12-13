@@ -150,7 +150,7 @@ Use **JPEG při přidání** to set a longest-edge limit for new JPEGs. The sett
 starts off and remembers your choice. Presets are 2048, 1600, 1280, 1024 and
 640 px. You can also enter a custom value from 256 to 4096 px. The reduction
 happens before the preview enters the queue, and applies to both Android
-sharing and the picker. In a queued JPEG's **⋮ → Velikost** menu, change the
+sharing and the picker. In a queued JPEG's **⋮ → Upravit JPEG** editor, change the
 limit or tap **Obnovit originál**. The arrows change upload order.
 
 On Android 9 and newer, scaled decoding uses Android ImageDecoder and honors
@@ -159,3 +159,19 @@ Smaller JPEGs and other file formats pass through byte-for-byte. Edits
 regenerate from the cached original. The 48 MiB upload cap still applies,
 with up to 96 MiB for retained originals. Restoring an original must fit
 the upload cap. [Android ImageDecoder](https://developer.android.com/reference/android/graphics/ImageDecoder)
+
+### Crop and export, preview.4
+
+Open **⋮ → Upravit JPEG** on a queued JPEG. Drag a corner to resize the crop
+or drag inside the frame to move it. **1:1**, **4:3** and **16:9** set a
+centered crop you can adjust. **Celá fotka** clears the crop and keeps the
+output settings.
+
+The editor can export JPEG, PNG or WebP from a JPEG source. Use the
+longest-edge limit and, for JPEG and WebP, the quality slider.
+**Použít** replaces the queued output. **Zrušit** discards the draft.
+**Obnovit originál** returns the exact original file. The queue shows the
+output filename, dimensions and bytes. Each new edit starts from the
+original before region decoding, resizing and encoding. Other source formats,
+including animated files, stay unchanged in this preview.
+[Android BitmapRegionDecoder](https://developer.android.com/reference/android/graphics/BitmapRegionDecoder)

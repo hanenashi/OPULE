@@ -208,6 +208,14 @@
       "byteIdenticalSamples": { "preparedJpeg": [1600, 1068], "rgbaPng": [174, 108] },
       "receiptMatchedGalleryRemovalConfirmed": true
     },
+    "nativeAndroidCroppedBatchReadback": {
+      "observedDateJST": "2026-12-14",
+      "nativeOptions": { "sizep": "0", "outputf": "auto" },
+      "receiptOrder": ["webp", "png", "gif"],
+      "byteIdenticalSamples": { "preparedWebp": [1280, 1280], "preparedPng": [800, 600], "animatedGif": [128, 84] },
+      "gifFrames": 2,
+      "receiptMatchedGalleryRemovalConfirmed": true
+    },
     "resizedAnimatedGIF": {
       "requestedWidth": 640,
       "actualSize": [

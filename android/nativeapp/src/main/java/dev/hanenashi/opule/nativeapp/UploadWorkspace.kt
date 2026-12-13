@@ -98,8 +98,9 @@ internal class UploadWorkspace(private val context: Context) {
             var kept = false
             var candidate = original
             try {
-                if (edge != null && original.canResize) {
-                    candidate = original.copy(prepared = prepareJpeg(original.original, edge))
+                if (edge != null && original.canEdit) {
+                    val edit = JpegEdit(maxEdge = edge)
+                    candidate = original.copy(prepared = prepareJpeg(original.original, edit), edit = edit)
                 }
                 if (candidate.bytes > available) return null
                 kept = true
@@ -116,8 +117,8 @@ internal class UploadWorkspace(private val context: Context) {
         }
     }
 
-    fun resize(photo: QueuedPhoto, edge: Int?) {
-        if (!editable || !photo.canResize || photo !in photos) return
+    fun edit(photo: QueuedPhoto, edit: JpegEdit?) {
+        if (!editable || !photo.canEdit || photo !in photos || edit == photo.edit) return
         imports++
         val available = MAX_UPLOAD_BYTES - photos.sumOf { it.bytes } + photo.bytes
         scope.launch {
@@ -125,8 +126,8 @@ internal class UploadWorkspace(private val context: Context) {
                 importer.withLock {
                     val replacement = withContext(Dispatchers.IO) {
                         try {
-                            val prepared = edge?.let { prepareJpeg(photo.original, it) }
-                            val result = photo.copy(prepared = prepared)
+                            val prepared = edit?.let { prepareJpeg(photo.original, it) }
+                            val result = photo.copy(prepared = prepared, edit = edit)
                             if (result.bytes <= available) result else {
                                 prepared?.file?.delete()
                                 null
@@ -211,8 +212,10 @@ internal fun UploadScreen(
     if (importDialog) ResizeDialog("Zmenšit JPEG při přidání", workspace.importEdge.takeIf { it > 0 },
         "Vypnuto", { importDialog = false }, workspace::setImportEdge)
     editing?.let { photo ->
-        ResizeDialog("Velikost JPEG", photo.prepared?.let { maxOf(it.width, it.height) },
-            "Obnovit originál", { editing = null }) { edge -> workspace.resize(photo, edge) }
+        JpegEditor(photo, { editing = null }) { edit ->
+            editing = null
+            workspace.edit(photo, edit)
+        }
     }
     LazyColumn(
         modifier = Modifier.fillMaxSize(),
@@ -276,7 +279,7 @@ private fun QueuedPhotoRow(photo: QueuedPhoto, index: Int, workspace: UploadWork
     Row(verticalAlignment = Alignment.CenterVertically) {
         AsyncImage(model = photo.file, contentDescription = null, modifier = Modifier.size(48.dp))
         Column(Modifier.padding(start = 8.dp).weight(1f)) {
-            Text(photo.name, maxLines = 1, overflow = TextOverflow.Ellipsis)
+            Text(photo.uploadName, maxLines = 1, overflow = TextOverflow.Ellipsis)
             val size = Formatter.formatShortFileSize(context, photo.bytes)
             val dimensions = photo.prepared?.let { "${it.width} × ${it.height} px · " }.orEmpty()
             Text(dimensions + size, style = MaterialTheme.typography.bodySmall)
@@ -292,7 +295,7 @@ private fun QueuedPhotoRow(photo: QueuedPhoto, index: Int, workspace: UploadWork
             IconButton(onClick = { menu = true }, enabled = workspace.editable,
                 modifier = Modifier.semantics { contentDescription = "Možnosti fotky" }) { Text("⋮") }
             DropdownMenu(expanded = menu, onDismissRequest = { menu = false }) {
-                if (photo.canResize) DropdownMenuItem(text = { Text("Velikost") }, onClick = {
+                if (photo.canEdit) DropdownMenuItem(text = { Text("Upravit JPEG") }, onClick = {
                     menu = false
                     edit()
                 })

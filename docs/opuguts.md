@@ -330,3 +330,8 @@ locally resized JPEG. The receipt order matched submission. With the same
 keep/auto options, both downloads were byte-identical to the submitted files.
 The JPEG was 1600 × 1068 and the PNG retained RGBA. See
 [prepared batch evidence](opuguts-tests.md#opuleapp-prepared-android-batch-2026-12-14-jst).
+
+The next native batch verified three exact reads with keep/auto after local
+crop and export. The 1280 × 1280 WebP and 800 × 600 PNG matched their
+prepared files, and the unchanged 128 × 84 GIF still contained two frames.
+See [crop and export evidence](opuguts-tests.md#opuleapp-cropped-and-converted-batch-2026-12-14-jst).
