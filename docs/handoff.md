@@ -872,3 +872,28 @@ README stay deferred. Do not automatically begin another feature.
 - Android lint, signing, 14 on-device tests and all 42 Node tests passed.
   See [native gallery use](android.md#gallery-paging-selection-and-sharing-preview6).
   Paging is explicit. Refresh starts from page one and clears selection.
+
+## Native-only polish roadmap, 2026-12-14 JST
+
+- Owner's physical Pixel feedback on preview.6: app works fine, but the GUI
+  feels bland and crop handles are too small. Owner agreed to the proposed
+  visual-polish roadmap and requested app-only scope with earlier ideas merged.
+- The active roadmap is [brainstorm.md, section 07](brainstorm.md#07--native-opuleapp-roadmap-polish-parity-integration).
+  Target `android/nativeapp` only. Public Chromium 0.1.18, GeckoView and System
+  WebView experiments remain frozen; Firefox distribution is deferred for
+  this cycle. Preserve the shared native OPU transport and tested image pipeline.
+- Start with N1: consistent black-orange Compose design foundation and usable
+  crop corner/edge hit targets, grid, dimming, live dimensions and collapsible
+  output controls. Then N2 gallery/navigation/local preferences and N3 upload
+  queue/results ergonomics. Validate each pass on Teneichan, keep existing
+  functionality and don't expand into unrelated features.
+- Later proposed slices merge earlier settings, thumbnail density/fit,
+  gallery viewer/categories/move/delete/ZIP, upload formats/results/defaults,
+  native share/quick-upload and OPULE-as-uploader/picker ideas. Native
+  request/result bridge for an eventual Okoun injector is a later milestone;
+  no edits to Kiwoun/OPUc or browser-extension integration in this scope.
+  New destructive account actions and publication require specific approval.
+- This update records the roadmap only; no source edits, builds or new
+  tests performed. The next implementation slice for CLI is N1, using
+  existing native module, app ID, signing and Tokebako workflow. Record
+  actual verification and owner feedback before advancing.
