@@ -40,13 +40,13 @@ separately from assistant proposals and implementation choices.
 
 Follow the adapted Tokebako process in `docs/workflow.md`.
 Work directly as one primary by default. Use shell tools for searches, reads,
-Git, builds and routine changes. Do not delegate just to read a file or edit CSS.
-Until runtime enforcement is verified in the current environment, remain solo.
-Only the primary may delegate. When verified and useful, use a narrow explorer,
-worker or reviewer with exclusive file scope, acceptance criteria and a concise
-handoff. Keep at most two subagent chats open, no grandchildren, and close completed
-ones when supported. If the runtime cannot enforce or release these limits, stay
-solo. Never silently substitute a more expensive model or invent token savings.
+Git, builds and routine changes. Only the primary may delegate. Use a validated
+runtime and delegate a specific read-only question, tightly scoped file edit, or
+stable-diff review only when it independently helps. Give the role relevant paths,
+allowed files, constraints and an acceptance check. Keep at most two open agents,
+including completed ones. Close them after collecting results. Delegation stops
+at the first level. Work solo on runtimes with unverified limits, and recheck
+after CLI, catalog or model changes. Record any model substitution.
 
 Primary owns scope, integration, Git, verification and the final report. Review
 returned changes and run integrated checks. Use the smallest meaningful checks;
@@ -62,6 +62,10 @@ initial focus is a modern front page with simple multiselect and batch managemen
 preferably delivered as a browser extension for desktop/Android. iOS is deferred.
 Detailed features, final packaging, storage and design are undecided. Existing OPU projects are
 references, not automatically approved dependencies or code to merge wholesale.
+
+Native OPULEApp development belongs in this repository, with a separate Android
+module and application ID for side-by-side testing. Use the native app scope
+recorded in `docs/brainstorm.md` and `docs/handoff.md`.
 
 The owner authorized live OPU browser testing as needed, including login and real
 test uploads (2026-12-07). Credentials live in ignored root `.env` as OPU_USERNAME

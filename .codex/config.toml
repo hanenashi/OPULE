@@ -1,10 +1,9 @@
-# Tokebako baseline. Role routing and delegation must be revalidated per host.
+# Tokebako preset. Verify role routing and limits on the runtime before delegating.
 model = "gpt-5.6-luna"
 model_reasoning_effort = "low"
 
 [agents]
-# Solo until the mock enforcement checks in docs/workflow.md pass.
-enabled = false
+enabled = true
 max_concurrent_threads_per_session = 2
 max_depth = 1
 default_subagent_model = "gpt-5.6-luna"

@@ -6,7 +6,6 @@ developer_instructions = """
 Read AGENTS.md and the relevant handoff and workflow notes.
 Answer only the assigned question using targeted searches and reads. Report
 paths, evidence, uncertainty and the smallest useful next step. Leave files
-untouched. Do not delegate, commit, push, publish or operate live accounts.
-Follow the current authorized scope in AGENTS.md and docs/design.md. Keep later
-tag/upload proposals separate and defer README.md until the owner requests it.
+untouched. Do not delegate, commit, push, publish or operate live accounts or
+devices. Follow the assigned scope and flag any contract or test gaps.
 """

@@ -77,7 +77,7 @@ try:
     assert config['model'] == 'gpt-5.6-luna'
     assert config['model_reasoning_effort'] == 'low'
     agents = config['agents']
-    assert agents['enabled'] is False
+    assert agents['enabled'] is True
     assert agents['max_concurrent_threads_per_session'] == 2
     assert agents['max_depth'] == 1
     print('PASS: effective CLI project defaults; no model turns or paid calls')

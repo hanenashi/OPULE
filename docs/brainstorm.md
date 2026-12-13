@@ -198,6 +198,41 @@ Firefox Android/AMO work can proceed as a separate distribution track; it
 need not block the standalone APK. No new gallery features, tags, backend,
 sync or Safari work in the initial portability slice.
 
-## Next discussion
+## 06 — Native Android OPULEApp exploration
 
-Accumulate everyday feedback against the stable Chromium baseline. The next proposed development cycle is Firefox compatibility and a GeckoView Android wrapper reusing Kiwoun. Await explicit authorization for a bounded implementation slice.
+On 2026-12-14 JST the owner reported that OPULE WebView looked and worked well
+and asked to explore a native Android app before polishing that wrapper.
+The owner approved keeping the native app in the OPULE repository. The
+prototype will have a separate Android module and package ID.
+
+Bokoun's userscript supplies the behavioral reference. BokounApp is a separate
+Kotlin/Compose client with its own ViewModel, repository and typed models. A
+private WebView owns the Kapybara session and submits through the site's
+composer. The app brings the full site back for sign-in and fallback. Its
+Compose UI receives normalized data from the WebView.
+
+Proposed OPULEApp split:
+
+- Use Kotlin and Compose for the gallery, selection, viewer, upload queue and
+  settings. Give the prototype its own app profile for side-by-side testing.
+- Keep sign-in and authenticated requests in a private, OPU-origin WebView.
+  Reuse the existing parser and upload behavior where practical. Return a typed
+  `GalleryPage` or upload receipt to Kotlin. Keep cookies and hidden form fields
+  in the transport layer. OPU serves gallery HTML and multipart forms, so leave
+  Kapybara's SvelteKit decoder and composer in BokounApp.
+- Use Android's share sheet and picker for intake. Keep photos on disk and send
+  only small control messages across the bridge. Prototype the actual file
+  handoff separately. Test large JPEGs, EXIF rotation, alpha and animated-file
+  behavior before claiming parity with the current queue.
+- Let an explicit upload action submit once. If OPU's receipt is missing or
+  incomplete, show what is confirmed and point the user back to the gallery
+  before any retry. Preserve OPU's `Keep size` and `Auto` fields when sending
+  a locally prepared file.
+
+First proposed spike: open the original OPU sign-in, read one authenticated
+gallery page into a native grid, and verify its session survives reopening.
+Test empty galleries, expired sessions, and an unrecognized response against
+fixtures. Next user-facing slice: share photos from Android into a native queue,
+preview, crop or resize, explicitly upload, and share confirmed links back out.
+ZIP saving, account settings, moves and deletion can follow after that path
+works. This is a proposal for discussion.

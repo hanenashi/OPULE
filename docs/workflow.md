@@ -1,8 +1,8 @@
 # OPULE workflow
 
 Adapted from [Tokebako](https://github.com/hanenashi/tokebako/blob/main/knowhow.md),
-source revision `c7f289fda6804ddcdc743f48f70ba8c34a5d65a1` (file blob SHA), reviewed
-2026-12-07 JST. This adapts the development process, not the application design.
+source revision `c7f289fda6804ddcdc743f48f70ba8c34a5d65a1` (file blob SHA), rechecked
+2026-12-14 JST.
 
 ## Everyday cycle
 
@@ -26,12 +26,13 @@ roles. `.codex/agents/opule_{explorer,worker,reviewer}.toml` define the roles.
 The historical Tokebako preset requests V1, two open subagents and depth one.
 Actual catalog selection can differ even with the V2 feature flag disabled.
 
-Delegation is deliberately disabled (`agents.enabled = false`) until the actual
-runtime has passed enforcement checks. This is Tokebako's prescribed solo fallback,
-not a claim that desktop limits were validated. Once verified, enable delegation
-in an explicitly scoped change or temporary invocation and record the evidence.
-Do not silently replace Luna if unavailable. Report the mismatch and agree on a
-replacement. Config files do not change the model of an already running chat.
+The preset enables delegation on the validated Beechan CLI. Start with one
+primary and delegate only when a bounded question, edit or review independently
+helps. For each agent give the relevant paths, file scope, constraints and
+acceptance check. Prefer this narrow handoff to sending the thread history.
+Completed agents still count until closed. Work solo on a runtime with unverified
+limits. Config files do not change an already running chat. Report any model
+substitution if the preset is unavailable.
 
 Use a fresh chat launched from the exact trusted repository root. On Windows,
 attach/open `C:\GIT\OPULE` as the local project. On Beechan, clone into the owner's
@@ -47,8 +48,9 @@ project layer and effective primary defaults through app-server `config/read`
 without starting a model turn. Check role discovery separately. Record
 installed version, catalog, actual loaded values and any overrides.
 
-With a disposable trusted Codex home, no real credentials and a loopback mock
-Responses API, verify actual model requests and enforcement:
+Run `python3 scripts/check_orchestration.py` to verify actual model requests and
+enforcement. The check starts strict CLI runs with a disposable trusted Codex
+home, no real credentials and a scripted loopback Responses API.
 
 | Check | Expected evidence |
 | --- | --- |
@@ -59,10 +61,18 @@ Responses API, verify actual model requests and enforcement:
 | Close a completed child | Slot reusable |
 | Astra/high solo override | High primary, spawning unavailable |
 
-The original TRACERR log describes the mock methodology but does not commit the
-harness. No such harness is included here yet. Structural/config checks alone
-do not prove enforcement, live provider availability or desktop behavior.
-Remain solo when any enforcement requirement is unverified.
+### Beechan validation, 2026-12-14 JST
+
+- CLI 0.174.0's bundled catalog includes Luna with low effort and Astra with
+  high effort. The parent workspace trust initially left the OPULE project
+  layer unloaded. After adding local trust for the exact OPULE checkout,
+  strict `config/read` confirmed the preset.
+- The loopback check observed Luna/low requests for the primary and all three
+  roles. V1 refused a third open child and refused a nested spawn with a free
+  slot. After a child completed and was closed, its slot accepted the reviewer.
+- The Astra/high solo override sent only primary requests and refused spawning.
+  Checks were local and used no live model turns. Live provider availability,
+  other checkouts and the Codex app collaboration runtime are separate checks.
 
 For a genuinely difficult engineering issue, use a separate solo session:
 
@@ -77,8 +87,7 @@ checks; return to the economical default after resolving it.
 
 > Read AGENTS.md, docs/handoff.md, docs/workflow.md and docs/opuguts.md. Inspect the current branch,
 > revision, worktrees and edits. Continue from the recorded authorized next step;
-> preserve edits and merge compatible local settings. Use the solo Luna/low preset
-> until runtime enforcement is verified. Coding is authorized for the bounded
-> gallery slice and owner-requested confirmed deletion in docs/design.md;
-> tags/upload redesign stay deferred. Maintain the owner-requested README. Update
-> the handoff with accepted decisions and actual verification evidence.
+> preserve edits and merge compatible local settings. Use Luna/low by default.
+> Delegate only an independent bounded task from a validated runtime and apply
+> the limits above. Keep OPULEApp in this repo and follow the active scope in the
+> handoff. Update it with accepted decisions and actual verification evidence.

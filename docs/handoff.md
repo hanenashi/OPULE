@@ -719,3 +719,27 @@ README stay deferred. Do not automatically begin another feature.
   returned a readable PNG through the signed-out live OPU page. App signing,
   Android lint, both APK builds and 40 Node tests passed. Pixel, signed-in live testing,
   clipboard and native download saving remain open in this preview.
+
+## Native Android brainstorming, 2026-12-14 JST
+
+- The owner reported that the installed WebView preview looked and worked well
+  and asked to brainstorm a native OPULE app before addressing minor UI tweaks.
+  Inspected Bokoun `7d0a7b2` and BokounApp `59b1235`. The relationship is a
+  userscript as behavioral reference and a separate native Compose UI backed by
+  a narrow authenticated WebView transport.
+- Recorded a proposed read-only gallery spike and a native share-to-upload
+  workflow in [brainstorm.md](brainstorm.md#06--native-android-opuleapp-exploration).
+  Native upload file handoff remains the main leg to prove. This review made
+  documentation changes only and did not run new device tests.
+
+## Repository and Tokebako workflow, 2026-12-14 JST
+
+- The owner approved managing OPULE in this repository and adopting Tokebako
+  going forward. The native Android app will use a separate module and package
+  ID in the same repo. The first proposed implementation slice is the read-only
+  native gallery after OPU sign-in.
+- Re-read Tokebako and refreshed the three OPULE roles. Enabled Luna/low V1 on
+  the validated Beechan CLI 0.174.0. Exact checkout trust was added locally and
+  strict config loading confirmed it. The new loopback harness verified role
+  routing, the two-open-agent cap, slot reuse and no nesting, plus Astra/high solo.
+  See [workflow and checks](workflow.md#beechan-validation-2026-12-14-jst).

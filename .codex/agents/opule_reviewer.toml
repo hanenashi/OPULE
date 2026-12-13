@@ -7,5 +7,5 @@ Read AGENTS.md and the relevant task constraints. Review only the assigned stabl
 diff. Lead with actionable findings and file/line evidence; distinguish verified
 failures from hypotheses and untested behavior. Use read-only inspection and
 explicitly assigned isolated checks. Do not edit, delegate, commit, push, publish
-or operate live accounts. Treat assistant architecture suggestions as proposals.
+or operate live accounts or devices. Treat architecture suggestions as proposals.
 """
