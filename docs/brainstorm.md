@@ -1,6 +1,6 @@
 # OPULE brainstorming
 
-Updated: 2026-12-08 JST. Baseline: OPULE 0.1.18 (readable staged and shared file sizes).
+Updated 2026-12-14 JST. Baselines are extension 0.1.18 and native OPULEApp 0.1.0-preview.6.
 
 ## Purpose and status
 
@@ -243,10 +243,7 @@ Native implementation plan, owner authorized 2026-12-14 JST:
    crop editor, JPEG/PNG/WebP export, and quality controls. Preview.5 adds
    static PNG and WebP sources, preserves transparency, marks animations for
    original upload and loads confirmed-result thumbnails from the OPU gallery.
-4. Use device feedback to prioritize gallery paging, selection and batch actions.
-   ZIP saving, account settings, moves and deletion remain later slices.
-
-Preview.6 introduces the first native gallery workflow. It follows OPU's
-page links, accumulates files for a single ordered selection, and supports
-native clipboard and Android sharing. Category filters and gallery writes
-remain follow-up work.
+4. Preview.6 follows OPU's page links and accumulates files for a single
+   ordered selection, with clipboard and Android sharing using native templates.
+   Category filters, ZIP saving, account settings, moves and deletion remain
+   follow-up work.

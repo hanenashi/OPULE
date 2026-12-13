@@ -6,6 +6,10 @@ palette, system typography and owner-supplied devil artwork. It has no framework
 JavaScript, tracking, external fonts or runtime dependencies. The owner subsequently
 requested README.md, which links to this site and its installation instructions.
 
+The public download and illustrated manual cover the browser extension. The
+[native Android guide](android.md#native-opuleapp-preview) covers building and
+installing the preview APK from this repository.
+
 ## Publish
 
 1. In repository Settings → Pages, choose **GitHub Actions** as the source.
@@ -55,6 +59,10 @@ screenshots as a group and visually checked the responsive manual.
 Published via the manual GitHub Pages workflow. The live homepage link and all
 33 WebP URLs returned successfully, and the live 0.1.3 ZIP matched the checked-in
 archive by SHA-256. [Deployment run](https://github.com/hanenashi/OPULE/actions/runs/47855744728)
+
+The 2026-12-14 documentation check verified the live home page, manual and
+both installation anchors. The public 0.1.18 ZIP was byte-identical to the
+checked-in archive.
 
 The Android addendum links directly to `prirucka/#instalace-kiwi` from the home
 page and README. It gives the ZIP import steps for an existing Kiwi installation.

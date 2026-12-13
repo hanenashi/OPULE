@@ -1,5 +1,20 @@
 # OPULE development and verification
 
+## Current builds
+
+| Deliverable | Version | Build |
+| --- | --- | --- |
+| Chromium extension | 0.1.18 | `npm run build` |
+| Native OPULEApp | 0.1.0-preview.6 | `./android/gradlew -p android :nativeapp:assembleDebug` |
+
+The [Android guide](android.md) covers the native APK, its device tests and
+the older wrappers. The native app shares the gallery parser and upload
+transport with the extension. The current checks include 42 Node tests,
+14 native device tests and live paging and sharing on Teneichan. See the
+[latest handoff](handoff.md#native-opuleapp-gallery-workflow-preview6-2026-12-14-jst).
+
+## Browser extension
+
 OPULE is a small Chromium Manifest V3 extension using bundled
 plain JavaScript and isolated Shadow DOM styles. It uses the storage permission
 for local preferences, has no background process, and runs only on
@@ -36,10 +51,11 @@ The project vendors the unmodified browser distribution and license under
 
 To try the actual extension in desktop Chromium, open its Extensions page, enable
 Developer mode, choose Load unpacked and select `artifacts/extension`. Reload a
-normal OPU home/gallery page. Installing into the owner's browser is separate
-from the fixture validation below; it has not been performed automatically.
-Disable other layout-changing OPU extensions/userscripts during that trial.
-Android installation and real touch behavior still require device testing.
+normal OPU home/gallery page. The fixture runs separately from the installed
+browser extension.
+Disable other layout-changing OPU extensions or userscripts while testing.
+For the published desktop ZIP and the existing Kiwi workflow on Android,
+see the [manual](https://hanenashi.github.io/OPULE/prirucka/).
 
 Nahrát opens the quick file chooser and shows confirmed file links after
 submission. `?opule=upload` still opens the native uploader with a return link.
@@ -72,7 +88,7 @@ checks the ZIP signature, then offers an explicit **Uložit ZIP** Blob link. Tha
 second step keeps a visible result when automatic browser downloads are suppressed.
 It buffers one returned ZIP; large-archive memory behavior has not been measured.
 
-## Verification, 2026-12-07 JST
+## Historical extension verification, 2026-12-07 JST
 
 **14 Node checks passed**, covering ordered selection, repeat paint hits, add/remove
 ranges, hidden anchors/selections, clear, file/route boundaries, credential-bearing
@@ -141,15 +157,11 @@ The requested shell was checked against the concept with the deliberate dynamic
 media/test-fixture and functional-state differences above. This is not a claim
 that a live installed extension or physical mobile UX has been visually signed off.
 
-## Tokebako and next step
+## Development workflow
 
-Implementation and verification stayed with one primary; no subagents or paid
-model-routing probes. Existing Luna/low defaults and disabled delegation were
-preserved. The running chat's model was not changed by project files.
-
-Review the gallery and confirmed deletion with the owner. Tags, pre-upload redesign, iOS, publishing and
-README remain deferred. Beechan can rebuild from Git and use the same fictional
-harness; private Windows .local artifacts and credentials do not travel through Git.
+Follow the [Tokebako workflow](workflow.md) and record verification in the
+[handoff](handoff.md). Beechan can rebuild from Git and use the local synthetic
+gallery. Keep host-local test artifacts and credentials outside Git.
 
 ## 0.1.1 confirmed deletion verification, 2026-12-07 JST
 

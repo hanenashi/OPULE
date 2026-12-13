@@ -1,8 +1,20 @@
 # OPULE handoff
 
-Updated: 2026-12-08 JST. Phase: extension development, current test build 0.1.18.
+Updated 2026-12-14 JST.
 
-## Owner decisions
+## Current state
+
+- The public download is [Chromium extension 0.1.18](https://hanenashi.github.io/OPULE/downloads/opule-0.1.18.zip).
+  The [illustrated manual](https://hanenashi.github.io/OPULE/prirucka/) covers the extension.
+- The active Android app is **OPULEApp 0.1.0-preview.6**, installed on Teneichan
+  and built from `:nativeapp`. Current features include queued uploads, photo
+  editing, gallery paging, ordered selection and link sharing. See
+  [Android setup and usage](android.md#native-opuleapp-preview) and
+  [preview.6 verification](#native-opuleapp-gallery-workflow-preview6-2026-12-14-jst).
+- The GeckoView and System WebView wrappers remain available as separate APK
+  experiments. The [README](../README.md) introduces both current deliverables.
+
+## Early owner decisions
 
 - Project name: **OPULE**.
 - Windows checkout: `C:\GIT\OPULE`.
@@ -11,8 +23,8 @@ Updated: 2026-12-08 JST. Phase: extension development, current test build 0.1.18
 - Adopt the economical Tokebako workflow; Beechan must be able to continue from
   the repository state left by Windows Codex desktop.
 - Owner will explain ideas progressively: simple first, then broaden the scope.
-- README.md remains deferred. The owner subsequently authorized coding the first
-  bounded gallery slice, following Tokebako, after the initial brainstorming.
+- The owner authorized the first bounded gallery slice after the initial
+  brainstorming.
 - Live OPU browser testing is authorized as needed, including login and real test
   uploads. Root `.env` holds OPU_USERNAME and OPU_PASSWORD, filled locally by the
   owner. Keep values out of logs, reports and Git. Beechan may retrieve it later
@@ -23,7 +35,7 @@ Updated: 2026-12-08 JST. Phase: extension development, current test build 0.1.18
   isolated HTTP persistent-login/logout checks are now verified; actual browser
   restart, natural expiry and token rotation remain pending.
 - `docs/opuguts.md` and `docs/opuguts.json` hold the dated native dictionary.
-  The first application slice is implemented; no README has been created.
+  The first application slice was the browser gallery.
 - Owner has moved into OPULE product brainstorming; further cookie-expiry,
   browser-restart and other deferred native checks can wait.
 - First product focus: remake OPU's rigid structure into an easier, modern front

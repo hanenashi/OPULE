@@ -1,4 +1,16 @@
-# OPULE Android preview
+# OPULE on Android
+
+**OPULEApp 0.1.0-preview.6** is the current native Android build. The two
+wrappers are earlier experiments with the browser extension. Each APK has
+its own application ID, storage and OPU sign-in.
+
+| App | Gradle module | Application ID |
+| --- | --- | --- |
+| [OPULEApp](#native-opuleapp-preview) | `:nativeapp` | `dev.hanenashi.opule.nativeapp` |
+| [OPULE WebView](#android-system-webview-preview) | `:webview` | `dev.hanenashi.opule.webview` |
+| [OPULE GeckoView](#geckoview-preview) | `:app` | `dev.hanenashi.opule` |
+
+## GeckoView preview
 
 The APK opens OPU in GeckoView with OPULE bundled. It has its own Gecko profile,
 so sign in using OPU’s normal form. The preview does not import accounts or
@@ -78,38 +90,66 @@ queue, the bundled crop editor, and resize/conversion to a 640 × 427 WebP.
 The synthetic upload confirmed both files and the second PNG matched the input
 bytes. On live signed-out OPU, the Android chooser opened, cancelled, and
 returned a readable PNG to the file input. No live upload was submitted.
-Signed-in live OPU and physical Pixel testing are still open.
+The owner later reported that the WebView build worked on Pixel. See the
+[handoff](handoff.md#native-android-brainstorming-2026-12-14-jst) for the
+feedback that led to OPULEApp.
 
 ## Native OPULEApp preview
 
-The native app is `:nativeapp`, with application ID
-`dev.hanenashi.opule.nativeapp`. It installs alongside both existing wrappers.
-Build with JDK 17 or newer and Android SDK platform 37:
+OPULEApp is the Kotlin and Compose app in `:nativeapp`. It runs on
+Android 8.0 or newer. Image editing uses Android 9 or newer. Its separate
+application ID lets you install it alongside both wrappers.
+
+### Build and install
+
+Use JDK 17 or newer and Android SDK platform 37. Set `ANDROID_HOME` to the
+SDK directory and run from the repository root:
 
 ```sh
 ./android/gradlew -p android :nativeapp:assembleDebug :nativeapp:lintDebug
 ```
 
 The debug APK is at `android/nativeapp/build/outputs/apk/debug/nativeapp-debug.apk`.
+With an authorized device connected through ADB, install it using:
+
+```sh
+adb install -r android/nativeapp/build/outputs/apk/debug/nativeapp-debug.apk
+```
+
+An in-place update requires the same signing key. On Windows, use
+`android\gradlew.bat` in place of `./android/gradlew`.
+
+### Sign-in and gallery
+
 On the launcher, open **OPULEApp**. The app opens the original OPU sign-in when
 you tap **Přihlásit se**. Use OPU's **Přihlásit trvale?** setting if you want
 persistent sign-in. In the gallery, **Obnovit** reloads the first page. Tap a file
 to open it in the browser. **OPU** opens the original gallery in the browser,
 which has its own sign-in.
 
-The adaptive Compose grid shows one page. The app's private WebView keeps the
-OPU session and runs the existing gallery parser on the authenticated page. Only
-file metadata crosses into Kotlin. The native thumbnails use OPU file URLs without
-exporting WebView cookies. Those thumbnails bypass the native disk cache.
+The adaptive Compose grid starts on page one. Load more pages with
+**Další stránka**, then select and copy or share files in order. See
+[gallery controls](#gallery-paging-selection-and-sharing-preview6) and
+[upload controls](#native-upload-preview2).
+
+The app's private WebView keeps the OPU session and runs the shared gallery
+parser on authenticated pages. It passes file metadata and link templates to
+Kotlin. Native thumbnails fetch the OPU image URLs directly and bypass the
+native disk cache.
+
+### Device tests
 
 ```sh
 ./android/gradlew -p android :nativeapp:connectedDebugAndroidTest
 ```
 
-The instrumentation tests exercise the shared parser on the phone's WebView
-with synthetic gallery, empty, changed-markup and expired-session pages.
+Preview.6 passed 14 device tests covering gallery parsing and pagination,
+selection order and templates, image preparation and animation handling.
+The suite uses synthetic images and gallery fixtures. See the
+[handoff](handoff.md#native-opuleapp-gallery-workflow-preview6-2026-12-14-jst)
+for the preview.6 live checks.
 
-### Pixel verification, 2026-12-14 JST
+### First native Pixel verification, 2026-12-14 JST
 
 On Teneichan (Pixel 10a, Android 17), the clean preview detected the signed-out
 redirect and opened OPU's real sign-in form. After sign-in, the live gallery

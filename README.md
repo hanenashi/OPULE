@@ -1,4 +1,4 @@
-[**Web · stažení · instalace**](https://hanenashi.github.io/OPULE/) · [Obrázková příručka](https://hanenashi.github.io/OPULE/prirucka/)
+[**Web · stažení · instalace**](https://hanenashi.github.io/OPULE/) · [Obrázková příručka k rozšíření](https://hanenashi.github.io/OPULE/prirucka/)
 
 <p align="center">
   <a href="https://hanenashi.github.io/OPULE/">
@@ -8,19 +8,27 @@
 
 # OPULE
 
-Rozšíření prohlížeče pro jednodušší galerii a hromadnou správu souborů na [OPU](https://opu.peklo.biz/).
+OPULE přidává na [OPU](https://opu.peklo.biz/) galerii s hromadným výběrem, pohodlnější nahrávání a kopírování odkazů. V repozitáři je rozšíření pro prohlížeč a samostatná aplikace pro Android.
 
-Výběr přímo přes náhledy, tažení myší a rozsahy přes Shift. Vybrané soubory lze zobrazit, kopírovat jejich odkazy, přesunout do kategorie, stáhnout jako ZIP nebo s potvrzením smazat. OPULE používá stávající přihlášení na OPU.
+## Rozšíření pro Chrome a Edge
 
-## Stažení a instalace
+[**Stáhnout OPULE 0.1.18 · ZIP**](https://hanenashi.github.io/OPULE/downloads/opule-0.1.18.zip) · [Instalace v Chrome a Edge](https://hanenashi.github.io/OPULE/#instalace) · [Instalace do stávajícího Kiwi na Androidu](https://hanenashi.github.io/OPULE/prirucka/#instalace-kiwi)
 
-[Stáhnout OPULE 0.1.18](https://hanenashi.github.io/OPULE/downloads/opule-0.1.18.zip) a postupovat podle [návodu k instalaci](https://hanenashi.github.io/OPULE/#instalace).
+- V galerii vybírej kliknutím, tažením myši nebo rozsahem přes Shift. Na dotykovém displeji začni dlouhým stiskem. Výběr můžeš zkopírovat, přesunout do kategorie, stáhnout jako ZIP nebo po potvrzení smazat.
+- Pro rychlé odeslání použij **Nahrát**. Režim **S úpravami** má frontu s náhledy, ořezem, změnou velikosti a výstupního formátu. Po nahrání lze měnit pořadí výsledků před kopírováním.
+- Rozšíření používá přihlášení z prohlížeče. Tlačítko **Původní OPU** tě vrátí do původního rozhraní.
 
-Ruční instalace do Chrome nebo Edge na počítači. Majitel projektu vyzkoušel rozšíření také v Kiwi na Pixelu. Safari zatím není podporované. [Postup instalace v Kiwi na Androidu](https://hanenashi.github.io/OPULE/prirucka/#instalace-kiwi)
+## OPULEApp pro Android
 
-## Vývoj
+**0.1.0-preview.6** je vývojová aplikace s vlastním přihlášením k OPU. [Sestavení APK a návod k použití](docs/android.md#native-opuleapp-preview)
 
-Bez npm závislostí; sestavení vyžaduje Node.js a Python 3.
+- **Galerie.** Načítej další stránky a vybírej fotky klepnutím nebo dlouhým stiskem. Výběr si pamatuje pořadí i po načtení další stránky. Odkazy můžeš kopírovat a sdílet jako URL, Markdown nebo HTML.
+- **Nahrávání.** Přidej fotky z Androidu přes **Sdílet** nebo výběr souborů. Ve frontě uvidíš náhledy, velikosti a pořadí. Potvrzené výsledky nabízejí odkazy a dostupné náhledy z OPU.
+- **Úpravy.** Od Androidu 9 lze ořezávat a měnit velikost obrázků JPEG, statických PNG a WebP. Upravený soubor můžeš vyexportovat jako JPEG, PNG nebo WebP. PNG a WebP zachovávají průhlednost. U animací aplikace odesílá původní soubor.
+
+Experimentální [obaly GeckoView a System WebView](docs/android.md) používají kód rozšíření.
+
+## Vývoj a zpětná vazba
 
 ```sh
 npm test
@@ -28,8 +36,6 @@ npm run build
 npm run dev
 ```
 
-Rozbalené rozšíření vznikne v `artifacts/extension`, ZIP v `artifacts`. Lokální testovací galerie běží na `http://127.0.0.1:4173/?page=userpanel` se syntetickými daty.
+Potřebuješ Node.js a Python 3. Sestavení vytvoří rozbalené rozšíření v `artifacts/extension` a ZIP v `artifacts/`. Lokální galerie se syntetickými daty běží na [127.0.0.1:4173/?page=userpanel](http://127.0.0.1:4173/?page=userpanel).
 
-Podrobnosti: [vývoj a ověření](docs/development.md), [web a publikování](docs/website.md). Chyby a nápady patří do [issues](https://github.com/hanenashi/OPULE/issues).
-
-Pro Android připravujeme experimentální APK ve variantách GeckoView a Android System WebView. [Postup sestavení a stav ověření](docs/android.md)
+[Vývoj a testy](docs/development.md) · [Stav rozpracovaných věcí](docs/handoff.md) · [Hlášení chyb a nápady](https://github.com/hanenashi/OPULE/issues)
