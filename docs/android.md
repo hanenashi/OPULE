@@ -79,3 +79,45 @@ The synthetic upload confirmed both files and the second PNG matched the input
 bytes. On live signed-out OPU, the Android chooser opened, cancelled, and
 returned a readable PNG to the file input. No live upload was submitted.
 Signed-in live OPU and physical Pixel testing are still open.
+
+## Native OPULEApp preview
+
+The native app is `:nativeapp`, with application ID
+`dev.hanenashi.opule.nativeapp`. It installs alongside both existing wrappers.
+Build with JDK 17 or newer and Android SDK platform 37:
+
+```sh
+./android/gradlew -p android :nativeapp:assembleDebug :nativeapp:lintDebug
+```
+
+The debug APK is at `android/nativeapp/build/outputs/apk/debug/nativeapp-debug.apk`.
+On the launcher, open **OPULEApp**. The app opens the original OPU sign-in when
+you tap **Přihlásit se**. Use OPU's **Přihlásit trvale?** setting if you want
+persistent sign-in. In the gallery, **Obnovit** reloads the first page. Tap a file
+to open it in the browser. **Původní OPU** opens the original gallery in the browser,
+which has its own sign-in.
+
+The adaptive Compose grid shows one page. The app's private WebView keeps the
+OPU session and runs the existing gallery parser on the authenticated page. Only
+file metadata crosses into Kotlin. The native thumbnails use OPU file URLs without
+exporting WebView cookies. Those thumbnails bypass the native disk cache.
+
+```sh
+./android/gradlew -p android :nativeapp:connectedDebugAndroidTest
+```
+
+The instrumentation tests exercise the shared parser on the phone's WebView
+with synthetic gallery, empty, changed-markup and expired-session pages.
+
+### Pixel verification, 2026-12-14 JST
+
+On Teneichan (Pixel 10a, Android 17), the clean preview detected the signed-out
+redirect and opened OPU's real sign-in form. After sign-in, the live gallery
+showed three columns in portrait and seven in landscape. A screenshot was
+sampled locally to confirm thumbnail rendering. A force-stop and relaunch
+reopened the gallery without asking for the password again. This used OPU's
+ordinary sign-in. Survival across a device reboot or server-side expiry has
+not been measured.
+
+The debug APK is about 13 MiB. APK signature verification, Android lint, three
+on-device parser tests, and all 40 extension regression tests passed.

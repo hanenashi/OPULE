@@ -743,3 +743,22 @@ README stay deferred. Do not automatically begin another feature.
   strict config loading confirmed it. The new loopback harness verified role
   routing, the two-open-agent cap, slot reuse and no nesting, plus Astra/high solo.
   See [workflow and checks](workflow.md#beechan-validation-2026-12-14-jst).
+
+## Native OPULEApp read-only preview, 2026-12-14 JST
+
+- The owner authorized starting the native app and using Teneichan for tests.
+  The staged plan is in [brainstorm.md](brainstorm.md#06--native-android-opuleapp-exploration).
+- Added `android/nativeapp`, package `dev.hanenashi.opule.nativeapp`, preview
+  `0.1.0-preview.1`. Compose renders the first gallery page. The private
+  WebView uses OPU's original login and the existing gallery parser, returning
+  file metadata to Kotlin. The native screen handles signed-out, empty,
+  unrecognized and load-error states. Individual files and the original gallery
+  can be opened in the browser. See [build and testing](android.md#native-opuleapp-preview).
+- Installed the debug APK on Teneichan over wireless ADB. Verified live
+  signed-out detection, original sign-in, authenticated thumbnails, three
+  portrait columns, seven landscape columns and gallery access after force-stop
+  and relaunch. Device and site data stayed outside Git. Lint, signing, three
+  Pixel parser instrumentation tests and 40 extension regression tests passed.
+- Only the first page is shown. The preview has no native viewer or account
+  mutations. The next planned slice is Android share/picker intake and a
+  synthetic upload handoff with explicit submission and a confirmed receipt.

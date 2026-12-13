@@ -229,10 +229,15 @@ Proposed OPULEApp split:
   before any retry. Preserve OPU's `Keep size` and `Auto` fields when sending
   a locally prepared file.
 
-First proposed spike: open the original OPU sign-in, read one authenticated
-gallery page into a native grid, and verify its session survives reopening.
-Test empty galleries, expired sessions, and an unrecognized response against
-fixtures. Next user-facing slice: share photos from Android into a native queue,
-preview, crop or resize, explicitly upload, and share confirmed links back out.
-ZIP saving, account settings, moves and deletion can follow after that path
-works. This is a proposal for discussion.
+Native implementation plan, owner authorized 2026-12-14 JST:
+
+1. Read-only preview. Use the original OPU sign-in and the private WebView
+   session. Show the first gallery page in an adaptive Compose grid. Verify
+   valid, empty, expired and unrecognized responses, plus reopening on Pixel.
+2. Prove upload file handoff with a synthetic image. Accept Android share and
+   picker URIs into an app-private queue. Verify explicit single submission
+   and receipt parsing before adding edits.
+3. Add native preview, crop and resize with large JPEG, rotation, alpha and
+   animation checks. Share confirmed links from the result queue.
+4. Use device feedback to prioritize gallery paging, selection and batch actions.
+   ZIP saving, account settings, moves and deletion remain later slices.

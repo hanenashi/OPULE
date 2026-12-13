@@ -21,3 +21,4 @@ dependencyResolutionManagement {
 rootProject.name = 'OPULE'
 include ':app'
 include ':webview'
+include ':nativeapp'
