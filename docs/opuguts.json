@@ -216,6 +216,16 @@
       "gifFrames": 2,
       "receiptMatchedGalleryRemovalConfirmed": true
     },
+    "nativeAndroidAlphaBatchReadback": {
+      "observedDateJST": "2026-12-14",
+      "nativeOptions": { "sizep": "0", "outputf": "auto" },
+      "receiptOrder": ["png", "webp", "webp"],
+      "byteIdenticalSamples": { "alphaPng": [600, 600], "alphaWebp": [640, 640], "animatedWebp": [152, 106] },
+      "sampleAlphaBytes": { "png": 63, "webp": 153 },
+      "webpFrames": 2,
+      "decodedReceiptThumbnails": 3,
+      "receiptMatchedGalleryRemovalConfirmed": true
+    },
     "resizedAnimatedGIF": {
       "requestedWidth": 640,
       "actualSize": [

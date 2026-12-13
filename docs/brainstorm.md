@@ -240,8 +240,8 @@ Native implementation plan, owner authorized 2026-12-14 JST:
 3. Preview.3 adds JPEG resize before queueing, per-file resize and restore,
    and queue reordering. It was tested with a 36 MP JPEG, an oriented JPEG
    fixture, and an unchanged transparent PNG. Preview.4 adds the native
-   crop editor, JPEG/PNG/WebP export from JPEG sources, and quality controls.
-   Continue with editing for static transparent images and explicit animation
-   handling for those formats.
+   crop editor, JPEG/PNG/WebP export, and quality controls. Preview.5 adds
+   static PNG and WebP sources, preserves transparency, marks animations for
+   original upload and loads confirmed-result thumbnails from the OPU gallery.
 4. Use device feedback to prioritize gallery paging, selection and batch actions.
    ZIP saving, account settings, moves and deletion remain later slices.

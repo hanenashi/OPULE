@@ -172,6 +172,24 @@ longest-edge limit and, for JPEG and WebP, the quality slider.
 **Použít** replaces the queued output. **Zrušit** discards the draft.
 **Obnovit originál** returns the exact original file. The queue shows the
 output filename, dimensions and bytes. Each new edit starts from the
-original before region decoding, resizing and encoding. Other source formats,
-including animated files, stay unchanged in this preview.
+original before region decoding, resizing and encoding. Animated files stay unchanged. Preview.5 adds static PNG and WebP inputs as described below.
 [Android BitmapRegionDecoder](https://developer.android.com/reference/android/graphics/BitmapRegionDecoder)
+
+### Transparent images and confirmed thumbnails, preview.5
+
+**⋮ → Upravit fotku** accepts JPEG, static PNG and static WebP on Android 9
+or newer. Editing a PNG or WebP starts with its source format selected.
+PNG and WebP exports preserve transparency. JPEG export uses a white
+background, as indicated in the editor. The automatic resize on import still
+applies only to JPEG.
+
+Animated PNG and WebP are identified by their container metadata and marked
+**Animace · originál** in the queue. GIFs also keep their original bytes.
+The editor leaves these files out of the crop and export workflow.
+[PNG specification](https://www.w3.org/TR/png-3/) ·
+[WebP container specification](https://developers.google.com/speed/webp/docs/riff_container)
+
+After OPU confirms an upload, **Potvrzené odkazy** matches each receipt URL
+against OPU's first gallery page and uses its thumbnail when available.
+A format placeholder and the link remain visible when a thumbnail is missing.
+Tap a result to open the confirmed file in the browser.

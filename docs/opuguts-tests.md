@@ -196,3 +196,16 @@ not claimed to have passed. OPULE implementation and README remain deferred.
   matched the staged files byte-for-byte. Decoding after download confirmed
   dimensions and both GIF frames. The explicit gallery delete used just the
   three receipt-matched items, and a fresh read confirmed their absence.
+
+## OPULEApp transparency and receipt thumbnails, 2026-12-14 JST
+
+- A Pixel batch sent a 600 × 600 PNG crop, a 640 × 640 static WebP crop
+  and the original 152 × 106 animated WebP. Keep/Auto returned the same
+  three formats and queue order. The public downloads matched staged bytes.
+  The PNG sample retained alpha 63/255, the static WebP retained alpha
+  153/255, and the animated WebP retained both ANMF frames.
+- All three results decoded a thumbnail from an exact match in the refreshed
+  first gallery page. The cleanup selected only the three matching receipt
+  entries and a fresh read verified their absence.
+- APNG and animated WebP fixtures covered refusal to edit locally. APNG was
+  not part of the live upload batch.

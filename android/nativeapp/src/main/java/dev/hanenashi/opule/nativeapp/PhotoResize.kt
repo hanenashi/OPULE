@@ -4,6 +4,7 @@ import android.graphics.Bitmap
 import android.graphics.BitmapFactory
 import android.graphics.BitmapRegionDecoder
 import android.graphics.Canvas
+import android.graphics.Color
 import android.graphics.ColorSpace
 import android.graphics.ImageDecoder
 import android.graphics.Matrix
@@ -48,7 +49,7 @@ internal enum class ImageOutput(val label: String, val extension: String, val mi
     }
 }
 
-internal data class JpegEdit(
+internal data class ImageEdit(
     val maxEdge: Int = resizeRange.last,
     val quality: Int = DEFAULT_JPEG_QUALITY,
     val crop: CropFrame = CropFrame.Full,
@@ -59,17 +60,19 @@ internal data class PreparedImage(
     val file: File, val bytes: Long, val width: Int, val height: Int, val format: ImageOutput,
 )
 
-internal fun prepareJpeg(original: File, edit: JpegEdit): PreparedImage? {
+internal fun prepareImage(original: File, edit: ImageEdit): PreparedImage? {
     require(edit.maxEdge in resizeRange && edit.quality in 40..100)
-    if (Build.VERSION.SDK_INT < Build.VERSION_CODES.P) throw IOException("JPEG editing requires Android 9")
-    val bounds = jpegBounds(original)
-    if (edit.crop == CropFrame.Full && edit.format == ImageOutput.JPEG && edit.quality == DEFAULT_JPEG_QUALITY &&
+    if (Build.VERSION.SDK_INT < Build.VERSION_CODES.P) throw IOException("Image editing requires Android 9")
+    val sourceFormat = inspectImage(original).format ?: throw IOException("Unsupported edit source")
+    val bounds = imageBounds(original, sourceFormat)
+    if (edit.crop == CropFrame.Full && edit.format == sourceFormat &&
+        (edit.format == ImageOutput.PNG || edit.quality == DEFAULT_JPEG_QUALITY) &&
         maxOf(bounds.outWidth, bounds.outHeight) <= edit.maxEdge) return null
 
-    val bitmap = if (edit.crop == CropFrame.Full) {
+    val bitmap = if (edit.crop == CropFrame.Full && sourceFormat == ImageOutput.JPEG) {
         decodeScaledJpeg(original, edit.maxEdge)
     } else {
-        decodeCroppedJpeg(original, bounds.outWidth, bounds.outHeight, edit)
+        decodeRegion(original, bounds, edit).bitmap
     }
     try {
         val output = File.createTempFile("prepared-", ".${edit.format.extension}", original.parentFile)
@@ -88,22 +91,24 @@ internal fun prepareJpeg(original: File, edit: JpegEdit): PreparedImage? {
     }
 }
 
-internal data class JpegPreview(val bitmap: Bitmap, val aspect: Float)
+internal data class ImagePreview(val bitmap: Bitmap, val aspect: Float)
 
-internal fun loadJpegPreview(original: File): JpegPreview {
-    if (Build.VERSION.SDK_INT < Build.VERSION_CODES.P) throw IOException("JPEG editing requires Android 9")
-    jpegBounds(original)
+internal fun loadImagePreview(original: File): ImagePreview {
+    if (Build.VERSION.SDK_INT < Build.VERSION_CODES.P) throw IOException("Image editing requires Android 9")
+    val format = inspectImage(original).format ?: throw IOException("Unsupported edit source")
+    val bounds = imageBounds(original, format)
+    if (format != ImageOutput.JPEG) return decodeRegion(original, bounds, ImageEdit(maxEdge = 1024, format = format))
     var aspect = 1f
     val bitmap = decodeScaledJpeg(original, 1024) { width, height -> aspect = width.toFloat() / height }
-    return JpegPreview(bitmap, aspect)
+    return ImagePreview(bitmap, aspect)
 }
 
-private fun jpegBounds(original: File): BitmapFactory.Options {
+private fun imageBounds(original: File, format: ImageOutput): BitmapFactory.Options {
     val bounds = BitmapFactory.Options().apply { inJustDecodeBounds = true }
     BitmapFactory.decodeFile(original.path, bounds)
-    if (bounds.outMimeType != "image/jpeg" || bounds.outWidth < 1 || bounds.outHeight < 1 ||
+    if (bounds.outMimeType != format.mime || bounds.outWidth < 1 || bounds.outHeight < 1 ||
         bounds.outWidth.toLong() * bounds.outHeight > 150_000_000) {
-        throw IOException("Unsupported JPEG size or type")
+        throw IOException("Unsupported image size or type")
     }
     return bounds
 }
@@ -125,14 +130,16 @@ private fun decodeScaledJpeg(
     }
 
 @RequiresApi(Build.VERSION_CODES.P)
-private fun decodeCroppedJpeg(original: File, width: Int, height: Int, edit: JpegEdit): Bitmap {
+private fun decodeRegion(original: File, bounds: BitmapFactory.Options, edit: ImageEdit): ImagePreview {
+    val width = bounds.outWidth
+    val height = bounds.outHeight
     val exif = ExifInterface(original)
     val orientation = Matrix().apply {
         setScale(if (exif.isFlipped) -1f else 1f, 1f)
         postRotate(exif.rotationDegrees.toFloat())
     }
 
-    // Map the editor's displayed rectangle back to the encoded JPEG axes.
+    // Map the editor's displayed rectangle back to the encoded image axes.
     val displayed = RectF(0f, 0f, width.toFloat(), height.toFloat())
     orientation.mapRect(displayed)
     val crop = edit.crop
@@ -152,7 +159,7 @@ private fun decodeCroppedJpeg(original: File, width: Int, height: Int, edit: Jpe
     val cropHeight = if (turned) region.width() else region.height()
     val (outWidth, outHeight) = scaledSize(cropWidth, cropHeight, edit.maxEdge)
 
-    // Decode only the selected JPEG region with bounded working memory.
+    // Decode only the selected region with bounded working memory.
     var sample = 1
     while (maxOf(region.width(), region.height()) / (sample * 2) >= edit.maxEdge ||
         (region.width().toLong() / sample) * (region.height() / sample) > 20_000_000) {
@@ -163,9 +170,9 @@ private fun decodeCroppedJpeg(original: File, width: Int, height: Int, edit: Jpe
         inPreferredColorSpace = ColorSpace.get(ColorSpace.Named.SRGB)
     }
     @Suppress("DEPRECATION")
-    val decoder = BitmapRegionDecoder.newInstance(original.path, false) ?: throw IOException("JPEG region unavailable")
+    val decoder = BitmapRegionDecoder.newInstance(original.path, false) ?: throw IOException("Image region unavailable")
     val raw = try {
-        decoder.decodeRegion(region, options) ?: throw IOException("JPEG region unavailable")
+        decoder.decodeRegion(region, options) ?: throw IOException("Image region unavailable")
     } finally {
         decoder.recycle()
     }
@@ -175,8 +182,10 @@ private fun decodeCroppedJpeg(original: File, width: Int, height: Int, edit: Jpe
         orientation.postTranslate(-bounds.left, -bounds.top)
         orientation.postScale(outWidth / bounds.width(), outHeight / bounds.height())
         val output = Bitmap.createBitmap(outWidth, outHeight, Bitmap.Config.ARGB_8888)
-        Canvas(output).drawBitmap(raw, orientation, Paint(Paint.FILTER_BITMAP_FLAG))
-        return output
+        val canvas = Canvas(output)
+        if (edit.format == ImageOutput.JPEG) canvas.drawColor(Color.WHITE)
+        canvas.drawBitmap(raw, orientation, Paint(Paint.FILTER_BITMAP_FLAG))
+        return ImagePreview(output, cropWidth.toFloat() / cropHeight)
     } finally {
         raw.recycle()
     }

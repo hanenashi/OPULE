@@ -335,3 +335,8 @@ The next native batch verified three exact reads with keep/auto after local
 crop and export. The 1280 × 1280 WebP and 800 × 600 PNG matched their
 prepared files, and the unchanged 128 × 84 GIF still contained two frames.
 See [crop and export evidence](opuguts-tests.md#opuleapp-cropped-and-converted-batch-2026-12-14-jst).
+
+The native Android preview.5 batch confirmed byte-preserving Keep/Auto
+uploads for cropped transparent PNG and WebP, and for an unchanged
+two-frame WebP. Result thumbnails came from exact URL matches on the first
+gallery page. See [transparency and receipt evidence](opuguts-tests.md#opuleapp-transparency-and-receipt-thumbnails-2026-12-14-jst).

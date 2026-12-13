@@ -26,14 +26,15 @@ internal data class QueuedPhoto(
     val mime: String,
     val originalBytes: Long,
     val prepared: PreparedImage? = null,
-    val edit: JpegEdit? = null,
+    val edit: ImageEdit? = null,
+    val media: ImageSource = ImageSource.OTHER,
 ) {
     val file: File get() = prepared?.file ?: original
     val bytes: Long get() = prepared?.bytes ?: originalBytes
     val uploadMime: String get() = prepared?.format?.mime ?: mime
     val uploadName: String get() = prepared?.format?.takeIf { it.mime != mime }
         ?.let { name.substringBeforeLast('.') + "." + it.extension } ?: name
-    val canEdit: Boolean get() = jpegResizeAvailable && mime == "image/jpeg"
+    val canEdit: Boolean get() = jpegResizeAvailable && media.format?.mime == mime
 
     fun delete() {
         prepared?.file?.delete()
@@ -65,8 +66,12 @@ internal suspend fun stagePhoto(
         .filterNot(Char::isISOControl).trim()
     val suppliedExtension = name.substringAfterLast('.', "").lowercase(Locale.ROOT)
     val declared = resolver.getType(uri)?.lowercase(Locale.ROOT)
-    val extension = suppliedExtension.takeIf { it in formats } ?: extensions[declared] ?: return null
-    val uploadName = if (suppliedExtension == extension) {
+    val extension = when {
+        suppliedExtension == "apng" || declared == "image/apng" -> "png"
+        suppliedExtension in formats -> suppliedExtension
+        else -> extensions[declared] ?: return null
+    }
+    val uploadName = if (suppliedExtension == extension || suppliedExtension == "apng") {
         name.substringBeforeLast('.').take(120) + "." + extension
     } else "obrazek.$extension"
     val local = File.createTempFile("photo-", ".$extension", directory)
@@ -91,7 +96,7 @@ internal suspend fun stagePhoto(
         }
         if (bytes == 0L) return null
         kept = true
-        return QueuedPhoto(local, uploadName, formats.getValue(extension), bytes)
+        return QueuedPhoto(local, uploadName, formats.getValue(extension), bytes, media = inspectImage(local))
     } finally {
         if (!kept) local.delete()
     }

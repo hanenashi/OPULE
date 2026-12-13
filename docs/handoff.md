@@ -821,3 +821,24 @@ README stay deferred. Do not automatically begin another feature.
 - Edit sources are JPEGs on Android 9 or newer. Static transparent source
   editing and animation-aware source handling are still open. See
   [editor usage](android.md#crop-and-export-preview4).
+
+## Native OPULEApp alpha, animation and results, preview.5, 2026-12-14 JST
+
+- Pass one added static PNG crop, resize and export. Pass two added static
+  WebP editing and container checks that keep APNG and animated WebP out of
+  the editor. GIF is also passed through. PNG and WebP exports preserve
+  alpha, and JPEG uses a white background. The import resize remains JPEG
+  only. Originals stay cached for restoration and repeated edits.
+- Pass three adds a thumbnail beside each confirmed receipt when its URL
+  matches an item on the first page of OPU's refreshed gallery. Results
+  without a matching thumbnail have a format placeholder and keep their
+  link. Receipt order and confirmation handling are unchanged.
+- Teneichan cropped a transparent PNG to 600 × 600 and a static transparent
+  WebP to 640 × 640. It showed the original-only badge and hid the editor
+  for a two-frame WebP. One live upload returned all three receipts and
+  displayed all three thumbnails. HTTP readback matched all staged bytes,
+  retained both alpha levels and preserved both animation frames. Exact
+  receipt-matched cleanup removed the three test items.
+- Android build, signing, lint, 10 Pixel instrumentation tests and 42 Node
+  tests passed. APNG protection and the JPEG white background were exercised
+  locally on the device. See [native Android usage](android.md#transparent-images-and-confirmed-thumbnails-preview5).

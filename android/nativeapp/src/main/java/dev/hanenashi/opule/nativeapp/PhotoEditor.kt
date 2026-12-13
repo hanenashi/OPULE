@@ -34,18 +34,18 @@ import kotlinx.coroutines.withContext
 
 @OptIn(ExperimentalLayoutApi::class, ExperimentalMaterial3Api::class)
 @Composable
-internal fun JpegEditor(photo: QueuedPhoto, close: () -> Unit, apply: (JpegEdit?) -> Unit) {
-    val initial = photo.edit ?: JpegEdit()
+internal fun PhotoEditor(photo: QueuedPhoto, close: () -> Unit, apply: (ImageEdit?) -> Unit) {
+    val initial = photo.edit ?: ImageEdit(format = requireNotNull(photo.media.format))
     var crop by remember(photo) { mutableStateOf(initial.crop) }
     var format by remember(photo) { mutableStateOf(initial.format) }
     var quality by remember(photo) { mutableIntStateOf(initial.quality) }
     var custom by remember(photo) { mutableStateOf(initial.maxEdge.toString()) }
-    var preview by remember(photo) { mutableStateOf<JpegPreview?>(null) }
+    var preview by remember(photo) { mutableStateOf<ImagePreview?>(null) }
     var previewFailed by remember(photo) { mutableStateOf(false) }
     LaunchedEffect(photo.original) {
         preview = withContext(Dispatchers.IO) {
             try {
-                loadJpegPreview(photo.original)
+                loadImagePreview(photo.original)
             } catch (_: IOException) {
                 null
             } catch (_: IllegalArgumentException) {
@@ -67,7 +67,7 @@ internal fun JpegEditor(photo: QueuedPhoto, close: () -> Unit, apply: (JpegEdit?
                     ) {
                         TextButton(onClick = close) { Text("Zrušit") }
                         val edge = custom.toIntOrNull()?.takeIf { it in resizeRange }
-                        Button(onClick = { edge?.let { apply(JpegEdit(it, quality, crop, format)) } },
+                        Button(onClick = { edge?.let { apply(ImageEdit(it, quality, crop, format)) } },
                             enabled = edge != null && preview != null) { Text("Použít") }
                     }
                 }
@@ -82,7 +82,7 @@ internal fun JpegEditor(photo: QueuedPhoto, close: () -> Unit, apply: (JpegEdit?
                     val source = preview
                     if (source == null) {
                         Box(Modifier.fillMaxWidth().height(previewHeight), contentAlignment = Alignment.Center) {
-                            if (previewFailed) Text("Náhled JPEG se nepodařilo načíst.")
+                            if (previewFailed) Text("Náhled se nepodařilo načíst.")
                             else CircularProgressIndicator()
                         }
                     } else {
@@ -112,6 +112,9 @@ internal fun JpegEditor(photo: QueuedPhoto, close: () -> Unit, apply: (JpegEdit?
                             FilterChip(selected = format == output, onClick = { format = output },
                                 label = { Text(output.label) })
                         }
+                    }
+                    if (format == ImageOutput.JPEG && photo.media != ImageSource.JPEG) {
+                        Text("Průhledné části budou bílé.", style = MaterialTheme.typography.bodySmall)
                     }
                     if (format != ImageOutput.PNG) {
                         Text("Kvalita ${format.label} · $quality %")
@@ -168,7 +171,7 @@ private fun moveCrop(frame: CropFrame, handle: CropDrag, dx: Float, dy: Float): 
 }
 
 @Composable
-private fun CropPreview(source: JpegPreview, crop: CropFrame, update: (CropFrame) -> Unit, modifier: Modifier) {
+private fun CropPreview(source: ImagePreview, crop: CropFrame, update: (CropFrame) -> Unit, modifier: Modifier) {
     val bitmap = source.bitmap
     val image = remember(bitmap) { bitmap.asImageBitmap() }
     val current by rememberUpdatedState(crop)

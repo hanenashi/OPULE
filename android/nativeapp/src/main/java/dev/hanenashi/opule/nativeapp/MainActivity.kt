@@ -52,7 +52,9 @@ class MainActivity : ComponentActivity() {
         super.onCreate(savedInstanceState)
         enableEdgeToEdge()
         session = OpuSession(this)
-        workspace = UploadWorkspace(this)
+        workspace = UploadWorkspace(this) {
+            if (session.state != GalleryState.SigningIn) session.refresh()
+        }
         receiveShare(intent)
         setContent {
             val dark = isSystemInDarkTheme()
@@ -156,7 +158,10 @@ private fun GalleryScreen(
                 update = { session.webView.visibility = if (signingIn) View.VISIBLE else View.INVISIBLE },
             )
             if (uploadTab && !signingIn) {
-                UploadScreen(workspace, pick, session::signIn, ::gallery, copyLinks, shareLinks)
+                UploadScreen(
+                    workspace, pick, session::signIn, ::gallery, copyLinks, shareLinks,
+                    (state as? GalleryState.Ready)?.files.orEmpty(), openInBrowser,
+                )
                 return@Box
             }
             when (state) {
