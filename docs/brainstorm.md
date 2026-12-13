@@ -247,3 +247,182 @@ Native implementation plan, owner authorized 2026-12-14 JST:
    ordered selection, with clipboard and Android sharing using native templates.
    Category filters, ZIP saving, account settings, moves and deletion remain
    follow-up work.
+
+## 07 — Native OPULEApp roadmap: polish, parity, integration
+
+Owner direction, 2026-12-14 JST: preview.6 works well on Pixel, but the native
+UI looks bland and the crop handles are too small. The owner agrees with the
+proposed native GUI roadmap and wants it applied to the app only, merging
+relevant earlier brainstorming rather than reinventing the product.
+
+### Scope and baseline
+
+- Target only `android/nativeapp` (OPULEApp, Kotlin/Compose, package
+  `dev.hanenashi.opule.nativeapp`), starting from 0.1.0-preview.6.
+- Freeze the public Chromium extension 0.1.18, Firefox distribution work,
+  GeckoView and System WebView wrapper experiments. Earlier sections remain
+  useful historical references, not instructions to change those targets.
+- Keep the native OPU session/transport, shared parser/upload contract and
+  tested image-preparation pipeline intact. If a genuine shared-adapter bug
+  needs a change, isolate and document it and run the extension regressions;
+  do not change the public extension package or version.
+- The owner approved the visual-polish direction. The individual design values,
+  ordering and later parity/integration milestones below are proposed details,
+  to be validated progressively. This is not blanket authorization for new
+  destructive server operations, publication or changes to other repositories.
+
+### Phase N1 — Visual foundation and crop ergonomics (NUI01, NUI08–11)
+
+Start here. The owner explicitly identified undersized crop handles. Treat
+usability as a prerequisite to cosmetic polish, and keep the current
+non-destructive crop/export semantics and native orientation mapping.
+
+- NUI01: Establish reusable Compose color, typography, spacing, shape and
+  icon tokens. Proposed dark palette: background #101010, panels #1D1D1D,
+  controls #303030, accent #FF963E, text #E8E8E8. Remove the visually unrelated
+  purple-grey default controls. Use orange primarily for active states and
+  affirmative actions, red for destructive actions, and readable neutral
+  controls elsewhere. Check contrast, disabled states and light/system support
+  when introduced. Reuse the existing devil artwork rather than invent branding.
+- NUI08: Replace tiny crop dots with visible L-shaped corners and add
+  middle-edge handles. Use approximately 44–48 dp effective hit targets
+  independent of the rendered stroke; allow hitting handles on image bounds
+  and avoid clipping or ambiguous overlapping targets on tiny crops. Prioritize
+  corners/edges consistently over moving the crop; allow free movement within
+  source bounds and keep the current aspect-preset semantics.
+- NUI09: Rule-of-thirds overlay, dimming outside the crop, live crop dimensions
+  in correctly oriented source pixels. Keep the image dominant and the active
+  crop readable. Verify preview coordinates against actual exported pixels.
+- NUI10: Collapsible output panel for longest-edge size, format and quality.
+  Preserve clear Apply/Cancel controls, original restore, presets, transparent
+  output, animation protection and the current queue limits. Do not reset
+  crop state when collapsing or rotating the device.
+- NUI11: Modest transitions and optional subtle haptics; respect Android
+  accessibility/reduced-motion settings. Do not make animations a dependency
+  of correctness or add feedback on every tiny drag.
+
+### Phase N2 — Gallery and native navigation (NUI02–04 + M/S ideas)
+
+- NUI02: Compact brand/header with the existing devil mark, useful About and
+  settings entry points, and simple Gallery/Upload/Settings navigation.
+  A bottom navigation arrangement with prominent upload is a candidate,
+  not a requirement to copy the extension header. Keep original OPU access,
+  refresh and Back behavior available. Avoid duplicated top and bottom actions.
+- NUI03: Hide generated filenames under every thumbnail by default; expose
+  name, file type, dimensions/size when known and original URL in details.
+  Keep type placeholders for files with no usable thumbnail. Investigate
+  failed image loading (the owner screenshot includes a JPG placeholder)
+  without assuming the source file is broken. Make photos visually dominant.
+- NUI04: Bring over S03/S05/S06/S07: local thumbnail density (e.g. 2–5 columns
+  in portrait, adaptive landscape), crop/fit option and persistent preferences.
+  Light/dark/system theme with black-orange dark identity. Original-ratio
+  grid (S04) is optional later; do not compromise selection ordering.
+- Port lessons from M01–M08: compact selection toolbar, readable full-width
+  format/category controls, no wasted landscape height. If a loupe or type
+  badge is introduced, scale its visible size with tile density while preserving
+  touch targets. Retain numbered selection, long-press ranges, explicit paging,
+  current selection order and error recovery.
+- Add a native full-screen viewer/details surface as the next bounded gallery
+  usability slice after navigation; preserve browser-open fallback. Swipe/zoom
+  and metadata are candidates. No automatic navigation on selected tile taps.
+- Add a local Settings section for density, fit, appearance and JPEG intake
+  preferences, distinct from future server-side OPU account settings.
+
+### Phase N3 — Upload workspace and results (NUI05–07 + U ideas)
+
+- NUI05: Larger thumbnails and compact, consistent file cards showing readable
+  filename, type, dimensions when known and actual staged size. Expose Edit,
+  restore and remove directly with accessible labels rather than hiding routine
+  work in a three-dot menu. Keep unsupported/animated files out of edit controls.
+  A shared Edit entry can open crop/resize/format; do not add a rotation feature
+  merely because a concept sketch contained a rotation glyph.
+- NUI06: Drag handles for queue reordering with the existing arrows or an
+  accessible alternative retained. Preserve item identity, multipart order
+  and edits. Keep add/clear actions available and a fixed upload action/total
+  in thumb reach; verify short landscape and keyboard/inset behavior.
+- NUI07: Separate confirmed results from the new staging queue, using a
+  dedicated screen or sheet. Prior results may remain accessible but must not
+  be mistaken for the current batch (owner screenshot shows one prior receipt
+  below three newly staged files). Preserve uncertain/partial batch handling:
+  never silently discard or resubmit a batch with an unknown server outcome.
+- Port U07/U10 and preview.12 browser lessons: confirmed thumbnails, individual
+  and batch copy/share, temporary link-format override, reorder results before
+  copying, saved defaults unaffected by a temporary override. Use the existing
+  native OPU templates and structured confirmed receipts; do not fabricate links.
+  Readable actual remote file sizes are a later read-only enhancement.
+- Revisit U02/U03/U08/U09 and A04/A05 in native terms: simple quick path for
+  chooser/share intake versus advanced edit workspace, remembered local
+  defaults, optional launcher quick-upload shortcut. Existing Android share
+  intake is already implemented. Incoming external content must be staged or
+  explicitly approved for upload, never silently submitted. Preserve a separate
+  advanced draft when a quick request runs. Batch output presets, rotation,
+  captions and expanded static-image intake are later candidates, not initial
+  GUI-polish tasks.
+
+### Phase N4 — Everyday gallery parity and native account controls
+
+After owner feedback on N1–N3, bring over the useful remaining browser
+extension features in separately bounded slices. The existing native parser
+and opuguts evidence are the authority, not the browser UI.
+
+- Native category filtering, page-size and other read-only account information;
+  follow actual page links and preserve predictable selection semantics.
+- Native category Move, confirmed Delete and ZIP saving through Android's
+  user-selected destination. Explicit action, exact selected IDs, safe
+  confirmation, no competing form fields, correct readback, and no automatic
+  retry after ambiguous responses. Distinguish local queue removal from
+  permanent server deletion. Existing synthetic-upload cleanup authorization
+  does not authorize deleting the owner's pre-existing files.
+- Native settings integration (S02/S08): separate local app preferences from
+  account settings; load real supported values, save explicitly, validate
+  fresh baseline and preserve unrelated fields. Keep original OPU escape.
+- Gallery thumbnail caching/performance, larger-file memory behavior and
+  session/draft recovery are candidates for targeted reliability work.
+  Do not increase 12-image/48 MiB caps without measurements and tests.
+
+### Phase N5 — OPULE as reusable uploader / picker (Okoun integration)
+
+Carry forward the owner's earlier idea: OPULE owns gallery, processing,
+upload and confirmed receipts; a small client-side injector owns composer
+format detection, markup and cursor insertion. No duplicate image editor,
+new public server, or credentials exposed to another app.
+
+For the native app, consider an explicit Android activity request/result
+contract with version and request ID. Candidate operations: pick existing
+gallery links, quick upload, edit then upload, cancel. Return only ordered,
+validated confirmed OPU URLs and supported optional metadata (thumbnail,
+media type), plus explicit success/partial/uncertain/cancel status. Never
+return local paths, cookie values or unconfirmed URLs. Validate incoming
+content URIs, MIME, bounds, caller/return routing and user approval; isolate
+drafts and handle cancellation/process death without double submission.
+Reuse the existing share sheet as a fallback. Start with a synthetic caller
+harness. The eventual Kiwoun or other Okoun adapter must preserve the original
+draft and current cursor, support its real HTML/Markdown/Radeox format and
+never automatically submit a post. No Kiwoun/OPUc code changes are part of this
+app-only roadmap; external integration requires separately agreed scope.
+Browser bridge work remains deferred.
+
+### Phase N6 — Stabilize and distribute
+
+Regression and real Pixel feedback, signed APK update continuity, Czech
+native-app guide and release packaging after owner approval. Keep browser
+manual and public downloads intact until explicitly authorized. Tags/search/
+collections and optional metadata sync (section 04) remain later discussion.
+No requirement to make all three Android implementations feature-identical.
+
+### Verification and sequencing
+
+Work in small integrated passes, starting with N1; continue through UI
+navigation/gallery and upload ergonomics only after meaningful checks.
+Use the validated Tokebako workflow with primary integration ownership.
+Keep implementation status separate from planned work. Test 320–400 dp
+portrait, short landscape, rotation, system insets, font scaling, TalkBack
+labels, selection and crop hit testing on Teneichan. Capture before/after
+synthetic screenshots, not private gallery data. Verify actual crop bounds
+and exported bytes, EXIF orientation, transparency and animation passthrough,
+upload receipt order, uncertain-response guard, persistent login and settings.
+Run native lint/build/instrumentation and existing shared regression tests.
+Keep the same native app ID and signing key for upgrades. No changes to public
+packages or other modules by default. Record actual tests and gaps in handoff
+and native usage docs; do not claim work complete based on this roadmap.
+
