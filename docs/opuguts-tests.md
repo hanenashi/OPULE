@@ -160,3 +160,17 @@ not claimed to have passed. OPULE implementation and README remain deferred.
 - Live follow-up: choose a small synthetic file through OPULE on a signed-in
   browser, verify the returned link and corresponding gallery item, and
   record any native differences. No live filename or receipt is recorded here.
+
+## OPULEApp native Android upload, 2026-12-14 JST
+
+- Pixel 10a on Android 17. The native Android picker staged a 174 × 108 PNG
+  (1,169 bytes) and 222 × 126 JPEG (6,198 bytes). The app submitted one
+  authenticated multipart batch using the existing OPU form and its
+  `sizep=0` and `outputf=auto` options. Each public GET matched its input
+  bytes, type and decoded dimensions.
+- Matched both receipt URLs to unique IDs in the fresh gallery and submitted
+  only those two IDs through OPU's batch-delete form. A second gallery read
+  confirmed both were gone.
+- Scripted handoff tests verified order, preserved original files, partial
+  receipts and refusal to submit a truncated staged file. The live test
+  covered a successful batch.

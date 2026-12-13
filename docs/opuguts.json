@@ -195,6 +195,12 @@
       "verifiedBy": ["HTTP MIME", "decoded dimensions", "SHA-256"],
       "byteIdenticalSamples": { "jpeg": [83, 57], "png": [103, 69], "webp": [121, 81] }
     },
+    "nativeAndroidBatchReadback": {
+      "observedDateJST": "2026-12-14",
+      "nativeOptions": { "sizep": "0", "outputf": "auto" },
+      "byteIdenticalSamples": { "jpeg": [222, 126], "png": [174, 108] },
+      "receiptMatchedGalleryRemovalConfirmed": true
+    },
     "resizedAnimatedGIF": {
       "requestedWidth": 640,
       "actualSize": [

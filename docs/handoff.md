@@ -762,3 +762,23 @@ README stay deferred. Do not automatically begin another feature.
 - Only the first page is shown. The preview has no native viewer or account
   mutations. The next planned slice is Android share/picker intake and a
   synthetic upload handoff with explicit submission and a confirmed receipt.
+
+## Native OPULEApp upload preview.2, 2026-12-14 JST
+
+- The owner authorized continuing through several native milestones and
+  creating and removing new synthetic OPU test uploads. Implemented image
+  picker and Android share intake, private staging with previews/sizes,
+  remove/clear, single explicit batch submission and confirmed link copy/share.
+- The app shares the OPU session across two private WebViews. Upload reuses
+  the repository's form and receipt logic. Native processing requests keep
+  size and auto format. Partial and uncertain outcomes hold the batch until
+  the user checks the gallery and discards it. There is no automatic retry.
+- Teneichan's document picker queued two synthetic images. The real batch
+  returned two links, both confirmed byte-identical. Exact receipt-matched
+  cleanup removed the two test entries. Also checked granted Android share
+  intents. See [Android workflow](android.md#native-upload-preview2) and
+  [native evidence](opuguts-tests.md#opuleapp-native-android-upload-2026-12-14-jst).
+- Android build, signature verification, lint, three device parser tests and
+  all 42 Node tests passed. The queue is session-scoped and uses a 12-image,
+  48 MiB combined cap. The next slice is local image preparation starting with
+  safe resizing of full-resolution photos.

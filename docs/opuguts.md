@@ -316,3 +316,11 @@ max sizes and large batches; processing timeouts/natural network failures;
 exhaustive filter combinations and cross-page selection; mobile behavior and
 deletion lifecycle. All deeper cases and pending procedures are tracked in the
 test matrix. Desktop Chrome and HTTP checks are not installed-mobile-extension tests.
+
+### Native Android upload evidence, 2026-12-14 JST
+
+A two-image batch through OPULEApp on Pixel used the authenticated form with
+`sizep=0` and `outputf=auto`. The served 174 × 108 PNG and 222 × 126 JPEG
+matched the original bytes. The two new items were matched exactly against
+the returned receipts and confirmed removed through the gallery form.
+See [the test matrix](opuguts-tests.md#opuleapp-native-android-upload-2026-12-14-jst).

@@ -1,6 +1,12 @@
 package dev.hanenashi.opule.nativeapp
 
 import android.content.ActivityNotFoundException
+import android.content.ClipData
+import android.content.ClipboardManager
+import androidx.activity.result.contract.ActivityResultContracts
+import androidx.compose.runtime.getValue
+import androidx.compose.runtime.mutableStateOf
+import androidx.compose.runtime.setValue
 import android.content.Intent
 import android.net.Uri
 import android.os.Bundle
@@ -36,11 +42,18 @@ import coil3.request.ImageRequest
 
 class MainActivity : ComponentActivity() {
     private lateinit var session: OpuSession
+    private lateinit var workspace: UploadWorkspace
+    private var uploadTab by mutableStateOf(false)
+    private val picker = registerForActivityResult(ActivityResultContracts.OpenMultipleDocuments()) { uris ->
+        workspace.add(uris)
+    }
 
     override fun onCreate(savedInstanceState: Bundle?) {
         super.onCreate(savedInstanceState)
         enableEdgeToEdge()
         session = OpuSession(this)
+        workspace = UploadWorkspace(this)
+        receiveShare(intent)
         setContent {
             val dark = isSystemInDarkTheme()
             val colors = if (dark) darkColorScheme(
@@ -55,13 +68,35 @@ class MainActivity : ComponentActivity() {
                 surfaceVariant = Color(0xFFF3E5D9),
             )
             MaterialTheme(colorScheme = colors) {
-                GalleryScreen(session, ::openInBrowser)
+                GalleryScreen(
+                    session, workspace, uploadTab, { uploadTab = it },
+                    ::openInBrowser, { picker.launch(arrayOf("image/*")) },
+                    { links -> getSystemService(ClipboardManager::class.java)
+                        .setPrimaryClip(ClipData.newPlainText("OPU", links)) },
+                    { links -> startActivity(Intent.createChooser(Intent(Intent.ACTION_SEND)
+                        .setType("text/plain").putExtra(Intent.EXTRA_TEXT, links), null)) },
+                )
             }
         }
         session.refresh()
     }
 
+    override fun onNewIntent(intent: Intent) {
+        super.onNewIntent(intent)
+        receiveShare(intent)
+    }
+
+    private fun receiveShare(intent: Intent) {
+        val uris = intent.sharedImages()
+        if (uris.isNotEmpty()) {
+            uploadTab = true
+            workspace.add(uris)
+            setIntent(Intent(this, MainActivity::class.java))
+        }
+    }
+
     override fun onDestroy() {
+        workspace.stop()
         session.stop()
         super.onDestroy()
     }
@@ -77,21 +112,39 @@ class MainActivity : ComponentActivity() {
 
 @OptIn(ExperimentalMaterial3Api::class)
 @Composable
-private fun GalleryScreen(session: OpuSession, openInBrowser: (String) -> Unit) {
+private fun GalleryScreen(
+    session: OpuSession,
+    workspace: UploadWorkspace,
+    uploadTab: Boolean,
+    selectUpload: (Boolean) -> Unit,
+    openInBrowser: (String) -> Unit,
+    pick: () -> Unit,
+    copyLinks: (String) -> Unit,
+    shareLinks: (String) -> Unit,
+) {
     val state = session.state
     val signingIn = state == GalleryState.SigningIn
-    BackHandler(signingIn, session::refresh)
+    fun gallery() {
+        selectUpload(false)
+        session.refresh()
+    }
+    BackHandler(signingIn || uploadTab, ::gallery)
     Scaffold(
         topBar = {
             TopAppBar(
-                title = { Text("OPULEApp", maxLines = 1) },
+                title = { Text(if (uploadTab && !signingIn) "Nahrávání" else "OPULEApp", maxLines = 1) },
                 actions = {
-                    if (signingIn || state is GalleryState.Ready) {
+                    if (signingIn || (!uploadTab && state is GalleryState.Ready)) {
                         TextButton(onClick = session::refresh) {
                             Text(if (signingIn) "Galerie" else "Obnovit")
                         }
                     }
-                    TextButton(onClick = { openInBrowser(GALLERY_URL) }) { Text("Původní OPU") }
+                    if (!signingIn) {
+                        TextButton(onClick = { if (uploadTab) gallery() else selectUpload(true) }) {
+                            Text(if (uploadTab) "Galerie" else "Nahrávání")
+                        }
+                        TextButton(onClick = { openInBrowser(GALLERY_URL) }) { Text("OPU") }
+                    }
                 },
             )
         },
@@ -102,6 +155,10 @@ private fun GalleryScreen(session: OpuSession, openInBrowser: (String) -> Unit) 
                 modifier = Modifier.matchParentSize(),
                 update = { session.webView.visibility = if (signingIn) View.VISIBLE else View.INVISIBLE },
             )
+            if (uploadTab && !signingIn) {
+                UploadScreen(workspace, pick, session::signIn, ::gallery, copyLinks, shareLinks)
+                return@Box
+            }
             when (state) {
                 GalleryState.Loading -> CircularProgressIndicator(
                     modifier = Modifier.align(Alignment.Center),

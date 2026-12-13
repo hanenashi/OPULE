@@ -234,9 +234,9 @@ Native implementation plan, owner authorized 2026-12-14 JST:
 1. Read-only preview. Use the original OPU sign-in and the private WebView
    session. Show the first gallery page in an adaptive Compose grid. Verify
    valid, empty, expired and unrecognized responses, plus reopening on Pixel.
-2. Prove upload file handoff with a synthetic image. Accept Android share and
-   picker URIs into an app-private queue. Verify explicit single submission
-   and receipt parsing before adding edits.
+2. Implemented in preview.2. Android share and picker URIs enter a private
+   queue. Upload is explicit and results show confirmed direct links. A
+   two-file Pixel test verified byte-identical downloads and exact cleanup.
 3. Add native preview, crop and resize with large JPEG, rotation, alpha and
    animation checks. Share confirmed links from the result queue.
 4. Use device feedback to prioritize gallery paging, selection and batch actions.

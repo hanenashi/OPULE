@@ -13,7 +13,7 @@ internal const val LOGIN_URL = "${OPU}?page=prihlaseni"
 internal fun isOpu(uri: Uri): Boolean =
     uri.scheme == "https" && uri.encodedAuthority == "opu.peklo.biz"
 
-private fun opuFile(raw: String): String? = raw.takeIf {
+internal fun opuFile(raw: String): String? = raw.takeIf {
     val uri = Uri.parse(it)
     isOpu(uri) && uri.encodedPath?.startsWith("/p/") == true
 }

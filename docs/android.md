@@ -94,7 +94,7 @@ The debug APK is at `android/nativeapp/build/outputs/apk/debug/nativeapp-debug.a
 On the launcher, open **OPULEApp**. The app opens the original OPU sign-in when
 you tap **Přihlásit se**. Use OPU's **Přihlásit trvale?** setting if you want
 persistent sign-in. In the gallery, **Obnovit** reloads the first page. Tap a file
-to open it in the browser. **Původní OPU** opens the original gallery in the browser,
+to open it in the browser. **OPU** opens the original gallery in the browser,
 which has its own sign-in.
 
 The adaptive Compose grid shows one page. The app's private WebView keeps the
@@ -121,3 +121,25 @@ not been measured.
 
 The debug APK is about 13 MiB. APK signature verification, Android lint, three
 on-device parser tests, and all 40 extension regression tests passed.
+
+### Native upload, preview.2
+
+Open **Nahrávání → Přidat fotky**, or share images to **OPULEApp** from Android.
+The queue shows local previews and sizes. Remove files individually or clear
+the queue before tapping **Nahrát**. **Kopírovat** and **Sdílet** send confirmed
+direct links from the results. If OPU confirms only part of a batch or the
+response is lost, check the gallery before discarding that batch and starting
+another.
+
+The preview accepts up to 12 images and 48 MiB per batch. The app streams
+picker/share URIs into its private cache and preserves the originals' bytes.
+A dedicated WebView serves the staged files to the shared upload helper on a
+randomized local path. It reuses the OPU cookie jar and requests native
+`Keep size` and `Auto`. The queue is scoped to the running app session. Crop,
+resize and a native gallery deletion interface are future work.
+
+On Teneichan, Android's multi-select document picker imported a PNG and JPEG.
+A single explicit upload returned two links. Both public files matched the
+inputs byte-for-byte. Decoded dimensions were 174 × 108 and 222 × 126.
+The test entries were removed using their exact receipt matches. Android share
+intents with granted MediaStore URIs were also exercised.
