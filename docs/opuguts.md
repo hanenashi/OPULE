@@ -324,3 +324,9 @@ A two-image batch through OPULEApp on Pixel used the authenticated form with
 matched the original bytes. The two new items were matched exactly against
 the returned receipts and confirmed removed through the gallery form.
 See [the test matrix](opuguts-tests.md#opuleapp-native-android-upload-2026-12-14-jst).
+
+A follow-up native Android batch placed a transparent PNG ahead of a
+locally resized JPEG. The receipt order matched submission. With the same
+keep/auto options, both downloads were byte-identical to the submitted files.
+The JPEG was 1600 × 1068 and the PNG retained RGBA. See
+[prepared batch evidence](opuguts-tests.md#opuleapp-prepared-android-batch-2026-12-14-jst).

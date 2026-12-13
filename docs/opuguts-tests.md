@@ -174,3 +174,14 @@ not claimed to have passed. OPULE implementation and README remain deferred.
 - Scripted handoff tests verified order, preserved original files, partial
   receipts and refusal to submit a truncated staged file. The live test
   covered a successful batch.
+
+## OPULEApp prepared Android batch, 2026-12-14 JST
+
+- Shared a synthetic 7360 × 4912 JPEG and a transparent PNG on Pixel 10a.
+  The 1600 × 1068 JPEG derivative and original 174 × 108 RGBA PNG were
+  queued locally. Moved the PNG to the first position and submitted one batch
+  with `sizep=0` and `outputf=auto`.
+- Confirmed PNG, then JPEG receipt order. Downloaded both files. The PNG kept
+  RGBA and matched the 394-byte input. The JPEG matched the locally encoded
+  85,421-byte derivative. Removed both items by exact-match gallery IDs and
+  verified their absence on a fresh gallery read.

@@ -201,6 +201,13 @@
       "byteIdenticalSamples": { "jpeg": [222, 126], "png": [174, 108] },
       "receiptMatchedGalleryRemovalConfirmed": true
     },
+    "nativeAndroidPreparedBatchReadback": {
+      "observedDateJST": "2026-12-14",
+      "nativeOptions": { "sizep": "0", "outputf": "auto" },
+      "receiptOrder": ["png", "jpeg"],
+      "byteIdenticalSamples": { "preparedJpeg": [1600, 1068], "rgbaPng": [174, 108] },
+      "receiptMatchedGalleryRemovalConfirmed": true
+    },
     "resizedAnimatedGIF": {
       "requestedWidth": 640,
       "actualSize": [

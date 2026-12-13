@@ -782,3 +782,22 @@ README stay deferred. Do not automatically begin another feature.
   all 42 Node tests passed. The queue is session-scoped and uses a 12-image,
   48 MiB combined cap. The next slice is local image preparation starting with
   safe resizing of full-resolution photos.
+
+## Native OPULEApp JPEG preparation, preview.3, 2026-12-14 JST
+
+- Added a remembered JPEG longest-edge setting, off by default, for both share
+  and picker intake. Staging decodes JPEGs directly to target dimensions
+  before queueing. A JPEG can be resized again or restored from its cached
+  original. The queue's arrow controls change multipart submission order.
+- Android 9 or newer is required for editing. The resized version is JPEG
+  quality 90 in sRGB. Other formats pass through, and originals are retained
+  within the running session. See [native Android usage](android.md#jpeg-preparation-and-queue-order-preview3).
+- Teneichan shared a synthetic 7360 × 4912 JPEG. It entered at 2048 × 1367,
+  restored byte-for-byte, then regenerated at 1600 × 1068. The second file
+  was a transparent PNG. Moved it ahead of the JPEG, submitted once, and
+  verified receipt order and byte-identical readback of the resized JPEG and
+  unchanged RGBA PNG. Confirmed deletion of the two receipt-matched test items.
+  Five Pixel instrumentation tests covered parsing and preparation, including
+  EXIF rotation and no upscale. Android lint and all 42 Node tests passed.
+- Next is the native crop preview and crop state. Output format controls and
+  animation checks can follow.

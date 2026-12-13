@@ -12,6 +12,7 @@ import kotlinx.coroutines.ensureActive
 
 internal const val MAX_UPLOAD_BYTES = 48L * 1024 * 1024
 internal const val MAX_UPLOAD_FILES = 12
+internal const val MAX_ORIGINAL_BYTES = 96L * 1024 * 1024
 
 private val formats = mapOf(
     "jpg" to "image/jpeg", "jpeg" to "image/jpeg", "png" to "image/png",
@@ -19,7 +20,22 @@ private val formats = mapOf(
 )
 private val extensions = formats.entries.associate { (extension, type) -> type to extension }
 
-internal data class QueuedPhoto(val file: File, val name: String, val mime: String, val bytes: Long)
+internal data class QueuedPhoto(
+    val original: File,
+    val name: String,
+    val mime: String,
+    val originalBytes: Long,
+    val prepared: PreparedJpeg? = null,
+) {
+    val file: File get() = prepared?.file ?: original
+    val bytes: Long get() = prepared?.bytes ?: originalBytes
+    val canResize: Boolean get() = jpegResizeAvailable && mime == "image/jpeg"
+
+    fun delete() {
+        prepared?.file?.delete()
+        original.delete()
+    }
+}
 
 @Suppress("DEPRECATION")
 internal fun Intent.sharedImages(): List<Uri> {

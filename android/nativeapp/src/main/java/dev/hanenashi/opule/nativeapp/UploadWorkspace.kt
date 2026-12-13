@@ -4,11 +4,18 @@ import android.content.Context
 import android.net.Uri
 import android.text.format.Formatter
 import androidx.compose.foundation.layout.*
+import androidx.compose.foundation.rememberScrollState
+import androidx.compose.foundation.verticalScroll
 import androidx.compose.foundation.lazy.LazyColumn
 import androidx.compose.foundation.lazy.items
+import androidx.compose.foundation.lazy.itemsIndexed
 import androidx.compose.material3.*
 import androidx.compose.runtime.*
 import androidx.compose.ui.Alignment
+import androidx.compose.ui.semantics.contentDescription
+import androidx.compose.ui.semantics.semantics
+import androidx.compose.foundation.text.KeyboardOptions
+import androidx.compose.ui.text.input.KeyboardType
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.text.style.TextOverflow
@@ -30,6 +37,9 @@ internal class UploadWorkspace(private val context: Context) {
     private val scope = CoroutineScope(Dispatchers.Main.immediate + SupervisorJob())
     private val importer = Mutex()
     private val uploader = NativeUploader(context)
+    private val preferences = context.getSharedPreferences("upload", Context.MODE_PRIVATE)
+    var importEdge by mutableStateOf(preferences.getInt("jpegMaxEdge", 0))
+        private set
     var photos by mutableStateOf<List<QueuedPhoto>>(emptyList())
         private set
     var imports by mutableIntStateOf(0)
@@ -48,12 +58,19 @@ internal class UploadWorkspace(private val context: Context) {
 
     val editable get() = !busy && imports == 0 && outcome?.uncertain != true
 
+    fun setImportEdge(edge: Int?) {
+        if (!editable) return
+        importEdge = edge ?: 0
+        preferences.edit().putInt("jpegMaxEdge", importEdge).apply()
+    }
+
     fun add(uris: List<Uri>) {
         if (uris.isEmpty()) return
         if (busy || outcome?.uncertain == true) {
             notice = "Nové fotky zatím nelze přidat. Nejdřív uzavřete aktuální dávku."
             return
         }
+        val edge = importEdge.takeIf { jpegResizeAvailable && it in resizeRange }
         imports++
         scope.launch {
             try {
@@ -61,21 +78,12 @@ internal class UploadWorkspace(private val context: Context) {
                     val originalCount = photos.size
                     for (uri in uris.take(MAX_UPLOAD_FILES - photos.size)) {
                         val available = MAX_UPLOAD_BYTES - photos.sumOf { it.bytes }
-                        val photo = withContext(Dispatchers.IO) {
-                            try {
-                                stagePhoto(context.contentResolver, uri, directory, available)
-                            } catch (_: IOException) {
-                                null
-                            } catch (_: SecurityException) {
-                                null
-                            } catch (_: IllegalArgumentException) {
-                                null
-                            }
-                        }
+                        val originalSpace = MAX_ORIGINAL_BYTES - photos.sumOf { it.originalBytes }
+                        val photo = withContext(Dispatchers.IO) { importPhoto(uri, edge, available, originalSpace) }
                         if (photo != null) photos = photos + photo
                     }
                     val skipped = uris.size - (photos.size - originalCount)
-                    notice = if (skipped > 0) "Některé soubory nelze přidat. Limit je 12 obrázků a celkem 48 MiB." else ""
+                    notice = if (skipped > 0) "Přeskočené soubory: $skipped. Ověřte formát, velikost a limit dávky." else ""
                 }
             } finally {
                 imports--
@@ -83,10 +91,77 @@ internal class UploadWorkspace(private val context: Context) {
         }
     }
 
+    private suspend fun importPhoto(uri: Uri, edge: Int?, available: Long, originalSpace: Long): QueuedPhoto? {
+        return try {
+            val copyLimit = if (edge == null) minOf(available, originalSpace) else originalSpace
+            val original = stagePhoto(context.contentResolver, uri, directory, copyLimit) ?: return null
+            var kept = false
+            var candidate = original
+            try {
+                if (edge != null && original.canResize) {
+                    candidate = original.copy(prepared = prepareJpeg(original.original, edge))
+                }
+                if (candidate.bytes > available) return null
+                kept = true
+                candidate
+            } finally {
+                if (!kept) candidate.delete()
+            }
+        } catch (_: IOException) {
+            null
+        } catch (_: SecurityException) {
+            null
+        } catch (_: IllegalArgumentException) {
+            null
+        }
+    }
+
+    fun resize(photo: QueuedPhoto, edge: Int?) {
+        if (!editable || !photo.canResize || photo !in photos) return
+        imports++
+        val available = MAX_UPLOAD_BYTES - photos.sumOf { it.bytes } + photo.bytes
+        scope.launch {
+            try {
+                importer.withLock {
+                    val replacement = withContext(Dispatchers.IO) {
+                        try {
+                            val prepared = edge?.let { prepareJpeg(photo.original, it) }
+                            val result = photo.copy(prepared = prepared)
+                            if (result.bytes <= available) result else {
+                                prepared?.file?.delete()
+                                null
+                            }
+                        } catch (_: IOException) {
+                            null
+                        } catch (_: IllegalArgumentException) {
+                            null
+                        }
+                    }
+                    if (replacement != null) {
+                        photos = photos.map { if (it == photo) replacement else it }
+                        photo.prepared?.file?.delete()
+                        notice = ""
+                    } else {
+                        notice = "Změna se nepodařila. Soubor může být poškozený nebo se nevejde do dávky."
+                    }
+                }
+            } finally {
+                imports--
+            }
+        }
+    }
+
+    fun move(photo: QueuedPhoto, offset: Int) {
+        if (!editable) return
+        val index = photos.indexOf(photo)
+        if (index < 0 || index + offset !in photos.indices) return
+        photos = photos.toMutableList().apply { add(index + offset, removeAt(index)) }
+    }
+
     fun remove(photo: QueuedPhoto) {
         if (!editable) return
         photos = photos - photo
-        photo.file.delete()
+        photo.delete()
     }
 
     fun clear() {
@@ -116,7 +191,7 @@ internal class UploadWorkspace(private val context: Context) {
     }
 
     private fun discardFiles() {
-        photos.forEach { it.file.delete() }
+        photos.forEach(QueuedPhoto::delete)
         photos = emptyList()
     }
 }
@@ -130,8 +205,15 @@ internal fun UploadScreen(
     copyLinks: (String) -> Unit,
     shareLinks: (String) -> Unit,
 ) {
-    val context = LocalContext.current
     val result = workspace.outcome
+    var importDialog by remember { mutableStateOf(false) }
+    var editing by remember { mutableStateOf<QueuedPhoto?>(null) }
+    if (importDialog) ResizeDialog("Zmenšit JPEG při přidání", workspace.importEdge.takeIf { it > 0 },
+        "Vypnuto", { importDialog = false }, workspace::setImportEdge)
+    editing?.let { photo ->
+        ResizeDialog("Velikost JPEG", photo.prepared?.let { maxOf(it.width, it.height) },
+            "Obnovit originál", { editing = null }) { edge -> workspace.resize(photo, edge) }
+    }
     LazyColumn(
         modifier = Modifier.fillMaxSize(),
         contentPadding = PaddingValues(12.dp),
@@ -145,17 +227,16 @@ internal fun UploadScreen(
                 }
             }
         }
+        if (jpegResizeAvailable) item {
+            val current = workspace.importEdge.takeIf { it > 0 }?.let { "$it px" } ?: "vypnuto"
+            TextButton(onClick = { importDialog = true }, enabled = workspace.editable) {
+                Text("JPEG při přidání · $current")
+            }
+        }
         if (workspace.notice.isNotEmpty()) item { Text(workspace.notice) }
         if (workspace.imports > 0) item { LinearProgressIndicator(Modifier.fillMaxWidth()) }
-        items(workspace.photos, key = { it.file.name }) { photo ->
-            Row(verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.spacedBy(10.dp)) {
-                AsyncImage(model = photo.file, contentDescription = null, modifier = Modifier.size(48.dp))
-                Column(Modifier.weight(1f)) {
-                    Text(photo.name, maxLines = 1, overflow = TextOverflow.Ellipsis)
-                    Text(Formatter.formatShortFileSize(context, photo.bytes), style = MaterialTheme.typography.bodySmall)
-                }
-                TextButton(onClick = { workspace.remove(photo) }, enabled = workspace.editable) { Text("Odebrat") }
-            }
+        itemsIndexed(workspace.photos, key = { _, photo -> photo.original.name }) { index, photo ->
+            QueuedPhotoRow(photo, index, workspace) { editing = photo }
         }
         if (workspace.photos.isNotEmpty() && result?.uncertain != true) item {
             Button(onClick = workspace::upload, enabled = workspace.editable) {
@@ -186,4 +267,79 @@ internal fun UploadScreen(
             }
         }
     }
+}
+
+@Composable
+private fun QueuedPhotoRow(photo: QueuedPhoto, index: Int, workspace: UploadWorkspace, edit: () -> Unit) {
+    val context = LocalContext.current
+    var menu by remember { mutableStateOf(false) }
+    Row(verticalAlignment = Alignment.CenterVertically) {
+        AsyncImage(model = photo.file, contentDescription = null, modifier = Modifier.size(48.dp))
+        Column(Modifier.padding(start = 8.dp).weight(1f)) {
+            Text(photo.name, maxLines = 1, overflow = TextOverflow.Ellipsis)
+            val size = Formatter.formatShortFileSize(context, photo.bytes)
+            val dimensions = photo.prepared?.let { "${it.width} × ${it.height} px · " }.orEmpty()
+            Text(dimensions + size, style = MaterialTheme.typography.bodySmall)
+        }
+        if (workspace.photos.size > 1) {
+            IconButton(onClick = { workspace.move(photo, -1) }, enabled = workspace.editable && index > 0,
+                modifier = Modifier.semantics { contentDescription = "Posunout nahoru" }) { Text("↑") }
+            IconButton(onClick = { workspace.move(photo, 1) },
+                enabled = workspace.editable && index < workspace.photos.lastIndex,
+                modifier = Modifier.semantics { contentDescription = "Posunout dolů" }) { Text("↓") }
+        }
+        Box {
+            IconButton(onClick = { menu = true }, enabled = workspace.editable,
+                modifier = Modifier.semantics { contentDescription = "Možnosti fotky" }) { Text("⋮") }
+            DropdownMenu(expanded = menu, onDismissRequest = { menu = false }) {
+                if (photo.canResize) DropdownMenuItem(text = { Text("Velikost") }, onClick = {
+                    menu = false
+                    edit()
+                })
+                DropdownMenuItem(text = { Text("Odebrat") }, onClick = {
+                    menu = false
+                    workspace.remove(photo)
+                })
+            }
+        }
+    }
+}
+
+@OptIn(ExperimentalLayoutApi::class)
+@Composable
+private fun ResizeDialog(
+    title: String,
+    current: Int?,
+    originalLabel: String,
+    close: () -> Unit,
+    choose: (Int?) -> Unit,
+) {
+    var custom by remember { mutableStateOf(current?.toString().orEmpty()) }
+    val edge = custom.toIntOrNull()?.takeIf { it in resizeRange }
+    fun apply(value: Int?) {
+        close()
+        choose(value)
+    }
+    AlertDialog(
+        onDismissRequest = close,
+        title = { Text(title) },
+        text = {
+            Column(Modifier.verticalScroll(rememberScrollState())) {
+                Text("Maximum pro delší stranu. Menší fotky zůstanou stejné.")
+                FlowRow(horizontalArrangement = Arrangement.spacedBy(6.dp)) {
+                    for (preset in resizePresets) {
+                        FilterChip(selected = edge == preset, onClick = { custom = preset.toString() },
+                            label = { Text(preset.toString()) })
+                    }
+                }
+                OutlinedTextField(value = custom, onValueChange = {
+                    if (it.length <= 4 && it.all(Char::isDigit)) custom = it
+                }, label = { Text("256 až 4096 px") }, singleLine = true,
+                    keyboardOptions = KeyboardOptions(keyboardType = KeyboardType.Number))
+                TextButton(onClick = { apply(null) }) { Text(originalLabel) }
+            }
+        },
+        confirmButton = { Button(onClick = { apply(edge) }, enabled = edge != null) { Text("Použít") } },
+        dismissButton = { TextButton(onClick = close) { Text("Zrušit") } },
+    )
 }

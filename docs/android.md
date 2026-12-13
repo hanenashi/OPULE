@@ -143,3 +143,19 @@ A single explicit upload returned two links. Both public files matched the
 inputs byte-for-byte. Decoded dimensions were 174 × 108 and 222 × 126.
 The test entries were removed using their exact receipt matches. Android share
 intents with granted MediaStore URIs were also exercised.
+
+### JPEG preparation and queue order, preview.3
+
+Use **JPEG při přidání** to set a longest-edge limit for new JPEGs. The setting
+starts off and remembers your choice. Presets are 2048, 1600, 1280, 1024 and
+640 px. You can also enter a custom value from 256 to 4096 px. The reduction
+happens before the preview enters the queue, and applies to both Android
+sharing and the picker. In a queued JPEG's **⋮ → Velikost** menu, change the
+limit or tap **Obnovit originál**. The arrows change upload order.
+
+On Android 9 and newer, scaled decoding uses Android ImageDecoder and honors
+EXIF orientation. Reduced images are encoded as sRGB JPEG at quality 90.
+Smaller JPEGs and other file formats pass through byte-for-byte. Edits
+regenerate from the cached original. The 48 MiB upload cap still applies,
+with up to 96 MiB for retained originals. Restoring an original must fit
+the upload cap. [Android ImageDecoder](https://developer.android.com/reference/android/graphics/ImageDecoder)

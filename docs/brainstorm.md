@@ -237,7 +237,9 @@ Native implementation plan, owner authorized 2026-12-14 JST:
 2. Implemented in preview.2. Android share and picker URIs enter a private
    queue. Upload is explicit and results show confirmed direct links. A
    two-file Pixel test verified byte-identical downloads and exact cleanup.
-3. Add native preview, crop and resize with large JPEG, rotation, alpha and
-   animation checks. Share confirmed links from the result queue.
+3. Preview.3 adds JPEG resize before queueing, per-file resize and restore,
+   and queue reordering. It was tested with a 36 MP JPEG, an oriented JPEG
+   fixture, and an unchanged transparent PNG. Next add a native crop preview,
+   then work through output formats and animation checks.
 4. Use device feedback to prioritize gallery paging, selection and batch actions.
    ZIP saving, account settings, moves and deletion remain later slices.
