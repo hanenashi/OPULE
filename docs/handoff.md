@@ -912,3 +912,16 @@ README stay deferred. Do not automatically begin another feature.
   controls in the concept as new feature authorization.
 - Documentation only. No application code, version or package changes; no
   new builds or tests. N1 remains the next implementation slice.
+
+## Next extension tweak — desktop context menu, 2026-12-14 JST
+
+- Owner approved recording a custom gallery right-click menu for the next
+  browser-extension development pass. See [brainstorm.md section 08](brainstorm.md#08--next-browser-extension-tweak-desktop-gallery-context-menu-e01e07).
+- Candidate version 0.1.19: reuse existing viewer, copy-format, category move,
+  ZIP and confirmed deletion actions. Add opening originals in new tabs and
+  a middle-click shortcut. Selected target means the ordered selection;
+  unselected target means that file only. Preserve normal browser menu
+  outside the enhanced gallery and via Shift+right-click.
+- This is a separate extension backlog, not a change to the active native
+  N1–N6 roadmap. No implementation or public release authorized by this
+  documentation update. No code changed or tests run.
