@@ -426,3 +426,98 @@ Keep the same native app ID and signing key for upgrades. No changes to public
 packages or other modules by default. Record actual tests and gaps in handoff
 and native usage docs; do not claim work complete based on this roadmap.
 
+## 08 — Next browser-extension tweak: desktop gallery context menu (E01–E07)
+
+Owner direction, 2026-12-14 JST: the existing browser extension should offer
+OPULE actions on right-click, including deletion and opening originals in new
+tabs. Owner agreed to the proposed custom context menu and requested that it
+be recorded for the next extension tweak. Candidate version: 0.1.19, based on
+the current 0.1.18 extension. This is a separate backlog from native N1–N6;
+it does not interrupt native development or authorize immediate publication.
+
+### E01 — Custom menu within the enhanced gallery
+
+Intercept the desktop contextmenu event only on enhanced OPULE gallery
+thumbnails and empty gallery space. Render a compact menu in the existing
+Shadow DOM, using existing light/dark theme tokens, readable Czech labels,
+outline icons, subtle separators and a red destructive action. Suppress the
+browser menu only when the custom menu is actually handled. Native OPU,
+other pages, controls/text inputs and Shift+right-click retain normal browser
+behavior. No contextMenus permission needed for this approach. Do not
+interfere with touch long-press range selection.
+
+### E02 — Context target and selection rules
+
+- Right-click a selected thumbnail: target the entire ordered selection.
+- Right-click an unselected thumbnail: target that file alone; preserve any
+  previous selection instead of unexpectedly adding or deleting other files.
+- Right-click empty gallery space: offer Obnovit, Vybrat zobrazené and Nahrát
+  (select displayed files only, not unseen pages).
+- Show a clear target count and, for a single file, a recognizable identifier.
+  Keep the context target separate from the persistent selection where needed.
+  Revalidate exact IDs and availability before any action; do not silently
+  expand the target as selection or pagination changes.
+- Zrušit výběr clears the actual selection only when explicitly requested.
+  Dismissal or cancellation alone must not change it.
+
+### E03 — Menu commands and wiring
+
+Reuse existing gallery commands and native adapter; do not create a second
+implementation of OPU mutations or link formatting.
+
+- Zobrazit: existing viewer for the context targets, in selection order.
+- Otevřít na nové kartě / Otevřít na nových kartách: original file URLs.
+- Kopírovat odkazy: direct format submenu for URL, Markdown, HTML image and
+  HTML link using current native templates; preserve target order, existing
+  unsupported/stale output guards and clipboard feedback.
+- Přesunout do kategorie: category submenu or existing category panel, using
+  real native categories and exact context target IDs.
+- Stáhnout ZIP: existing batch downloader and error handling.
+- Smazat (count): existing confirmation dialog and native deletion safety.
+  Confirmation must describe the exact target, even if it differs from the
+  persistent selection. No POST on opening/dismissing the menu or canceling
+  confirmation; never automatically retry an ambiguous outcome.
+- Zrušit výběr: explicit selection clear where relevant.
+
+### E04 — Original files in new tabs
+
+Open validated original HTTPS OPU file URLs in background tabs where the
+browser permits; preserve target order, selection and originating tab.
+Investigate popup blocking with multiple URLs and actual desktop Chrome
+and Edge behavior. Prefer the smallest reliable mechanism. If necessary,
+a narrowly scoped extension background worker using tabs.create can handle
+explicit requests, validating the sender and allowed OPU URLs. Do not add
+broad host/tabs permissions unless a demonstrated API need warrants them.
+Never accept arbitrary navigation URLs or unsolicited page requests.
+Report any partial failure instead of silently losing files.
+
+### E05 — Middle-click shortcut
+
+Middle-click a thumbnail to open that original in a new tab without changing
+selection, opening the viewer or starting a drag. Preserve normal middle-click
+and autoscroll behavior elsewhere. Verify auxclick/pointer behavior rather
+than introducing a second conflicting selection gesture.
+
+### E06 — Menu ergonomics
+
+Anchor near the pointer, clamp within the viewport, flip submenus as needed,
+handle scrolling/resize, and close on outside click or Escape. Provide keyboard
+navigation, focus restoration, visible focus states, accessible labels and a
+keyboard context-menu route (Context Menu key / Shift+F10 where supported).
+No hover-only commands. Keep the existing toolbar as a complete alternative.
+Avoid duplicate event listeners after gallery refresh or native escape/return.
+
+### E07 — Verification and release boundary
+
+Test synthetic fixtures in desktop Chromium and installed extension builds:
+single/multiple/unselected targets, preserved ordering, clipboard formats,
+category move, ZIP, delete confirmation/cancel and exact submitted IDs,
+stale target handling, tab creation and middle-click, viewport edges,
+keyboard dismissal, native menu fallback and dark/light styling.
+Verify no regression in mobile touch selection, long-press range, toolbar,
+upload or settings. Run the existing Node and browser regression checks.
+No destructive testing on existing owner files. Keep both Android wrappers
+and native OPULEApp untouched; shared code changes should be regression-tested
+without rebuilding or publishing those apps. Update design/handoff with
+actual evidence when implemented. Await a bounded extension implementation
+instruction; public ZIP/website updates require separate approval.
