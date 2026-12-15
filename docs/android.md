@@ -1,6 +1,6 @@
 # OPULE on Android
 
-**OPULEApp 0.1.0-preview.7** is the current native Android build. The two
+**OPULEApp 0.1.0-preview.8** is the current native Android build. The two
 wrappers are earlier experiments with the browser extension. Each APK has
 its own application ID, storage and OPU sign-in.
 
@@ -124,8 +124,8 @@ An in-place update requires the same signing key. On Windows, use
 On the launcher, open **OPULEApp**. The app opens the original OPU sign-in when
 you tap **Přihlásit se**. Use OPU's **Přihlásit trvale?** setting if you want
 persistent sign-in. In the gallery, **Obnovit** reloads the first page. Tap a file
-to open it in the browser. **OPU** opens the original gallery in the browser,
-which has its own sign-in.
+to open its detail. **OPU** opens the original gallery in the browser, which
+has its own sign-in.
 
 The adaptive Compose grid starts on page one. Load more pages with
 **Další stránka**, then select and copy or share files in order. See
@@ -244,8 +244,8 @@ and the footer offers a retry.
 Tap **Vybrat** or hold a photo to start selecting. Then tap to toggle
 individual files, or hold a second file to select the range from the last
 selected file. Numbered badges show selection order. **Zrušit** and Android
-Back exit selection mode. A normal tap outside selection mode opens the
-original file in the browser.
+Back exit selection mode. A normal tap outside selection mode opens the native detail in
+preview.8. Its browser button opens the original file.
 
 **Kopírovat** and **Sdílet** offer URL, Markdown, HTML image, and HTML link.
 The text follows selection order. Markdown and HTML use OPU's configured
@@ -265,3 +265,20 @@ Tap **Výstup** to open the size, format and quality controls. The frame and
 settings stay in place when the panel closes or the phone rotates. Landscape
 puts the settings beside the image. **Použít** and **Zrušit** stay within reach.
 The app follows Android's light or dark appearance.
+
+### Gallery navigation and local settings, preview.8
+
+**Galerie**, **Nahrávání** and **Nastavení** share a tab strip. The OPULE mark
+opens About. **OPU** opens the original gallery in the browser, and
+**Obnovit** reloads the native gallery from the first page.
+
+The gallery shows photos without filenames under each tile. A normal tap
+opens the native detail with the filename and original URL. Use **Kopírovat
+URL** or **Otevřít v prohlížeči** from that screen. Long-press selection,
+ordered sharing and paging still use the gallery controls.
+
+Under **Nastavení**, choose the system, dark or light appearance, two to
+five portrait columns, and whether thumbnails fill their tiles or fit
+inside them. Landscape adapts the grid to the available width. The settings
+also link to the existing JPEG import limit. These preferences are stored
+on the device.

@@ -8,6 +8,10 @@ import androidx.compose.material3.Typography
 import androidx.compose.material3.darkColorScheme
 import androidx.compose.material3.lightColorScheme
 import androidx.compose.runtime.Composable
+import androidx.compose.runtime.SideEffect
+import androidx.compose.ui.platform.LocalView
+import androidx.core.view.WindowCompat
+import android.app.Activity
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
@@ -65,9 +69,24 @@ private val typography = Typography().let {
 }
 
 @Composable
-internal fun OpuleTheme(content: @Composable () -> Unit) {
+internal fun OpuleTheme(appearance: Appearance, content: @Composable () -> Unit) {
+    val dark = when (appearance) {
+        Appearance.SYSTEM -> isSystemInDarkTheme()
+        Appearance.DARK -> true
+        Appearance.LIGHT -> false
+    }
+    val view = LocalView.current
+    SideEffect {
+        val activity = view.context as? Activity
+        if (activity != null) {
+            WindowCompat.getInsetsController(activity.window, view).apply {
+                isAppearanceLightStatusBars = !dark
+                isAppearanceLightNavigationBars = !dark
+            }
+        }
+    }
     MaterialTheme(
-        colorScheme = if (isSystemInDarkTheme()) darkColors else lightColors,
+        colorScheme = if (dark) darkColors else lightColors,
         typography = typography,
         shapes = shapes,
         content = content,

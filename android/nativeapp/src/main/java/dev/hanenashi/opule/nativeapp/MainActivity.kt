@@ -20,15 +20,31 @@ import androidx.activity.enableEdgeToEdge
 import androidx.compose.foundation.layout.*
 import androidx.compose.material3.*
 import androidx.compose.runtime.Composable
+import androidx.compose.runtime.LaunchedEffect
+import androidx.compose.runtime.remember
+import androidx.compose.runtime.saveable.rememberSaveableStateHolder
+import androidx.compose.foundation.Image
+import androidx.compose.foundation.background
+import androidx.compose.foundation.selection.selectable
+import androidx.compose.foundation.selection.selectableGroup
+import androidx.compose.ui.platform.LocalContext
+import androidx.compose.ui.res.painterResource
+import androidx.compose.ui.semantics.Role
+import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.viewinterop.AndroidView
 
+private enum class Destination(val label: String) {
+    GALLERY("Galerie"), UPLOAD("Nahrávání"), SETTINGS("Nastavení"),
+}
+
 class MainActivity : ComponentActivity() {
     private lateinit var session: OpuSession
     private lateinit var workspace: UploadWorkspace
-    private var uploadTab by mutableStateOf(false)
+    private lateinit var preferences: NativePreferences
+    private var destination by mutableStateOf(Destination.GALLERY)
     private val picker = registerForActivityResult(ActivityResultContracts.OpenMultipleDocuments()) { uris ->
         workspace.add(uris)
     }
@@ -40,11 +56,12 @@ class MainActivity : ComponentActivity() {
         workspace = UploadWorkspace(this) {
             if (session.state != GalleryState.SigningIn) session.refresh()
         }
+        preferences = NativePreferences(this)
         receiveShare(intent)
         setContent {
-            OpuleTheme {
-                GalleryScreen(
-                    session, workspace, uploadTab, { uploadTab = it },
+            OpuleTheme(preferences.appearance) {
+                OpuleScreen(
+                    session, workspace, preferences, destination, { destination = it },
                     ::openInBrowser, { picker.launch(arrayOf("image/*")) },
                     { links -> getSystemService(ClipboardManager::class.java)
                         .setPrimaryClip(ClipData.newPlainText("OPU", links)) },
@@ -64,7 +81,7 @@ class MainActivity : ComponentActivity() {
     private fun receiveShare(intent: Intent) {
         val uris = intent.sharedImages()
         if (uris.isNotEmpty()) {
-            uploadTab = true
+            destination = Destination.UPLOAD
             workspace.add(uris)
             setIntent(Intent(this, MainActivity::class.java))
         }
@@ -87,11 +104,12 @@ class MainActivity : ComponentActivity() {
 
 @OptIn(ExperimentalMaterial3Api::class)
 @Composable
-private fun GalleryScreen(
+private fun OpuleScreen(
     session: OpuSession,
     workspace: UploadWorkspace,
-    uploadTab: Boolean,
-    selectUpload: (Boolean) -> Unit,
+    preferences: NativePreferences,
+    destination: Destination,
+    navigate: (Destination) -> Unit,
     openInBrowser: (String) -> Unit,
     pick: () -> Unit,
     copyLinks: (String) -> Unit,
@@ -99,29 +117,42 @@ private fun GalleryScreen(
 ) {
     val state = session.state
     val signingIn = state == GalleryState.SigningIn
-    fun gallery() {
-        selectUpload(false)
-        session.refresh()
+    val savedGallery = rememberSaveableStateHolder()
+    var about by remember { mutableStateOf(false) }
+    LaunchedEffect(state is GalleryState.Ready) {
+        if (state !is GalleryState.Ready) savedGallery.removeState("gallery")
     }
-    BackHandler(signingIn || uploadTab, ::gallery)
+
+    BackHandler(signingIn || destination != Destination.GALLERY) {
+        if (signingIn) session.refresh() else navigate(Destination.GALLERY)
+    }
     Scaffold(
         topBar = {
-            TopAppBar(
-                title = { Text(if (uploadTab && !signingIn) "Nahrávání" else "OPULEApp", maxLines = 1) },
-                actions = {
-                    if (signingIn || (!uploadTab && state is GalleryState.Ready)) {
-                        TextButton(onClick = session::refresh) {
-                            Text(if (signingIn) "Galerie" else "Obnovit")
+            Column {
+                TopAppBar(
+                    expandedHeight = 48.dp,
+                    title = {
+                        Text(if (signingIn) "Přihlášení k OPU" else "OPULEApp",
+                            maxLines = 1, overflow = TextOverflow.Ellipsis)
+                    },
+                    navigationIcon = {
+                        if (!signingIn) {
+                            IconButton(onClick = { about = true }) {
+                                Image(painterResource(R.drawable.opule), "O aplikaci", Modifier.size(28.dp))
+                            }
                         }
-                    }
-                    if (!signingIn) {
-                        TextButton(onClick = { if (uploadTab) gallery() else selectUpload(true) }) {
-                            Text(if (uploadTab) "Galerie" else "Nahrávání")
+                    },
+                    actions = {
+                        if (signingIn || (destination == Destination.GALLERY && state is GalleryState.Ready)) {
+                            TextButton(onClick = session::refresh) {
+                                Text(if (signingIn) "Zpět" else "Obnovit")
+                            }
                         }
-                        TextButton(onClick = { openInBrowser(GALLERY_URL) }) { Text("OPU") }
-                    }
-                },
-            )
+                        if (!signingIn) TextButton(onClick = { openInBrowser(GALLERY_URL) }) { Text("OPU") }
+                    },
+                )
+                if (!signingIn) NavigationTabs(destination, navigate)
+            }
         },
     ) { padding ->
         Box(Modifier.padding(padding).fillMaxSize().imePadding()) {
@@ -130,28 +161,62 @@ private fun GalleryScreen(
                 modifier = Modifier.matchParentSize(),
                 update = { session.webView.visibility = if (signingIn) View.VISIBLE else View.INVISIBLE },
             )
-            if (uploadTab && !signingIn) {
-                UploadScreen(
-                    workspace, pick, session::signIn, ::gallery, copyLinks, shareLinks,
-                    (state as? GalleryState.Ready)?.files.orEmpty(), openInBrowser,
+            if (signingIn) return@Box
+            when (destination) {
+                Destination.UPLOAD -> UploadScreen(
+                    workspace, pick, session::signIn, {
+                        navigate(Destination.GALLERY)
+                        session.refresh()
+                    }, copyLinks, shareLinks, (state as? GalleryState.Ready)?.files.orEmpty(), openInBrowser,
                 )
-                return@Box
-            }
-            when (state) {
-                GalleryState.Loading -> CircularProgressIndicator(
-                    modifier = Modifier.align(Alignment.Center),
-                )
-                GalleryState.SignInRequired -> GalleryMessage(
-                    "Přihlaste se na OPU a otevřete svou galerii.",
-                    "Přihlásit se",
-                    session::signIn,
-                )
-                GalleryState.SigningIn -> Unit
-                is GalleryState.Failed -> GalleryMessage(state.message, "Zkusit znovu", session::refresh)
-                is GalleryState.Ready -> {
-                    if (state.files.isEmpty()) GalleryMessage("Galerie je prázdná.")
-                    else NativeGallery(state, session::loadMore, openInBrowser, copyLinks, shareLinks)
+                Destination.SETTINGS -> SettingsScreen(preferences, workspace)
+                Destination.GALLERY -> when (state) {
+                    GalleryState.Loading -> CircularProgressIndicator(Modifier.align(Alignment.Center))
+                    GalleryState.SignInRequired -> GalleryMessage(
+                        "Přihlaste se na OPU a otevřete svou galerii.", "Přihlásit se", session::signIn,
+                    )
+                    GalleryState.SigningIn -> Unit
+                    is GalleryState.Failed -> GalleryMessage(state.message, "Zkusit znovu", session::refresh)
+                    is GalleryState.Ready -> if (state.files.isEmpty()) {
+                        GalleryMessage("Galerie je prázdná.")
+                    } else {
+                        savedGallery.SaveableStateProvider("gallery") {
+                            NativeGallery(state, preferences, session::loadMore, openInBrowser, copyLinks, shareLinks)
+                        }
+                    }
                 }
+            }
+        }
+    }
+    if (about) {
+        val context = LocalContext.current
+        val version = remember(context) { context.packageManager.getPackageInfo(context.packageName, 0).versionName }
+        AlertDialog(
+            onDismissRequest = { about = false },
+            title = { Text("OPULEApp") },
+            text = { Text("Verze $version · Galerie a nahrávání pro OPU") },
+            confirmButton = { TextButton(onClick = { about = false }) { Text("Zavřít") } },
+            dismissButton = {
+                TextButton(onClick = { openInBrowser("https://github.com/hanenashi/OPULE") }) { Text("GitHub") }
+            },
+        )
+    }
+}
+
+@Composable
+private fun NavigationTabs(selected: Destination, navigate: (Destination) -> Unit) {
+    Row(Modifier.fillMaxWidth().selectableGroup()) {
+        for (tab in Destination.entries) {
+            val active = tab == selected
+            Box(
+                Modifier.weight(1f).heightIn(min = 48.dp)
+                    .selectable(selected = active, role = Role.Tab, onClick = { navigate(tab) }),
+                contentAlignment = Alignment.Center,
+            ) {
+                Text(tab.label, color = if (active) MaterialTheme.colorScheme.primary else MaterialTheme.colorScheme.onSurfaceVariant,
+                    style = MaterialTheme.typography.labelLarge, maxLines = 1, overflow = TextOverflow.Ellipsis)
+                Box(Modifier.align(Alignment.BottomCenter).fillMaxWidth().height(2.dp)
+                    .background(if (active) MaterialTheme.colorScheme.primary else MaterialTheme.colorScheme.outlineVariant))
             }
         }
     }

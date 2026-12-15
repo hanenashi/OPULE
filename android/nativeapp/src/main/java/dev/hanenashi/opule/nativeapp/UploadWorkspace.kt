@@ -357,7 +357,7 @@ private fun QueuedPhotoRow(photo: QueuedPhoto, index: Int, workspace: UploadWork
 
 @OptIn(ExperimentalLayoutApi::class)
 @Composable
-private fun ResizeDialog(
+internal fun ResizeDialog(
     title: String,
     current: Int?,
     originalLabel: String,

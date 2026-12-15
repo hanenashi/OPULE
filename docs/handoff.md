@@ -6,11 +6,12 @@ Updated 2026-12-15 JST.
 
 - The public download is [Chromium extension 0.1.18](https://hanenashi.github.io/OPULE/downloads/opule-0.1.18.zip).
   The [illustrated manual](https://hanenashi.github.io/OPULE/prirucka/) covers the extension.
-- The active Android app is **OPULEApp 0.1.0-preview.7**, installed on Teneichan
-  and built from `:nativeapp`. Current features include queued uploads, photo
-  editing, gallery paging, ordered selection and link sharing. See
+- The current Android build is **OPULEApp 0.1.0-preview.8**, built from
+  `:nativeapp`. Preview.7 is the version last installed on Teneichan.
+  Current features include queued uploads, photo editing, gallery paging,
+  ordered selection, link sharing and local gallery settings. See
   [Android setup and usage](android.md#native-opuleapp-preview) and
-  [preview.7 verification](#native-crop-and-visual-foundation-preview7-2026-12-15-jst).
+  [preview.8 handoff](#native-gallery-navigation-and-settings-preview8-2026-12-15-jst).
 - The GeckoView and System WebView wrappers remain available as separate APK
   experiments. The [README](../README.md) introduces both current deliverables.
 
@@ -948,3 +949,14 @@ README stay deferred. Do not automatically begin another feature.
   signing and 42 Node tests passed.
 - TalkBack and physical crop gestures remain device follow-up. N2 is gallery
   navigation and local preferences. See [crop usage](android.md#crop-controls-and-appearance-preview7).
+
+## Native gallery navigation and settings, preview.8, 2026-12-15 JST
+
+- Added the compact branded header, Gallery/Upload/Settings tabs and About.
+  The gallery gives more space to photos, with filenames and original links
+  in a native detail screen. It retains selection, paging and link actions.
+- Added saved system/dark/light appearance, portrait density and thumbnail
+  fit preferences. Settings also exposes the existing JPEG intake limit.
+- Built the debug APK. The owner requested deferring tests until returning
+  home. Device verification and installation are pending for preview.8.
+  See [gallery and settings usage](android.md#gallery-navigation-and-local-settings-preview8).

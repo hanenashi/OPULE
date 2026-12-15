@@ -14,6 +14,10 @@ import androidx.compose.foundation.shape.CircleShape
 import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.material3.*
 import androidx.compose.runtime.*
+import androidx.compose.runtime.saveable.rememberSaveable
+import androidx.compose.ui.platform.LocalConfiguration
+import androidx.compose.ui.semantics.contentDescription
+import android.content.res.Configuration
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clip
@@ -22,7 +26,6 @@ import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.semantics.Role
 import androidx.compose.ui.semantics.semantics
 import androidx.compose.ui.semantics.stateDescription
-import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.unit.dp
 import coil3.compose.AsyncImage
 import coil3.request.CachePolicy
@@ -33,31 +36,36 @@ private enum class ExportAction(val label: String) { COPY("Kopírovat"), SHARE("
 @Composable
 internal fun NativeGallery(
     page: GalleryState.Ready,
+    preferences: NativePreferences,
     loadMore: () -> Unit,
     openInBrowser: (String) -> Unit,
     copy: (String) -> Unit,
     share: (String) -> Unit,
 ) {
-    var selecting by remember { mutableStateOf(false) }
-    var selection by remember { mutableStateOf(GallerySelection()) }
+    var selecting by rememberSaveable { mutableStateOf(false) }
+    var selectedIds by rememberSaveable { mutableStateOf(arrayListOf<String>()) }
+    val selection = remember(selectedIds) { GallerySelection(selectedIds) }
+    var viewingId by rememberSaveable { mutableStateOf<String?>(null) }
+    val landscape = LocalConfiguration.current.orientation == Configuration.ORIENTATION_LANDSCAPE
+    val grid = if (landscape) GridCells.Adaptive((400f / preferences.columns).dp) else GridCells.Fixed(preferences.columns)
     var action by remember { mutableStateOf<ExportAction?>(null) }
     val chosen = remember(selection, page.files) { selection.resolve(page.files) }
     val positions = remember(selection) { selection.ids.withIndex().associate { it.value to it.index + 1 } }
 
     fun endSelection() {
         selecting = false
-        selection = GallerySelection()
+        selectedIds = arrayListOf()
         action = null
     }
 
     BackHandler(selecting, ::endSelection)
     Column(Modifier.fillMaxSize()) {
         LazyVerticalGrid(
-            columns = GridCells.Adaptive(128.dp),
+            columns = grid,
             modifier = Modifier.weight(1f),
-            contentPadding = PaddingValues(start = 12.dp, end = 12.dp, bottom = 12.dp),
-            horizontalArrangement = Arrangement.spacedBy(8.dp),
-            verticalArrangement = Arrangement.spacedBy(8.dp),
+            contentPadding = PaddingValues(horizontal = 8.dp, vertical = 6.dp),
+            horizontalArrangement = Arrangement.spacedBy(5.dp),
+            verticalArrangement = Arrangement.spacedBy(5.dp),
         ) {
             if (!selecting) {
                 item(key = "select", span = { GridItemSpan(maxLineSpan) }) {
@@ -68,12 +76,13 @@ internal fun NativeGallery(
             }
             items(page.files, key = { it.id }) { file ->
                 GalleryCard(
-                    file, positions[file.id], selecting,
+                    file, positions[file.id], selecting, preferences.fit,
                     click = {
-                        if (selecting) selection = selection.toggle(file.id) else openInBrowser(file.url)
+                        if (selecting) selectedIds = ArrayList(selection.toggle(file.id).ids) else viewingId = file.id
                     },
                     longClick = {
-                        selection = if (selecting) selection.extend(page.files, file.id) else selection.toggle(file.id)
+                        val updated = if (selecting) selection.extend(page.files, file.id) else selection.toggle(file.id)
+                        selectedIds = ArrayList(updated.ids)
                         selecting = true
                     },
                 )
@@ -110,6 +119,10 @@ internal fun NativeGallery(
         }
     }
 
+    page.files.firstOrNull { it.id == viewingId }?.let { file ->
+        GalleryDetails(file, { viewingId = null }, openInBrowser, copy)
+    }
+
     action?.let { command ->
         AlertDialog(
             onDismissRequest = { action = null },
@@ -139,15 +152,18 @@ private fun GalleryCard(
     file: GalleryFile,
     order: Int?,
     selecting: Boolean,
+    fit: ThumbnailFit,
     click: () -> Unit,
     longClick: () -> Unit,
 ) {
     val context = LocalContext.current
-    val shape = RoundedCornerShape(10.dp)
+    val shape = RoundedCornerShape(6.dp)
+    var loaded by remember(file.thumbnail) { mutableStateOf(false) }
     val outline = if (order != null) Modifier.border(2.dp, MaterialTheme.colorScheme.primary, shape) else Modifier
     Column(
         Modifier.clip(shape).then(outline)
             .semantics {
+                contentDescription = file.name
                 if (selecting) stateDescription = if (order == null) "Nevybráno" else "Vybráno $order"
             }
             .combinedClickable(role = Role.Button, onClick = click, onLongClick = longClick),
@@ -156,13 +172,16 @@ private fun GalleryCard(
             Modifier.fillMaxWidth().aspectRatio(1f).background(MaterialTheme.colorScheme.surfaceVariant),
             contentAlignment = Alignment.Center,
         ) {
-            Text(file.extension.uppercase())
+            if (!loaded) Text(file.extension.uppercase(), style = MaterialTheme.typography.labelSmall)
             if (file.thumbnail != null) {
                 AsyncImage(
                     model = ImageRequest.Builder(context).data(file.thumbnail)
                         .diskCachePolicy(CachePolicy.DISABLED).build(),
                     contentDescription = null,
-                    contentScale = ContentScale.Crop,
+                    contentScale = if (fit == ThumbnailFit.FIT) ContentScale.Fit else ContentScale.Crop,
+                    onLoading = { loaded = false },
+                    onSuccess = { loaded = true },
+                    onError = { loaded = false },
                     modifier = Modifier.matchParentSize(),
                 )
             }
@@ -177,9 +196,5 @@ private fun GalleryCard(
                 }
             }
         }
-        Text(
-            file.name, Modifier.padding(horizontal = 6.dp, vertical = 6.dp),
-            style = MaterialTheme.typography.labelMedium, overflow = TextOverflow.Ellipsis, maxLines = 1,
-        )
     }
 }
