@@ -1,6 +1,6 @@
 # OPULE on Android
 
-**OPULEApp 0.1.0-preview.6** is the current native Android build. The two
+**OPULEApp 0.1.0-preview.7** is the current native Android build. The two
 wrappers are earlier experiments with the browser extension. Each APK has
 its own application ID, storage and OPU sign-in.
 
@@ -143,11 +143,11 @@ native disk cache.
 ./android/gradlew -p android :nativeapp:connectedDebugAndroidTest
 ```
 
-Preview.6 passed 14 device tests covering gallery parsing and pagination,
+Preview.7 passed 16 device tests covering crop handles, gallery parsing and pagination,
 selection order and templates, image preparation and animation handling.
 The suite uses synthetic images and gallery fixtures. See the
-[handoff](handoff.md#native-opuleapp-gallery-workflow-preview6-2026-12-14-jst)
-for the preview.6 live checks.
+[handoff](handoff.md#native-crop-and-visual-foundation-preview7-2026-12-15-jst)
+for preview.7 verification.
 
 ### First native Pixel verification, 2026-12-14 JST
 
@@ -251,3 +251,17 @@ original file in the browser.
 The text follows selection order. Markdown and HTML use OPU's configured
 templates. Formats are available when every selected file supplies that
 template.
+
+### Crop controls and appearance, preview.7
+
+The editor uses orange corner and edge handles with a larger touch area around
+the image. Drag a handle to resize the frame, or drag inside the frame to move
+it. The thirds grid and dimmed exterior make the crop easier to judge. The
+editor shows crop dimensions in oriented source pixels and reports the output
+dimensions separately when resizing. The crop frame exposes accessibility
+actions for moving and resizing it.
+
+Tap **Výstup** to open the size, format and quality controls. The frame and
+settings stay in place when the panel closes or the phone rotates. Landscape
+puts the settings beside the image. **Použít** and **Zrušit** stay within reach.
+The app follows Android's light or dark appearance.

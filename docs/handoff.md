@@ -1,16 +1,16 @@
 # OPULE handoff
 
-Updated 2026-12-14 JST.
+Updated 2026-12-15 JST.
 
 ## Current state
 
 - The public download is [Chromium extension 0.1.18](https://hanenashi.github.io/OPULE/downloads/opule-0.1.18.zip).
   The [illustrated manual](https://hanenashi.github.io/OPULE/prirucka/) covers the extension.
-- The active Android app is **OPULEApp 0.1.0-preview.6**, installed on Teneichan
+- The active Android app is **OPULEApp 0.1.0-preview.7**, installed on Teneichan
   and built from `:nativeapp`. Current features include queued uploads, photo
   editing, gallery paging, ordered selection and link sharing. See
   [Android setup and usage](android.md#native-opuleapp-preview) and
-  [preview.6 verification](#native-opuleapp-gallery-workflow-preview6-2026-12-14-jst).
+  [preview.7 verification](#native-crop-and-visual-foundation-preview7-2026-12-15-jst).
 - The GeckoView and System WebView wrappers remain available as separate APK
   experiments. The [README](../README.md) introduces both current deliverables.
 
@@ -925,3 +925,26 @@ README stay deferred. Do not automatically begin another feature.
 - This is a separate extension backlog, not a change to the active native
   N1–N6 roadmap. No implementation or public release authorized by this
   documentation update. No code changed or tests run.
+
+## Native crop and visual foundation, preview.7, 2026-12-15 JST
+
+- Completed the N1 passes in the native app. The shared Compose theme now
+  uses the reference charcoal and orange palette. The editor has eight
+  visible handles with 48 dp nominal hit diameters and nearest-handle
+  selection, a thirds grid and exterior dimming. The touch area extends
+  outside the image. Accessibility actions expose crop movement and
+  resizing, and the compact output panel keeps the frame while collapsed.
+- The crop readout and the image preparer share the same oriented pixel
+  bounds and resize math. The existing EXIF and alpha/animation checks
+  passed. One Tokebako explorer reviewed handle targeting and dimension
+  risks before implementation. One reviewer checked the integrated crop
+  diff. Both used the validated Beechan CLI and were closed.
+- Installed preview.7 on Teneichan and passed 16 instrumentation tests.
+  The phone was locked for interactive testing. On the API 35 emulator at
+  320 dp, exercised a tap without movement, dragging from just outside
+  the top edge, collapsing output controls and rotating into short
+  landscape. The final local export decoded at the displayed 1024 × 531 px.
+  Inspected synthetic screenshots in both orientations. Android lint,
+  signing and 42 Node tests passed.
+- TalkBack and physical crop gestures remain device follow-up. N2 is gallery
+  navigation and local preferences. See [crop usage](android.md#crop-controls-and-appearance-preview7).

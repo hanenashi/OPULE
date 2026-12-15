@@ -73,6 +73,13 @@ class PhotoResizeTest {
                 saveAttributes()
             }
             val original = source.readBytes()
+            val preview = loadImagePreview(source)
+            try {
+                val shown = selection.pixelBounds(preview.sourceWidth, preview.sourceHeight)
+                assertEquals(expected, scaledSize(shown.width(), shown.height(), 256))
+            } finally {
+                preview.bitmap.recycle()
+            }
             val result = requireNotNull(prepareImage(source, ImageEdit(256, 75, selection)))
             assertEquals(expected, result.width to result.height)
             val decoded = BitmapFactory.decodeFile(result.file.path)

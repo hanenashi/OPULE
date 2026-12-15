@@ -5,13 +5,13 @@
 | Deliverable | Version | Build |
 | --- | --- | --- |
 | Chromium extension | 0.1.18 | `npm run build` |
-| Native OPULEApp | 0.1.0-preview.6 | `./android/gradlew -p android :nativeapp:assembleDebug` |
+| Native OPULEApp | 0.1.0-preview.7 | `./android/gradlew -p android :nativeapp:assembleDebug` |
 
 The [Android guide](android.md) covers the native APK, its device tests and
 the older wrappers. The native app shares the gallery parser and upload
 transport with the extension. The current checks include 42 Node tests,
-14 native device tests and live paging and sharing on Teneichan. See the
-[latest handoff](handoff.md#native-opuleapp-gallery-workflow-preview6-2026-12-14-jst).
+16 native device tests. Preview.6 also exercised live paging and sharing on Teneichan. See the
+[latest handoff](handoff.md#native-crop-and-visual-foundation-preview7-2026-12-15-jst).
 
 ## Browser extension
 

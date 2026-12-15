@@ -1,6 +1,6 @@
 # OPULEApp — professional native UI reference
 
-2026-12-14 JST. Owner liked the generated four-screen dark OPULEApp mockup and asked to use it as guidance for Beechan. This supplements [native roadmap N1–N3](brainstorm.md#07--native-opuleapp-roadmap-polish-parity-integration); it does not expand the authorized feature scope. Target only android/nativeapp. Preserve the working extension and both wrappers.
+2026-12-14 JST. Owner liked the generated four-screen dark OPULEApp mockup and asked to use it as guidance for Beechan. This supplements [native roadmap N1–N3](../brainstorm.md#07--native-opuleapp-roadmap-polish-parity-integration); it does not expand the authorized feature scope. Target only android/nativeapp. Preserve the working extension and both wrappers.
 
 ## Reference handling
 

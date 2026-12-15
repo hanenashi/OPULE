@@ -91,16 +91,26 @@ internal fun prepareImage(original: File, edit: ImageEdit): PreparedImage? {
     }
 }
 
-internal data class ImagePreview(val bitmap: Bitmap, val aspect: Float)
+internal data class ImagePreview(val bitmap: Bitmap, val sourceWidth: Int, val sourceHeight: Int) {
+    val aspect get() = sourceWidth.toFloat() / sourceHeight
+}
+
+internal fun CropFrame.pixelBounds(width: Int, height: Int): Rect {
+    val x = (left * width).roundToInt().coerceIn(0, width - 1)
+    val y = (top * height).roundToInt().coerceIn(0, height - 1)
+    return Rect(x, y, (right * width).roundToInt().coerceIn(x + 1, width),
+        (bottom * height).roundToInt().coerceIn(y + 1, height))
+}
 
 internal fun loadImagePreview(original: File): ImagePreview {
     if (Build.VERSION.SDK_INT < Build.VERSION_CODES.P) throw IOException("Image editing requires Android 9")
     val format = inspectImage(original).format ?: throw IOException("Unsupported edit source")
     val bounds = imageBounds(original, format)
     if (format != ImageOutput.JPEG) return decodeRegion(original, bounds, ImageEdit(maxEdge = 1024, format = format))
-    var aspect = 1f
-    val bitmap = decodeScaledJpeg(original, 1024) { width, height -> aspect = width.toFloat() / height }
-    return ImagePreview(bitmap, aspect)
+    var width = 0
+    var height = 0
+    val bitmap = decodeScaledJpeg(original, 1024) { w, h -> width = w; height = h }
+    return ImagePreview(bitmap, width, height)
 }
 
 private fun imageBounds(original: File, format: ImageOutput): BitmapFactory.Options {
@@ -113,7 +123,7 @@ private fun imageBounds(original: File, format: ImageOutput): BitmapFactory.Opti
     return bounds
 }
 
-private fun scaledSize(width: Int, height: Int, limit: Int): Pair<Int, Int> {
+internal fun scaledSize(width: Int, height: Int, limit: Int): Pair<Int, Int> {
     val ratio = minOf(1.0, limit.toDouble() / maxOf(width, height))
     return (width * ratio).roundToInt().coerceAtLeast(1) to (height * ratio).roundToInt().coerceAtLeast(1)
 }
@@ -142,22 +152,16 @@ private fun decodeRegion(original: File, bounds: BitmapFactory.Options, edit: Im
     // Map the editor's displayed rectangle back to the encoded image axes.
     val displayed = RectF(0f, 0f, width.toFloat(), height.toFloat())
     orientation.mapRect(displayed)
-    val crop = edit.crop
-    val selected = RectF(
-        displayed.left + crop.left * displayed.width(), displayed.top + crop.top * displayed.height(),
-        displayed.left + crop.right * displayed.width(), displayed.top + crop.bottom * displayed.height(),
-    )
+    val turned = exif.rotationDegrees % 180 != 0
+    val displayedWidth = if (turned) height else width
+    val displayedHeight = if (turned) width else height
+    val crop = edit.crop.pixelBounds(displayedWidth, displayedHeight)
+    val selected = RectF(crop).apply { offset(displayed.left, displayed.top) }
     val inverse = Matrix()
     check(orientation.invert(inverse))
     inverse.mapRect(selected)
-    val left = selected.left.roundToInt().coerceIn(0, width - 1)
-    val top = selected.top.roundToInt().coerceIn(0, height - 1)
-    val region = Rect(left, top, selected.right.roundToInt().coerceIn(left + 1, width),
-        selected.bottom.roundToInt().coerceIn(top + 1, height))
-    val turned = exif.rotationDegrees % 180 != 0
-    val cropWidth = if (turned) region.height() else region.width()
-    val cropHeight = if (turned) region.width() else region.height()
-    val (outWidth, outHeight) = scaledSize(cropWidth, cropHeight, edit.maxEdge)
+    val region = Rect().also { selected.round(it) }
+    val (outWidth, outHeight) = scaledSize(crop.width(), crop.height(), edit.maxEdge)
 
     // Decode only the selected region with bounded working memory.
     var sample = 1
@@ -185,7 +189,7 @@ private fun decodeRegion(original: File, bounds: BitmapFactory.Options, edit: Im
         val canvas = Canvas(output)
         if (edit.format == ImageOutput.JPEG) canvas.drawColor(Color.WHITE)
         canvas.drawBitmap(raw, orientation, Paint(Paint.FILTER_BITMAP_FLAG))
-        return ImagePreview(output, cropWidth.toFloat() / cropHeight)
+        return ImagePreview(output, displayedWidth, displayedHeight)
     } finally {
         raw.recycle()
     }

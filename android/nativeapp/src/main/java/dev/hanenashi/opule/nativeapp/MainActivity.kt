@@ -17,13 +17,11 @@ import androidx.activity.ComponentActivity
 import androidx.activity.compose.BackHandler
 import androidx.activity.compose.setContent
 import androidx.activity.enableEdgeToEdge
-import androidx.compose.foundation.isSystemInDarkTheme
 import androidx.compose.foundation.layout.*
 import androidx.compose.material3.*
 import androidx.compose.runtime.Composable
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
-import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.viewinterop.AndroidView
 
@@ -44,19 +42,7 @@ class MainActivity : ComponentActivity() {
         }
         receiveShare(intent)
         setContent {
-            val dark = isSystemInDarkTheme()
-            val colors = if (dark) darkColorScheme(
-                primary = Color(0xFFFF9B4A),
-                background = Color(0xFF100E0C),
-                surface = Color(0xFF100E0C),
-                surfaceVariant = Color(0xFF2B211A),
-            ) else lightColorScheme(
-                primary = Color(0xFF9C4100),
-                background = Color(0xFFFFFBF7),
-                surface = Color(0xFFFFFBF7),
-                surfaceVariant = Color(0xFFF3E5D9),
-            )
-            MaterialTheme(colorScheme = colors) {
+            OpuleTheme {
                 GalleryScreen(
                     session, workspace, uploadTab, { uploadTab = it },
                     ::openInBrowser, { picker.launch(arrayOf("image/*")) },
