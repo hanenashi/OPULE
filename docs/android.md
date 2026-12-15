@@ -1,6 +1,6 @@
 # OPULE on Android
 
-**OPULEApp 0.1.0-preview.10** is the current native Android build. The two
+**OPULEApp 0.1.0-preview.11** is the current native Android build. The two
 wrappers are earlier experiments with the browser extension. Each APK has
 its own application ID, storage and OPU sign-in.
 
@@ -307,3 +307,11 @@ selection. **Další stránka** and **Obnovit** stay within the active category;
 the category menu also works when the category is empty. A confirmed upload
 returns the gallery to all categories so the new files and their thumbnails
 can be found.
+
+### OPU account overview, preview.11
+
+Open **Nastavení → Účet OPU** to check the account's gallery page size and
+current URL, Markdown and HTML templates. The overview reads the native OPU
+settings page using the app's authenticated session. The template values are
+selectable as plain text. To edit account settings, use **Původní nastavení
+OPU** to open the original form in your browser.

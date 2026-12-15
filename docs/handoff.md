@@ -6,12 +6,12 @@ Updated 2026-12-15 JST.
 
 - The public download is [Chromium extension 0.1.18](https://hanenashi.github.io/OPULE/downloads/opule-0.1.18.zip).
   The [illustrated manual](https://hanenashi.github.io/OPULE/prirucka/) covers the extension.
-- The current Android build is **OPULEApp 0.1.0-preview.10**, built from
+- The current Android build is **OPULEApp 0.1.0-preview.11**, built from
   `:nativeapp`. Preview.7 is the version last installed on Teneichan.
   Current features include queued uploads, photo editing, gallery paging,
   ordered selection, link sharing and local gallery settings. See
   [Android setup and usage](android.md#native-opuleapp-preview) and
-  [preview.10 handoff](#native-gallery-category-filter-preview10-2026-12-15-jst).
+  [preview.11 handoff](#native-account-overview-preview11-2026-12-15-jst).
 - The GeckoView and System WebView wrappers remain available as separate APK
   experiments. The [README](../README.md) introduces both current deliverables.
 
@@ -983,3 +983,12 @@ README stay deferred. Do not automatically begin another feature.
   The debug APK built successfully. Device and fixture execution remain
   deferred at the owner's request.
   See [category usage](android.md#gallery-categories-preview10).
+
+## Native account overview, preview.11, 2026-12-15 JST
+
+- Added a read-only **Účet OPU** view under Settings. It uses the shared
+  settings reader on the authenticated gallery WebView and displays the
+  current page size and native link templates. It distinguishes signed-out
+  and unavailable responses and offers the original settings form.
+- Built the debug APK. Installation and testing remain deferred at the
+  owner's request. See [account overview usage](android.md#opu-account-overview-preview11).

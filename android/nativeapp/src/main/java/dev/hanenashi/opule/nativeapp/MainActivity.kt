@@ -169,7 +169,7 @@ private fun OpuleScreen(
                         session.refreshAll()
                     }, copyLinks, shareLinks, (state as? GalleryState.Ready)?.files.orEmpty(), openInBrowser,
                 )
-                Destination.SETTINGS -> SettingsScreen(preferences, workspace)
+                Destination.SETTINGS -> SettingsScreen(preferences, workspace, session, openInBrowser)
                 Destination.GALLERY -> Column(Modifier.fillMaxSize()) {
                     if (session.categories.isNotEmpty() || session.category != null) {
                         GalleryFilter(

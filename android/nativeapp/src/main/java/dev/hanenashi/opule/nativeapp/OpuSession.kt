@@ -112,6 +112,13 @@ internal class OpuSession(context: Context) {
         load(route.url, current.copy(loadingMore = true, pageError = null), route)
     }
 
+    suspend fun readAccount(): AccountOverview {
+        if (state == GalleryState.SignInRequired) return AccountOverview.SignedOut
+        if (state !is GalleryState.Ready || requestedPage != null) return AccountOverview.Failed
+        val generation = request
+        return readAccountOverview(webView) { request == generation }
+    }
+
     fun signIn() = load(LOGIN_URL, GalleryState.SigningIn)
 
     fun stop() {

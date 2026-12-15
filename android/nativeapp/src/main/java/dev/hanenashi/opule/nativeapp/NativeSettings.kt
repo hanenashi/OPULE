@@ -41,10 +41,15 @@ internal class NativePreferences(context: Context) {
     }
 }
 
-private enum class SettingPanel { APPEARANCE, COLUMNS, FIT, IMPORT }
+private enum class SettingPanel { APPEARANCE, COLUMNS, FIT, IMPORT, ACCOUNT }
 
 @Composable
-internal fun SettingsScreen(preferences: NativePreferences, workspace: UploadWorkspace) {
+internal fun SettingsScreen(
+    preferences: NativePreferences,
+    workspace: UploadWorkspace,
+    session: OpuSession,
+    openInBrowser: (String) -> Unit,
+) {
     var panel by remember { mutableStateOf<SettingPanel?>(null) }
     LazyColumn(
         modifier = Modifier.fillMaxSize(),
@@ -66,6 +71,11 @@ internal fun SettingsScreen(preferences: NativePreferences, workspace: UploadWor
                 SettingRow("Zmenšit JPEG při přidání", value, workspace.editable) { panel = SettingPanel.IMPORT }
             }
         }
+        item {
+            SettingsGroup("Účet") {
+                SettingRow("Účet OPU", "Přehled") { panel = SettingPanel.ACCOUNT }
+            }
+        }
     }
     val close = { panel = null }
     when (panel) {
@@ -77,6 +87,7 @@ internal fun SettingsScreen(preferences: NativePreferences, workspace: UploadWor
             close, preferences::changeFit)
         SettingPanel.IMPORT -> ResizeDialog("Zmenšit JPEG při přidání", workspace.importEdge.takeIf { it > 0 },
             "Vypnuto", close, workspace::setImportEdge)
+        SettingPanel.ACCOUNT -> AccountOverviewDialog(session, close) { openInBrowser(ACCOUNT_URL) }
         null -> Unit
     }
 }
