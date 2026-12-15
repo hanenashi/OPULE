@@ -13,7 +13,10 @@
       files.push(new File([data], name, { type: mime }));
     }
     const result = await Opule.nativeUpload.upload(files, null, true);
-    return { state: 'receipt', urls: result.receipts.map(receipt => receipt.url),
+    const receipts = result.receipts.map(({ url, outputs }) => ({
+      url, outputs: { markdown: outputs.markdown, image: outputs.image, link: outputs.link }
+    }));
+    return { state: 'receipt', receipts,
       alert: result.alert.slice(0, 500), uncertain: result.uncertain };
   })().catch(error => ({
     state: error instanceof Opule.native.AuthError ? 'auth' : 'failed',

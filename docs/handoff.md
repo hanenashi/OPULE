@@ -6,12 +6,12 @@ Updated 2026-12-15 JST.
 
 - The public download is [Chromium extension 0.1.18](https://hanenashi.github.io/OPULE/downloads/opule-0.1.18.zip).
   The [illustrated manual](https://hanenashi.github.io/OPULE/prirucka/) covers the extension.
-- The current Android build is **OPULEApp 0.1.0-preview.8**, built from
+- The current Android build is **OPULEApp 0.1.0-preview.9**, built from
   `:nativeapp`. Preview.7 is the version last installed on Teneichan.
   Current features include queued uploads, photo editing, gallery paging,
   ordered selection, link sharing and local gallery settings. See
   [Android setup and usage](android.md#native-opuleapp-preview) and
-  [preview.8 handoff](#native-gallery-navigation-and-settings-preview8-2026-12-15-jst).
+  [preview.9 handoff](#native-upload-workspace-preview9-2026-12-15-jst).
 - The GeckoView and System WebView wrappers remain available as separate APK
   experiments. The [README](../README.md) introduces both current deliverables.
 
@@ -960,3 +960,15 @@ README stay deferred. Do not automatically begin another feature.
 - Built the debug APK. The owner requested deferring tests until returning
   home. Device verification and installation are pending for preview.8.
   See [gallery and settings usage](android.md#gallery-navigation-and-local-settings-preview8).
+
+## Native upload workspace, preview.9, 2026-12-15 JST
+
+- Reworked the native queue with larger previews, direct edit/restore/remove
+  actions, drag-to-visible-row ordering and accessible move controls.
+  The staged total and upload action stay below the queue.
+- Confirmed receipts now have a dedicated results view with thumbnails,
+  separate order, and temporary native URL/Markdown/HTML formatting for
+  individual and batch copy/share. Result metadata comes from confirmed OPU
+  receipts. The queue keeps its review step for uncertain uploads.
+- Built the debug APK. Test runs and installation remain deferred until the
+  owner returns home. See [upload workspace usage](android.md#upload-workspace-and-results-preview9).

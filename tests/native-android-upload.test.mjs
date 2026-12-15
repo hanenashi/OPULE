@@ -31,9 +31,9 @@ test('native handoff preserves file bytes, order and original format, and return
     assert.equal(files[0].type, 'image/png');
     assert.equal(await files[0].text(), 'test');
     assert.equal(await files[1].text(), 'more');
-    return { receipts: [{ url, outputs: { markdown: 'unneeded' } }], alert: 'Incomplete', uncertain: true };
+    return { receipts: [{ url, outputs: { markdown: 'native result' } }], alert: 'Incomplete', uncertain: true };
   }, [photo, other]);
-  assert.deepEqual(result, { state: 'receipt', urls: [url], alert: 'Incomplete', uncertain: true });
+  assert.deepEqual(result, { state: 'receipt', receipts: [{ url, outputs: { markdown: 'native result' } }], alert: 'Incomplete', uncertain: true });
 });
 
 test('native handoff refuses to submit when a staged file is truncated', async () => {

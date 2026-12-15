@@ -15,8 +15,10 @@ import java.io.ByteArrayInputStream
 import java.io.IOException
 import java.util.UUID
 
+internal data class UploadReceipt(val url: String, val templates: Map<GalleryFormat, String>)
+
 internal data class UploadOutcome(
-    val urls: List<String> = emptyList(),
+    val receipts: List<UploadReceipt> = emptyList(),
     val alert: String = "",
     val uncertain: Boolean = false,
     val needsSignIn: Boolean = false,
@@ -113,11 +115,16 @@ internal class NativeUploader(private val context: Context) {
 
     private fun decode(raw: String): UploadOutcome {
         val result = JSONObject(JSONTokener(raw).nextValue() as String)
-        val urls = result.optJSONArray("urls") ?: JSONArray()
-        val links = List(urls.length()) { index ->
-            requireNotNull(opuFile(urls.getString(index)))
+        val receipts = result.optJSONArray("receipts") ?: JSONArray()
+        val confirmed = List(receipts.length()) { index ->
+            val receipt = receipts.getJSONObject(index)
+            val outputs = receipt.getJSONObject("outputs")
+            val templates = GalleryFormat.entries.mapNotNull { format ->
+                outputs.optString(format.field).takeIf(String::isNotBlank)?.let { format to it }
+            }.toMap()
+            UploadReceipt(requireNotNull(opuFile(receipt.getString("url"))), templates)
         }
-        return UploadOutcome(links, result.optString("alert"), result.optBoolean("uncertain"),
+        return UploadOutcome(confirmed, result.optString("alert"), result.optBoolean("uncertain"),
             result.getString("state") == "auth")
     }
 

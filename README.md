@@ -20,10 +20,10 @@ OPULE přidává na [OPU](https://opu.peklo.biz/) galerii s hromadným výběrem
 
 ## OPULEApp pro Android
 
-**0.1.0-preview.8** je vývojová aplikace s vlastním přihlášením k OPU. [Sestavení APK a návod k použití](docs/android.md#native-opuleapp-preview)
+**0.1.0-preview.9** je vývojová aplikace s vlastním přihlášením k OPU. [Sestavení APK a návod k použití](docs/android.md#native-opuleapp-preview)
 
 - **Galerie.** Klepnutím otevři detail a v Nastavení si přizpůsob mřížku a náhledy. Načítej další stránky a vybírej fotky klepnutím nebo dlouhým stiskem. Výběr si pamatuje pořadí i po načtení další stránky. Odkazy můžeš kopírovat a sdílet jako URL, Markdown nebo HTML.
-- **Nahrávání.** Přidej fotky z Androidu přes **Sdílet** nebo výběr souborů. Ve frontě uvidíš náhledy, velikosti a pořadí. Potvrzené výsledky nabízejí odkazy a dostupné náhledy z OPU.
+- **Nahrávání.** Přidej fotky z Androidu přes **Sdílet** nebo výběr souborů. Fronta má náhledy, přímé akce a součet velikostí. Potvrzené odkazy a náhledy z OPU najdeš v samostatných výsledcích, kde lze také změnit jejich pořadí a formát.
 - **Úpravy.** Od Androidu 9 lze ořezávat a měnit velikost obrázků JPEG, statických PNG a WebP. Upravený soubor můžeš vyexportovat jako JPEG, PNG nebo WebP. PNG a WebP zachovávají průhlednost. U animací aplikace odesílá původní soubor.
 
 Experimentální [obaly GeckoView a System WebView](docs/android.md) používají kód rozšíření.

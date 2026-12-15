@@ -1,6 +1,6 @@
 # OPULE on Android
 
-**OPULEApp 0.1.0-preview.8** is the current native Android build. The two
+**OPULEApp 0.1.0-preview.9** is the current native Android build. The two
 wrappers are earlier experiments with the browser extension. Each APK has
 its own application ID, storage and OPU sign-in.
 
@@ -282,3 +282,19 @@ five portrait columns, and whether thumbnails fill their tiles or fit
 inside them. Landscape adapts the grid to the available width. The settings
 also link to the existing JPEG import limit. These preferences are stored
 on the device.
+
+### Upload workspace and results, preview.9
+
+The queue shows larger previews and the file's format, staged size and
+dimensions when prepared. Use **Upravit**, **Originál** or **Odebrat** from
+the file row. Drag the reorder control toward a visible row to move the
+file. Tap the same control for accessible move-up and move-down commands
+when the destination is outside the current viewport. The upload button
+and staged total stay below the list.
+
+Open **Poslední výsledky** for thumbnails and confirmed links from the most
+recent batch with receipts. You can reorder links, pick an available URL,
+Markdown or HTML template, and copy or share one link or the whole list.
+Format and order choices apply while that results view is open. The queue
+continues to display an uncertain upload status and holds the batch until
+you review the gallery and explicitly discard the staged files.

@@ -2,32 +2,15 @@ package dev.hanenashi.opule.nativeapp
 
 import android.content.Context
 import android.net.Uri
-import android.text.format.Formatter
-import androidx.compose.foundation.background
-import androidx.compose.foundation.clickable
 import androidx.compose.foundation.layout.*
-import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.foundation.rememberScrollState
 import androidx.compose.foundation.verticalScroll
-import androidx.compose.foundation.lazy.LazyColumn
-import androidx.compose.foundation.lazy.items
-import androidx.compose.foundation.lazy.itemsIndexed
 import androidx.compose.material3.*
 import androidx.compose.runtime.*
-import androidx.compose.ui.Alignment
-import androidx.compose.ui.semantics.contentDescription
-import androidx.compose.ui.semantics.semantics
 import androidx.compose.foundation.text.KeyboardOptions
 import androidx.compose.ui.text.input.KeyboardType
 import androidx.compose.ui.Modifier
-import androidx.compose.ui.draw.clip
-import androidx.compose.ui.layout.ContentScale
-import androidx.compose.ui.platform.LocalContext
-import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.unit.dp
-import coil3.compose.AsyncImage
-import coil3.request.CachePolicy
-import coil3.request.ImageRequest
 import java.io.File
 import java.io.IOException
 import kotlinx.coroutines.CoroutineScope
@@ -54,6 +37,8 @@ internal class UploadWorkspace(private val context: Context, private val onConfi
     var busy by mutableStateOf(false)
         private set
     var outcome by mutableStateOf<UploadOutcome?>(null)
+        private set
+    var confirmed by mutableStateOf<List<UploadReceipt>>(emptyList())
         private set
     var notice by mutableStateOf("")
         private set
@@ -159,11 +144,11 @@ internal class UploadWorkspace(private val context: Context, private val onConfi
         }
     }
 
-    fun move(photo: QueuedPhoto, offset: Int) {
+    fun move(photo: QueuedPhoto, target: Int) {
         if (!editable) return
         val index = photos.indexOf(photo)
-        if (index < 0 || index + offset !in photos.indices) return
-        photos = photos.toMutableList().apply { add(index + offset, removeAt(index)) }
+        if (index < 0 || target !in photos.indices || index == target) return
+        photos = photos.toMutableList().apply { add(target, removeAt(index)) }
     }
 
     fun remove(photo: QueuedPhoto) {
@@ -175,8 +160,7 @@ internal class UploadWorkspace(private val context: Context, private val onConfi
     fun clear() {
         if (busy || imports > 0) return
         discardFiles()
-        // Keep confirmed links available after resolving an incomplete batch.
-        outcome = outcome?.takeIf { it.urls.isNotEmpty() }?.copy(uncertain = false, alert = "")
+        outcome = null
         notice = ""
     }
 
@@ -188,8 +172,11 @@ internal class UploadWorkspace(private val context: Context, private val onConfi
         uploader.send(photos) { result ->
             outcome = result
             busy = false
-            if (!result.uncertain && result.urls.isNotEmpty()) discardFiles()
-            if (result.urls.isNotEmpty()) onConfirmed()
+            if (result.receipts.isNotEmpty()) {
+                confirmed = result.receipts
+                if (!result.uncertain) discardFiles()
+                onConfirmed()
+            }
         }
     }
 
@@ -202,156 +189,6 @@ internal class UploadWorkspace(private val context: Context, private val onConfi
     private fun discardFiles() {
         photos.forEach(QueuedPhoto::delete)
         photos = emptyList()
-    }
-}
-
-@Composable
-internal fun UploadScreen(
-    workspace: UploadWorkspace,
-    pick: () -> Unit,
-    signIn: () -> Unit,
-    showGallery: () -> Unit,
-    copyLinks: (String) -> Unit,
-    shareLinks: (String) -> Unit,
-    galleryFiles: List<GalleryFile>,
-    openInBrowser: (String) -> Unit,
-) {
-    val result = workspace.outcome
-    val galleryByUrl = remember(galleryFiles) { galleryFiles.associateBy { it.url } }
-    var importDialog by remember { mutableStateOf(false) }
-    var editing by remember { mutableStateOf<QueuedPhoto?>(null) }
-    if (importDialog) ResizeDialog("Zmenšit JPEG při přidání", workspace.importEdge.takeIf { it > 0 },
-        "Vypnuto", { importDialog = false }, workspace::setImportEdge)
-    editing?.let { photo ->
-        PhotoEditor(photo, { editing = null }) { edit ->
-            editing = null
-            workspace.edit(photo, edit)
-        }
-    }
-    LazyColumn(
-        modifier = Modifier.fillMaxSize(),
-        contentPadding = PaddingValues(12.dp),
-        verticalArrangement = Arrangement.spacedBy(8.dp),
-    ) {
-        item {
-            Row(horizontalArrangement = Arrangement.spacedBy(6.dp), verticalAlignment = Alignment.CenterVertically) {
-                FilledTonalButton(onClick = pick, enabled = workspace.editable) { Text("Přidat fotky") }
-                if (workspace.photos.isNotEmpty()) {
-                    TextButton(onClick = workspace::clear, enabled = workspace.editable) { Text("Vyprázdnit") }
-                }
-            }
-        }
-        if (jpegResizeAvailable) item {
-            val current = workspace.importEdge.takeIf { it > 0 }?.let { "$it px" } ?: "vypnuto"
-            TextButton(onClick = { importDialog = true }, enabled = workspace.editable) {
-                Text("JPEG při přidání · $current")
-            }
-        }
-        if (workspace.notice.isNotEmpty()) item { Text(workspace.notice) }
-        if (workspace.imports > 0) item { LinearProgressIndicator(Modifier.fillMaxWidth()) }
-        itemsIndexed(workspace.photos, key = { _, photo -> photo.original.name }) { index, photo ->
-            QueuedPhotoRow(photo, index, workspace) { editing = photo }
-        }
-        if (workspace.photos.isNotEmpty() && result?.uncertain != true) item {
-            Button(onClick = workspace::upload, enabled = workspace.editable) {
-                Text(if (workspace.busy) "Nahrávám…" else "Nahrát (${workspace.photos.size})")
-            }
-        }
-        if (workspace.busy) item { LinearProgressIndicator(Modifier.fillMaxWidth()) }
-        if (result != null) {
-            if (result.alert.isNotEmpty()) item { Text(result.alert) }
-            if (result.needsSignIn) item { Button(onClick = signIn) { Text("Přihlásit se") } }
-            if (result.uncertain) item {
-                Column {
-                    Text("OPU nepotvrdilo celou dávku. Zkontrolujte galerii před dalším nahráváním.")
-                    TextButton(onClick = showGallery) { Text("Zkontrolovat galerii") }
-                    TextButton(onClick = workspace::clear) { Text("Zahodit tuto dávku") }
-                }
-            }
-            if (result.urls.isNotEmpty()) {
-                item {
-                    Text("Potvrzené odkazy (${result.urls.size})", style = MaterialTheme.typography.titleMedium)
-                    val links = result.urls.joinToString("\n")
-                    Row(horizontalArrangement = Arrangement.spacedBy(8.dp)) {
-                        FilledTonalButton(onClick = { copyLinks(links) }) { Text("Kopírovat") }
-                        TextButton(onClick = { shareLinks(links) }) { Text("Sdílet") }
-                    }
-                }
-                items(result.urls) { url ->
-                    ReceiptRow(url, galleryByUrl[url]?.thumbnail) { openInBrowser(url) }
-                }
-            }
-        }
-    }
-}
-
-@Composable
-private fun ReceiptRow(url: String, thumbnail: String?, open: () -> Unit) {
-    val context = LocalContext.current
-    var thumbnailLoaded by remember(thumbnail) { mutableStateOf(false) }
-    Row(
-        Modifier.fillMaxWidth().clip(RoundedCornerShape(8.dp)).clickable(onClick = open),
-        verticalAlignment = Alignment.CenterVertically,
-        horizontalArrangement = Arrangement.spacedBy(8.dp),
-    ) {
-        Box(
-            Modifier.size(52.dp).background(MaterialTheme.colorScheme.surfaceVariant),
-            contentAlignment = Alignment.Center,
-        ) {
-            Text(url.substringAfterLast('.').uppercase(), style = MaterialTheme.typography.labelSmall)
-            if (thumbnail != null) {
-                AsyncImage(
-                    model = ImageRequest.Builder(context).data(thumbnail)
-                        .diskCachePolicy(CachePolicy.DISABLED).build(),
-                    contentDescription = if (thumbnailLoaded) "Náhled potvrzeného souboru" else null,
-                    modifier = Modifier.matchParentSize(),
-                    contentScale = ContentScale.Crop,
-                    onSuccess = { thumbnailLoaded = true },
-                )
-            }
-        }
-        Text(url, style = MaterialTheme.typography.bodySmall)
-    }
-}
-
-@Composable
-private fun QueuedPhotoRow(photo: QueuedPhoto, index: Int, workspace: UploadWorkspace, edit: () -> Unit) {
-    val context = LocalContext.current
-    var menu by remember { mutableStateOf(false) }
-    Row(verticalAlignment = Alignment.CenterVertically) {
-        AsyncImage(model = photo.file, contentDescription = null, modifier = Modifier.size(48.dp))
-        Column(Modifier.padding(start = 8.dp).weight(1f)) {
-            Text(photo.uploadName, maxLines = 1, overflow = TextOverflow.Ellipsis)
-            val size = Formatter.formatShortFileSize(context, photo.bytes)
-            val dimensions = photo.prepared?.let { "${it.width} × ${it.height} px · " }.orEmpty()
-            val info = when (photo.media) {
-                ImageSource.ANIMATED -> "Animace · originál · "
-                ImageSource.GIF -> "GIF · originál · "
-                else -> dimensions
-            }
-            Text(info + size, style = MaterialTheme.typography.bodySmall)
-        }
-        if (workspace.photos.size > 1) {
-            IconButton(onClick = { workspace.move(photo, -1) }, enabled = workspace.editable && index > 0,
-                modifier = Modifier.semantics { contentDescription = "Posunout nahoru" }) { Text("↑") }
-            IconButton(onClick = { workspace.move(photo, 1) },
-                enabled = workspace.editable && index < workspace.photos.lastIndex,
-                modifier = Modifier.semantics { contentDescription = "Posunout dolů" }) { Text("↓") }
-        }
-        Box {
-            IconButton(onClick = { menu = true }, enabled = workspace.editable,
-                modifier = Modifier.semantics { contentDescription = "Možnosti fotky" }) { Text("⋮") }
-            DropdownMenu(expanded = menu, onDismissRequest = { menu = false }) {
-                if (photo.canEdit) DropdownMenuItem(text = { Text("Upravit fotku") }, onClick = {
-                    menu = false
-                    edit()
-                })
-                DropdownMenuItem(text = { Text("Odebrat") }, onClick = {
-                    menu = false
-                    workspace.remove(photo)
-                })
-            }
-        }
     }
 }
 
