@@ -24,7 +24,11 @@ internal class OpuSession(context: Context) {
     private val handler = Handler(Looper.getMainLooper())
     private val timeout = Runnable { fail("OPU neodpovědělo včas.") }
     private var request = 0
-    private var requestedPage: Int? = null
+    private var requestedPage: GalleryRoute? = null
+    var category by mutableStateOf<Int?>(null)
+        private set
+    var categories by mutableStateOf<List<GalleryCategory>>(emptyList())
+        private set
     val webView = WebView(context).apply {
         // This WebView keeps OPU's own cookies. There is no JS-to-native bridge.
         @Suppress("SetJavaScriptEnabled")
@@ -63,10 +67,7 @@ internal class OpuSession(context: Context) {
                     when (page) {
                         "prihlaseni" -> finish(GalleryState.SignInRequired)
                         "userpanel" -> {
-                            if (url != galleryUrl(requested)) {
-                                fail("OPU vrátilo neočekávanou stránku.")
-                                return
-                            }
+                            if (!requested.matches(uri)) return
                             val activeRequest = request
                             parser.read(view) {
                                 if (activeRequest == request && requestedPage == requested) acceptPage(it, requested)
@@ -78,22 +79,37 @@ internal class OpuSession(context: Context) {
             }
 
             override fun onReceivedError(view: WebView, request: WebResourceRequest, error: WebResourceError) {
-                if (request.isForMainFrame) fail("OPU se nepodařilo načíst.")
+                if (isPending(request)) fail("OPU se nepodařilo načíst.")
             }
 
             override fun onReceivedHttpError(view: WebView, request: WebResourceRequest, error: WebResourceResponse) {
-                if (request.isForMainFrame) fail("OPU není dostupné (HTTP ${error.statusCode}).")
+                if (isPending(request)) fail("OPU není dostupné (HTTP ${error.statusCode}).")
             }
         }
     }
 
-    fun refresh() = load(GALLERY_URL, GalleryState.Loading, galleryPage = 1)
+    fun refresh() {
+        val route = GalleryRoute(page = 1, category = category)
+        load(route.url, GalleryState.Loading, route)
+    }
+
+    fun refreshAll() {
+        category = null
+        refresh()
+    }
+
+    fun filter(categoryId: Int?) {
+        if (categoryId == category || (categoryId != null && categories.none { it.id == categoryId })) return
+        category = categoryId
+        refresh()
+    }
 
     fun loadMore() {
         val current = state as? GalleryState.Ready ?: return
         val next = current.nextPage ?: return
         if (current.loadingMore) return
-        load(galleryUrl(next), current.copy(loadingMore = true, pageError = null), galleryPage = next)
+        val route = GalleryRoute(next, current.category)
+        load(route.url, current.copy(loadingMore = true, pageError = null), route)
     }
 
     fun signIn() = load(LOGIN_URL, GalleryState.SigningIn)
@@ -106,7 +122,7 @@ internal class OpuSession(context: Context) {
         webView.destroy()
     }
 
-    private fun load(url: String, nextState: GalleryState, galleryPage: Int? = null) {
+    private fun load(url: String, nextState: GalleryState, galleryPage: GalleryRoute? = null) {
         request++
         requestedPage = galleryPage
         state = nextState
@@ -114,17 +130,23 @@ internal class OpuSession(context: Context) {
         webView.loadUrl(url)
     }
 
+    private fun isPending(request: WebResourceRequest): Boolean =
+        request.isForMainFrame && (state == GalleryState.SigningIn || requestedPage?.matches(request.url) == true)
+
     private fun armTimeout() {
         handler.removeCallbacks(timeout)
         handler.postDelayed(timeout, 18_000)
     }
 
-    private fun acceptPage(result: GalleryState, requested: Int) {
+    private fun acceptPage(result: GalleryState, requested: GalleryRoute) {
         val current = state as? GalleryState.Ready
         when (result) {
-            is GalleryState.Ready -> if (result.page != requested) {
+            is GalleryState.Ready -> if (result.page != requested.page || result.category != requested.category) {
                 fail("OPU vrátilo neočekávanou stránku.")
             } else {
+                if (result.categories.isNotEmpty() || (result.page == 1 && result.category == null)) {
+                    categories = result.categories
+                }
                 finish(current?.append(result) ?: result)
             }
             is GalleryState.Failed -> fail(result.message)
@@ -142,6 +164,10 @@ internal class OpuSession(context: Context) {
     private fun finish(nextState: GalleryState) {
         handler.removeCallbacks(timeout)
         requestedPage = null
+        if (nextState == GalleryState.SignInRequired) {
+            category = null
+            categories = emptyList()
+        }
         state = nextState
     }
 }

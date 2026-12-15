@@ -73,6 +73,23 @@ class GalleryParserTest {
         )), page = 2, nextPage = 4), result)
     }
 
+    @Test
+    fun keepsCategoryOnPaginationAndIgnoresOtherFilters() {
+        val html = """
+            <div class="box-wrap"></div>
+            <select name="presun_kategorie_top"><option value="0">Bez kategorie</option>
+                <option value="3">Výlet</option><option value="4">Další kategorie</option></select>
+            <a href="/?page=userpanel&amp;kategorie=4&amp;recordStart=3">Other category</a>
+            <a href="/?page=userpanel&amp;kategorie=3&amp;typ=1&amp;recordStart=3">Videos</a>
+            <a href="/?page=userpanel&amp;recordStart=3">Unfiltered</a>
+            <a href="/?page=userpanel&amp;kategorie=3&amp;recordStart=4">Same category</a>
+        """.trimIndent()
+        assertEquals(GalleryState.Ready(emptyList(), page = 2, nextPage = 4,
+            category = 3, categories = listOf(
+                GalleryCategory(0, "Bez kategorie"), GalleryCategory(3, "Výlet"), GalleryCategory(4, "Další kategorie"),
+            )), parse(html, galleryUrl(2, 3)))
+    }
+
     private fun parse(html: String, base: String = GALLERY_URL): GalleryState? {
         val instrumentation = InstrumentationRegistry.getInstrumentation()
         val results = ArrayBlockingQueue<GalleryState>(1)

@@ -1,6 +1,6 @@
 # OPULE on Android
 
-**OPULEApp 0.1.0-preview.9** is the current native Android build. The two
+**OPULEApp 0.1.0-preview.10** is the current native Android build. The two
 wrappers are earlier experiments with the browser extension. Each APK has
 its own application ID, storage and OPU sign-in.
 
@@ -298,3 +298,12 @@ Markdown or HTML template, and copy or share one link or the whole list.
 Format and order choices apply while that results view is open. The queue
 continues to display an uncertain upload status and holds the batch until
 you review the gallery and explicitly discard the staged files.
+
+### Gallery categories, preview.10
+
+Use **Všechny kategorie** above the gallery to switch to a category supplied
+by OPU. Changing categories starts at page one and clears the current
+selection. **Další stránka** and **Obnovit** stay within the active category;
+the category menu also works when the category is empty. A confirmed upload
+returns the gallery to all categories so the new files and their thumbnails
+can be found.

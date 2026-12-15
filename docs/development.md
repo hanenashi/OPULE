@@ -5,7 +5,7 @@
 | Deliverable | Version | Build |
 | --- | --- | --- |
 | Chromium extension | 0.1.18 | `npm run build` |
-| Native OPULEApp | 0.1.0-preview.9 | `./android/gradlew -p android :nativeapp:assembleDebug` |
+| Native OPULEApp | 0.1.0-preview.10 | `./android/gradlew -p android :nativeapp:assembleDebug` |
 
 The [Android guide](android.md) covers the native APK, its device tests and
 the older wrappers. The native app shares the gallery parser and upload

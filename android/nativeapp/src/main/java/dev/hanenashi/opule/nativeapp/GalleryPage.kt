@@ -18,7 +18,27 @@ internal fun opuFile(raw: String): String? = raw.takeIf {
     isOpu(uri) && uri.encodedPath?.startsWith("/p/") == true
 }
 
-internal fun galleryUrl(page: Int): String = if (page == 1) GALLERY_URL else "$GALLERY_URL&recordStart=$page"
+internal fun galleryUrl(page: Int, category: Int? = null): String = buildString {
+    append(GALLERY_URL)
+    if (category != null) append("&kategorie=$category")
+    if (page > 1) append("&recordStart=$page")
+}
+
+internal data class GalleryRoute(val page: Int, val category: Int?) {
+    val url: String get() = galleryUrl(page, category)
+
+    fun matches(uri: Uri): Boolean {
+        if (!isOpu(uri) || uri.path != "/" || uri.getQueryParameters("page") != listOf("userpanel") ||
+            uri.queryParameterNames.any { it !in setOf("page", "kategorie", "recordStart") }) return false
+        val filter = uri.getQueryParameters("kategorie")
+        val cursor = uri.getQueryParameters("recordStart")
+        if (filter.size > 1 || cursor.size > 1) return false
+        return (filter.firstOrNull().orEmpty() == (category?.toString() ?: "")) &&
+            (cursor.firstOrNull() ?: "1") == page.toString()
+    }
+}
+
+internal data class GalleryCategory(val id: Int, val name: String)
 
 internal data class GalleryFile(
     val id: String,
@@ -40,6 +60,8 @@ internal sealed interface GalleryState {
         val nextPage: Int? = null,
         val loadingMore: Boolean = false,
         val pageError: String? = null,
+        val category: Int? = null,
+        val categories: List<GalleryCategory> = emptyList(),
     ) : GalleryState {
         fun append(next: Ready): Ready = next.copy(files = (files + next.files).distinctBy { it.id })
     }
@@ -78,7 +100,16 @@ internal class GalleryParser(context: Context) {
         val pageNumber = page.getInt("page")
         require(pageNumber > 0)
         val nextPage = page.optLong("nextPage").takeIf { it > pageNumber && it <= Int.MAX_VALUE }?.toInt()
-        return GalleryState.Ready(files.distinctBy { it.id }, pageNumber, nextPage)
+        val rawCategory = page.optString("category")
+        val category = rawCategory.takeIf(String::isNotEmpty)?.let { requireNotNull(it.toIntOrNull()).also { id -> require(id >= 0) } }
+        val values = page.getJSONArray("categories")
+        val categories = (0 until values.length()).mapNotNull { index ->
+            val entry = values.getJSONObject(index)
+            val id = entry.optString("id").toIntOrNull()?.takeIf { it >= 0 } ?: return@mapNotNull null
+            entry.optString("name").takeIf(String::isNotBlank)?.let { GalleryCategory(id, it) }
+        }.distinctBy { it.id }
+        return GalleryState.Ready(files.distinctBy { it.id }, pageNumber, nextPage,
+            category = category, categories = categories)
     }
 }
 

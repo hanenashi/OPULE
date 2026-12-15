@@ -54,7 +54,7 @@ class MainActivity : ComponentActivity() {
         enableEdgeToEdge()
         session = OpuSession(this)
         workspace = UploadWorkspace(this) {
-            if (session.state != GalleryState.SigningIn) session.refresh()
+            if (session.state != GalleryState.SigningIn) session.refreshAll()
         }
         preferences = NativePreferences(this)
         receiveShare(intent)
@@ -166,22 +166,33 @@ private fun OpuleScreen(
                 Destination.UPLOAD -> UploadScreen(
                     workspace, pick, session::signIn, {
                         navigate(Destination.GALLERY)
-                        session.refresh()
+                        session.refreshAll()
                     }, copyLinks, shareLinks, (state as? GalleryState.Ready)?.files.orEmpty(), openInBrowser,
                 )
                 Destination.SETTINGS -> SettingsScreen(preferences, workspace)
-                Destination.GALLERY -> when (state) {
-                    GalleryState.Loading -> CircularProgressIndicator(Modifier.align(Alignment.Center))
-                    GalleryState.SignInRequired -> GalleryMessage(
-                        "Přihlaste se na OPU a otevřete svou galerii.", "Přihlásit se", session::signIn,
-                    )
-                    GalleryState.SigningIn -> Unit
-                    is GalleryState.Failed -> GalleryMessage(state.message, "Zkusit znovu", session::refresh)
-                    is GalleryState.Ready -> if (state.files.isEmpty()) {
-                        GalleryMessage("Galerie je prázdná.")
-                    } else {
-                        savedGallery.SaveableStateProvider("gallery") {
-                            NativeGallery(state, preferences, session::loadMore, openInBrowser, copyLinks, shareLinks)
+                Destination.GALLERY -> Column(Modifier.fillMaxSize()) {
+                    if (session.categories.isNotEmpty() || session.category != null) {
+                        GalleryFilter(
+                            session.categories, session.category,
+                            enabled = state != GalleryState.Loading && (state as? GalleryState.Ready)?.loadingMore != true,
+                            select = session::filter,
+                        )
+                    }
+                    Box(Modifier.weight(1f).fillMaxWidth()) {
+                        when (state) {
+                            GalleryState.Loading -> CircularProgressIndicator(Modifier.align(Alignment.Center))
+                            GalleryState.SignInRequired -> GalleryMessage(
+                                "Přihlaste se na OPU a otevřete svou galerii.", "Přihlásit se", session::signIn,
+                            )
+                            GalleryState.SigningIn -> Unit
+                            is GalleryState.Failed -> GalleryMessage(state.message, "Zkusit znovu", session::refresh)
+                            is GalleryState.Ready -> if (state.files.isEmpty()) {
+                                GalleryMessage(if (state.category == null) "Galerie je prázdná." else "V této kategorii nejsou soubory.")
+                            } else {
+                                savedGallery.SaveableStateProvider("gallery") {
+                                    NativeGallery(state, preferences, session::loadMore, openInBrowser, copyLinks, shareLinks)
+                                }
+                            }
                         }
                     }
                 }

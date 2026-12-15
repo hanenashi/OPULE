@@ -26,12 +26,47 @@ import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.semantics.Role
 import androidx.compose.ui.semantics.semantics
 import androidx.compose.ui.semantics.stateDescription
+import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.unit.dp
 import coil3.compose.AsyncImage
 import coil3.request.CachePolicy
 import coil3.request.ImageRequest
 
 private enum class ExportAction(val label: String) { COPY("Kopírovat"), SHARE("Sdílet") }
+
+@Composable
+internal fun GalleryFilter(
+    categories: List<GalleryCategory>,
+    selected: Int?,
+    enabled: Boolean,
+    select: (Int?) -> Unit,
+) {
+    var expanded by remember { mutableStateOf(false) }
+    val all = "Všechny kategorie"
+    val active = categories.firstOrNull { it.id == selected }?.name ?: if (selected == null) all else "Kategorie"
+    Box(Modifier.fillMaxWidth().padding(horizontal = 8.dp, vertical = 4.dp)) {
+        OutlinedButton(
+            onClick = { expanded = true },
+            enabled = enabled,
+            shape = MaterialTheme.shapes.small,
+        ) {
+            Text(active, Modifier.weight(1f), maxLines = 1, overflow = TextOverflow.Ellipsis)
+            Text("▾", Modifier.padding(start = 12.dp))
+        }
+        DropdownMenu(expanded = expanded && enabled, onDismissRequest = { expanded = false }) {
+            DropdownMenuItem(text = { Text(all) }, onClick = {
+                expanded = false
+                select(null)
+            }, leadingIcon = if (selected == null) ({ Text("✓") }) else null)
+            categories.forEach { category ->
+                DropdownMenuItem(text = { Text(category.name) }, onClick = {
+                    expanded = false
+                    select(category.id)
+                }, leadingIcon = if (selected == category.id) ({ Text("✓") }) else null)
+            }
+        }
+    }
+}
 
 @Composable
 internal fun NativeGallery(
